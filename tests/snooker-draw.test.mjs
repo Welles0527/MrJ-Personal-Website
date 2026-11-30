@@ -115,3 +115,32 @@ test('browser cache preserves the last valid draw on incomplete newer responses 
   cache.save({ version: 1, checkedAt: complete.fetchedAt, events: { future: complete } });
   assert.equal(cache.read().events.future.fetchedAt, complete.fetchedAt);
 });
+
+test('Championship League ranking stages match the event window while an invitational group matches only its group', () => {
+  const entry = (id, name, start) => ({ id, attributes: { name, startDate: start } });
+  const parts = [entry('week1', 'BetVictor Championship League Snooker 2026 (Stage One/WK1)', '2026-06-22'),
+    entry('final', 'BetVictor Championship League Snooker 2026 (Stage Three & Final)', '2026-07-15'),
+    entry('invite1', 'BetVictor Championship League Snooker Invitational 2027 (Group 1)', '2026-12-21'),
+    entry('invite2', 'BetVictor Championship League Snooker Invitational 2027 (Group 2)', '2026-12-21')];
+  assert.deepEqual(draw.findTournaments({ name: 'Championship League', start: '2026-06-22', end: '2026-07-15' }, parts).map(p => p.id), ['week1', 'final']);
+  assert.deepEqual(draw.findTournaments({ name: 'Championship League · Group 1', start: '2026-12-21', end: '2026-12-22' }, parts).map(p => p.id), ['invite1']);
+});
+
+test('combining league stages preserves distinct official match IDs even when fixture numbers repeat', () => {
+  const one = record([{ ...firstRound(1)[0], id: 'a', round: 'Group A' }]);
+  const two = { ...record([{ ...firstRound(1)[0], id: 'b', round: 'Group B' }]), source: 'https://www.wst.tv/matches/phase-two', status: 'ended', winner: 'Player 1' };
+  const combined = draw.combineTournaments({ name: 'Championship League' }, [one, two]);
+  assert.deepEqual(combined.matches.map(match => match.id), ['a', 'b']);
+  assert.equal(combined.sources.length, 2);
+  assert.equal(combined.status, 'ended');
+  assert.equal(draw.inspect(combined).state, 'groups');
+});
+
+test('first-round seeded byes stay distinct from missing official match results and connect to the next round', () => {
+  const data = record([...firstRound(4), ...Array.from({ length: 4 }, (_, index) => ({ number: index + 5,
+    round: 'Quarter Finals', home: `Seed ${index + 1}`, away: `Winner of Match ${index + 1}`, awayFrom: index + 1, status: 'upcoming' }))]);
+  const layout = draw.layout(data);
+  assert.equal(layout.slots[0].filter(match => match?.directEntry).length, 4);
+  assert.equal(layout.slots[0].filter(match => match?.missing).length, 0);
+  assert.equal(layout.links.length, 8);
+});

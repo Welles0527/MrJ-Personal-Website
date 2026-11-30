@@ -34,7 +34,7 @@
       return { state: 'invalid', matches, reason: '官方对阵场次编号缺失或重复' };
     }
     return { state: 'ready', matches, mode: /\bBritish Open\b|\bShoot[\s-]*Out\b/i.test(record.name || '') ? 'redraw' : 'fixed',
-      groupsActive: groupMatches.some(match => !['ended', 'cancelled'].includes(match.status)), reason: '' };
+      hasGroups: groupMatches.length > 0, groupsActive: groupMatches.some(match => !['ended', 'cancelled'].includes(match.status)), reason: '' };
   }
 
   function layout(record) {
@@ -86,6 +86,12 @@
               parent[side] ? { missing: true, entrant: parent[side], reference: reference(parent, side) } : null;
           });
         });
+        const firstRoundByes = /^Round 1$/i.test(rounds[round]) && groups[round].length >= 2 && powerOfTwo(groups[round].length) &&
+          groups[round].every((match, index) => match.number === groups[round][0].number + index) &&
+          groups[round].length < groups[round + 1].length * 2 && available.length === 0;
+        if (firstRoundByes) aligned.forEach((match, index) => {
+          if (match?.missing && !match.reference) aligned[index] = { directEntry: true, entrant: match.entrant };
+        });
         slots[round] = aligned.map(match => match || available.shift() || null);
       }
     }
@@ -94,7 +100,8 @@
       if (!parent) return;
       for (let side = 0; side < 2; side++) {
         const child = slots[round][slot * 2 + side];
-        if (child && !child.missing && (numbered || ['home', 'away'].some(name => feeds(child, parent, name)))) links.push({ round, slot, side });
+        if (child && !child.missing && (child.directEntry ? [parent.home, parent.away].includes(child.entrant) :
+          numbered || ['home', 'away'].some(name => feeds(child, parent, name)))) links.push({ round, slot, side });
       }
     });
     return { ...info, rounds, groups, slots, count, links, completeTree: Boolean(numbered),
@@ -139,5 +146,36 @@
     const missing = before.matches.filter(match => !numbers.has(match.number));
     return missing.length ? `官方返回的正赛对阵缺少 ${missing.length} 场，保留上次有效签表并重试` : '';
   }
-  return { inspect, layout, readEvents, matchMetadata, regression, mainMatches };
+  function findTournaments(event, tournaments) {
+    const clean = name => String(name || '').toLowerCase().replace(/world snooker championship/g, 'world championship')
+      .replace(/^the /, '').replace(/\b20\d{2}\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const league = /championship league/i.test(event.name);
+    const group = event.name.match(/\bgroup\s+(\d+)\b/i)?.[1];
+    const leagueName = name => name.replace(/\bsnooker\b|\binvitational\b/gi, '')
+      .replace(/\s*\((?:stage\b|group\b)[^)]*\)\s*$/i, '').replace(/[·\s]+group\s+\d+\s*$/i, '');
+    const wanted = clean(league ? leagueName(event.name) : event.name);
+    const candidates = tournaments.filter(item => {
+      const a = item.attributes || {}, name = a.name || '';
+      if (!clean(league ? leagueName(name) : name).endsWith(wanted)) return false;
+      if (league && group && name.match(/\bgroup\s+(\d+)\b/i)?.[1] !== group) return false;
+      if (league && !group && /invitational/i.test(name)) return false;
+      const start = Date.parse(a.customStartDate || a.startDate);
+      return league && !group ? start >= Date.parse(event.start) - 3 * 86400000 && start <= Date.parse(event.end) :
+        Math.abs(start - Date.parse(event.start)) <= 3 * 86400000;
+    });
+    if (candidates.length > 1 && !(league && !group && candidates.every(item => /\(stage\b/i.test(item.attributes.name)))) return [];
+    return candidates.sort((a, b) => String(a.attributes.customStartDate || a.attributes.startDate).localeCompare(b.attributes.customStartDate || b.attributes.startDate));
+  }
+  function combineTournaments(event, records) {
+    if (records.length === 1) return records[0];
+    const byId = new Map();
+    for (const record of records) for (const match of record.matches) byId.set(match.id, { ...match, stage: match.stage || record.name });
+    const last = records.at(-1);
+    return { ...records[0], name: event.name, matches: [...byId.values()].sort((a, b) =>
+      String(a.startsAt || '9999').localeCompare(b.startsAt || '9999') || a.number - b.number),
+      sources: records.map(record => record.source), winner: last.winner,
+      status: last.winner || records.every(record => record.status === 'ended') ? 'ended' :
+        records.some(record => record.status !== 'upcoming') ? 'live' : 'upcoming' };
+  }
+  return { inspect, layout, readEvents, matchMetadata, regression, mainMatches, findTournaments, combineTournaments };
 });

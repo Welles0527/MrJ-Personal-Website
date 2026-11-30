@@ -53,23 +53,10 @@ const COLLECTION = "snookerLiveScores";
 const INTERVAL_MS = 5 * 60 * 1000;
 const SNAPSHOT_ID = "current";
 
-const normalize = (name) => String(name || "")
-  .toLowerCase()
-  .replace(/world snooker championship/g, "world championship")
-  .replace(/^the /, "")
-  .replace(/\b20\d{2}\b/g, "")
-  .replace(/[^a-z0-9]+/g, " ")
-  .trim();
-
 const readEvents = drawTools.readEvents;
 
 const findTournament = (event, tournaments) => {
-  const wanted = normalize(event.name);
-  const candidates = tournaments.filter((item) => {
-    const attributes = item.attributes || {};
-    return normalize(attributes.name).endsWith(wanted)
-      && Math.abs(Date.parse(attributes.customStartDate || attributes.startDate) - Date.parse(event.start)) <= 3 * 86400000;
-  });
+  const candidates = drawTools.findTournaments(event, tournaments);
   return candidates.length === 1 ? candidates[0] : null;
 };
 
@@ -223,9 +210,11 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
     if (url) throw new Error("Incomplete WST tournament list");
     for (const event of events) {
       try {
-        const tournament = findTournament(event, tournaments);
-        if (!tournament) throw new Error("WST 尚无可匹配的赛事数据");
-        const result = normalizeTournament(event.id, await requestJson(WST_ENDPOINT + tournament.id, fetchImpl), fetchedAt);
+        const tournamentsForEvent = drawTools.findTournaments(event, tournaments);
+        if (!tournamentsForEvent.length) throw new Error("WST 尚无可匹配的赛事数据");
+        const records = [];
+        for (const tournament of tournamentsForEvent) records.push(normalizeTournament(event.id, await requestJson(WST_ENDPOINT + tournament.id, fetchImpl), fetchedAt));
+        const result = drawTools.combineTournaments(event, records);
         const previousEvent = previous.events[event.id];
         if (!result.matches.length && previousEvent?.matches.length) throw new Error('WST 尚未返回原有场次，保留上次记录并重试');
         const regression = drawTools.regression(previousEvent, result);

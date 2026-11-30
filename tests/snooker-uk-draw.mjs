@@ -69,6 +69,11 @@ test('UK draw opens automatically and respects an explicit return to the match l
   context.snapshot = { events: { uk: tournament() } };
   context.state = { nav: 'favorites', matchBracketByEvent: {} };
   assert.match(context.renderInline({ id: 'uk' }), /class="bracket-stage"/);
+  context.status = () => 'ended';
+  assert.match(context.renderInline({ id: 'uk' }), /返回比赛明细/);
+  context.state.matchBracketByEvent.uk = false;
+  assert.equal(context.renderInline({ id: 'uk' }), 'match list', 'ended tournaments must retain access to all official fixtures');
+  context.status = () => 'live';
   context.state.matchBracketByEvent.uk = false;
   assert.equal(context.renderInline({ id: 'uk' }), 'match list');
   context.state.matchBracketByEvent.uk = true;

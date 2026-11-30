@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import drawTools from '../scripts/snooker-draw.cjs';
 
 const source = await readFile(new URL('../public/snooker-calendar/live-updates.js', import.meta.url), 'utf8');
-const drawCode = source.slice(source.indexOf('  const draw = '), source.indexOf('  inlineBracket = '));
+const drawCode = source.slice(source.indexOf('  const drawInfo = '), source.indexOf('  inlineBracket = '));
 const context = vm.createContext({
   window: { CueDrawModel: drawTools }, snapshot: null,
   knockoutRound: name => /^Round [3-9]|Quarter|Semi|Final/.test(name),
@@ -12,7 +12,7 @@ const context = vm.createContext({
   escape: value => String(value ?? ''), player: name => name, roundName: name => name,
   color: () => '#99ff44', status: () => 'ended', time: value => value,
 });
-vm.runInContext(`${drawCode}\nglobalThis.renderDraw = draw;`, context);
+vm.runInContext(`${drawCode}\nglobalThis.renderDraw = draw; globalThis.confirmed = confirmedMatches;`, context);
 const match = (number, round, home, away, homeScore = 5, awayScore = 2) => ({
   number, round, home, away, homeScore, awayScore, status: 'ended',
 });
@@ -43,4 +43,22 @@ assert.match(context.renderDraw({ id: 'shenzhen' }, anotherYear), /data-missing-
 const differentDraw = tournament();
 differentDraw.matches[1].home = 'Other Player';
 assert.doesNotMatch(context.renderDraw({ id: 'shenzhen' }, differentDraw), /Anthony McGill/);
+for (const [id, tournamentId, number, parent, round, winner, loser] of [
+  ['wuhan', '0758eb91-be60-43f8-9bf4-559827f30603', 22, 37, 'Round 3', 'Chris Wakelin', 'Steven Hallworth'],
+  ['english', 'ae0e624d-9475-491f-9219-70b5d0f4e13a', 30, 47, 'Round 1', 'Liam Davies', "Ronnie O'Sullivan"],
+]) {
+  const record = { source: `https://www.wst.tv/matches/${tournamentId}`, matches: [match(parent, 'Round 4', winner, 'Other Player')] };
+  const before = JSON.stringify(record);
+  const added = context.confirmed({ id }, record).matches.find(item => item.number === number);
+  assert.equal(added.walkoverWinner, winner);
+  assert.equal(added.away, loser);
+  assert.equal(added.homeScore, null);
+  assert.equal(added.awayScore, null);
+  assert.equal(added.startsAt, undefined);
+  assert.equal(JSON.stringify(record), before);
+  assert.equal(context.confirmed({ id: 'other' }, record).matches.length, 1);
+  record.matches.push(match(number, round, winner, loser, 5, 1));
+  assert.equal(context.confirmed({ id }, record).matches.filter(item => item.number === number).length, 1);
+  assert.equal(context.confirmed({ id }, record).matches.find(item => item.number === number).awayScore, 1);
+}
 console.log('PASS confirmed walkover, correct advancement, no fabricated score, official result precedence, tournament isolation and immutable snapshot');

@@ -1,6 +1,7 @@
 /* Live WST snapshots work over HTTP and when index.html is opened directly. */
 (() => {
-  let snapshot = window.CueScoreCache?.read() || null;
+  let snapshot = window.CueScoreCache?.merge(window.CUE_LIVE_SCORES, window.CueScoreCache.read()) || window.CUE_LIVE_SCORES || null;
+  let staticLoaded = Boolean(window.CUE_LIVE_SCORES);
   let lastPayload = '';
   let loading = false;
   let readFailed = false;
@@ -324,18 +325,25 @@
   const previousBracket = inlineBracket;
   state.matchBracketByEvent ||= Object.create(null);
   const drawInfo = (event, data) => window.CueDrawModel?.inspect({ ...data, name: data?.name || event.en || event.name });
-  const draw = (event, data) => {
+  const confirmedMatches = (event, data) => {
     const matches = [...data.matches];
-    // WST omits unplayed walkovers from the match feed. Supplement only this
-    // confirmed 2026 draw; a subsequently published match always takes precedence.
-    if (event.id === 'shenzhen' && data.source === 'https://www.wst.tv/matches/07497d0d-1558-408c-82d8-2c42f2876007' &&
-        !matches.some(match => match.number === 29) && matches.some(match =>
-          match.number === 41 && match.round === 'Round 4' && [match.home, match.away].includes('Judd Trump'))) {
-      matches.push({ number: 29, round: 'Round 3', home: 'Judd Trump', away: 'Anthony McGill',
-        status: 'ended', homeScore: null, awayScore: null, walkoverWinner: 'Judd Trump',
-        source: 'https://www.wst.tv/news/2026/september/28/anthony-mcgill-withdraws-from-shenzhen-open/' });
+    // These notices explain matches omitted by the WST JSON feed. Official
+    // match records take precedence; no played score or start time is inferred.
+    const notices = [
+      ['shenzhen','07497d0d-1558-408c-82d8-2c42f2876007',29,'Round 3','Judd Trump','Anthony McGill',41,'2026/september/28/anthony-mcgill-withdraws-from-shenzhen-open/'],
+      ['wuhan','0758eb91-be60-43f8-9bf4-559827f30603',22,'Round 3','Chris Wakelin','Steven Hallworth',37,'2026/august/21/higgins-and-hallworth-withdraw-from-wuhan-open/'],
+      ['english','ae0e624d-9475-491f-9219-70b5d0f4e13a',30,'Round 1','Liam Davies',"Ronnie O'Sullivan",47,'2026/july/30/o-sullivan-pulls-out-of-betvictor-english-open/'],
+    ];
+    for (const [id, tournament, number, round, winner, loser, parent, notice] of notices) {
+      if (event.id !== id || data.source !== `https://www.wst.tv/matches/${tournament}` || matches.some(match => match.number === number) ||
+          !matches.some(match => match.number === parent && [match.home, match.away].includes(winner))) continue;
+      matches.push({ id: `confirmed-walkover:${tournament}:${number}`, number, round, home: winner, away: loser,
+        status: 'ended', homeScore: null, awayScore: null, walkoverWinner: winner, source: `https://www.wst.tv/news/${notice}` });
     }
-    const layout = window.CueDrawModel?.layout({ ...data, matches });
+    return { ...data, matches };
+  };
+  const draw = (event, data) => {
+    const layout = window.CueDrawModel?.layout(confirmedMatches(event, data));
     if (!layout) return previousBracket(event);
     const { rounds, slots, count } = layout;
     const paths = layout.links.map(({ round, slot, side }) => {
@@ -345,9 +353,10 @@
     const width = (rounds.length - 1) * 228 + 190, height = count * 76;
     const card = match => {
       if (!match) return '<article class="bracket-match bracket-missing"><span>对阵待公布</span></article>';
+      if (match.directEntry) return `<article class="bracket-match bracket-missing"><span>${escape(player(match.entrant))}</span><span>首轮轮空 · 直接进入下一轮</span></article>`;
       if (match.missing) {
-        const knownPlayer = !match.reference;
-        return `<article class="bracket-match bracket-missing" data-missing-result><span>${escape(player(match.entrant))}${knownPlayer ? ' · 已晋级' : ''}</span><span>${knownPlayer ? '上一轮对阵与赛果未同步' : '上一轮赛果待同步'}</span></article>`;
+        const knownPlayer = !/^Winner\b|^To be decided$/i.test(match.entrant || '');
+        return `<article class="bracket-match bracket-missing" data-missing-result><span>${escape(player(match.entrant))}${knownPlayer ? ' · 已晋级' : ''}</span><span>${knownPlayer ? '官方未列出上轮比赛记录' : '上一轮赛果待官方补全'}</span></article>`;
       }
       const scored = ['ended', 'live', 'suspended'].includes(match.status);
       const winner = match.walkoverWinner || (match.status === 'ended' && match.homeScore !== match.awayScore ?
@@ -355,24 +364,21 @@
       const startTime = match.status === 'upcoming' && !match.drawPlaceholder ? Number.isFinite(Date.parse(match.startsAt)) ?
         ` · <time datetime="${escape(match.startsAt)}" title="北京时间">${escape(time(match.startsAt))}</time>` : ' · 时间待公布' : '';
       const walkover = match.advancementReason === 'bye' ? ' · 轮空' : match.walkoverWinner ? ` · <a href="${escape(match.source)}" target="_blank" rel="noopener">退赛公告 ↗</a>` : '';
-      return `<article class="bracket-match"><small>第 ${escape(match.number || '—')} 场${startTime}${match.status === 'live' ? ' · 进行中' : ''}${walkover}</small>${[
+      return `<article class="bracket-match" data-live-match="${escape(match.id || '')}"><small>第 ${escape(match.number || '—')} 场${startTime}${match.status === 'live' ? ' · 进行中' : ''}${walkover}</small>${[
         [match.home, match.homeScore], [match.away, match.awayScore],
       ].map(([name, score]) => `<div class="bracket-player ${name === winner ? 'won' : ''}"><span>${escape(player(name))}</span><b>${match.walkoverWinner ? name === winner ? '晋级' : match.advancementReason === 'bye' ? '轮空' : '退赛' : scored ? escape(score ?? '—') : '—'}</b></div>`).join('')}</article>`;
     };
-    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong>${status(event) !== 'ended' ? `<button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button>` : ''}</div><div class="bracket-scroll"><div class="bracket-stage" style="width:${width}px;height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${rounds.map((round, index) => `<section class="bracket-round" style="left:${index * 228}px"><h4>${escape(roundName(layout.labels[index]))}</h4>${slots[index].map((match, slot) => `<div class="bracket-slot" style="top:${bracketCenter(index, slot)}px">${card(match)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">${layout.completeTree ? '' : '仅展示官方已公布轮次 · '}对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）${snapshot?.failures?.[event.id] ? ' · 官方数据暂不完整，保留上次对阵并重试' : ''}</p></section>`;
+    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong><button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button></div><div class="bracket-scroll"><div class="bracket-stage" style="width:${width}px;height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${rounds.map((round, index) => `<section class="bracket-round" style="left:${index * 228}px"><h4>${escape(roundName(layout.labels[index]))}</h4>${slots[index].map((match, slot) => `<div class="bracket-slot" style="top:${bracketCenter(index, slot)}px">${card(match)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">${layout.completeTree ? '' : '仅展示官方已公布轮次 · '}对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）${snapshot?.failures?.[event.id] ? ' · 官方数据暂不完整，保留上次对阵并重试' : ''}</p></section>`;
   };
   inlineBracket = event => {
-    const data = snapshot?.events?.[event.id];
+    const stored = snapshot?.events?.[event.id];
+    const data = stored ? confirmedMatches(event, stored) : stored;
     const resultsPage = state.nav === 'results';
     const info = drawInfo(event, data);
     const drawAvailable = info?.state === 'ready';
-    if (status(event) === 'ended') {
-      if (drawAvailable) return draw(event, data);
-      return previousBracket(event);
-    }
     const champions = event.id === 'champions';
     const drawSelected = state.matchBracketByEvent[event.id];
-    if (drawAvailable && (info.groupsActive ? drawSelected === true : drawSelected !== false)) return draw(event, data);
+    if (drawAvailable && (info.hasGroups ? drawSelected === true : drawSelected !== false)) return draw(event, data);
     if (!data?.matches?.length) {
       if (!resultsPage) return previousBracket(event);
       const rows = (event.result?.length ? event.result : event.matches || []).map((row, index) => ({ row, index })).filter(({ row }) =>
@@ -402,12 +408,13 @@
     const localDay = value => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai',
       year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value));
     const today = localDay(now);
-    const earlier = resultsPage ? [] : data.matches.filter(match => match.status === 'ended' && match.startsAt && localDay(match.startsAt) < today);
-    const current = resultsPage ? data.matches.filter(match => ['ended', 'live', 'suspended'].includes(match.status))
+    const fullList = status(event) === 'ended';
+    const earlier = resultsPage || fullList ? [] : data.matches.filter(match => match.status === 'ended' && match.startsAt && localDay(match.startsAt) < today);
+    const current = resultsPage || fullList ? [...data.matches]
       .sort((a, b) => (Date.parse(b.startsAt) || 0) - (Date.parse(a.startsAt) || 0)) :
       data.matches.filter(match => !earlier.includes(match));
     const knockoutEvent = data.matches.some(match => /^Round ([3-9]|[1-9]\d+)(?:\b|$)|Quarter|Semi|Final/i.test(match.round || ''));
-    const knockout = !resultsPage && knockoutEvent;
+    const knockout = !resultsPage && !fullList && knockoutEvent;
     const eliminatedPlayers = new Set();
     if (knockoutEvent || event.id === 'champions') {
       const activePlayers = new Set(data.matches.filter(match => !['ended', 'cancelled', 'abandoned'].includes(match.status))
@@ -423,13 +430,13 @@
       ['live', 'suspended'].includes(match.status) ? 'live' : soon(match) ? 'upcoming' : 'later';
     const finished = current.filter(match => match.status === 'ended');
     const active = current.filter(match => !['ended', 'upcoming'].includes(match.status));
-    const groups = resultsPage ? [
-      { title: '最新比赛 · 按时间倒序', matches: current },
+    const groups = resultsPage || fullList ? [
+      { title: '全部已公布对阵 · 按时间倒序', matches: current },
     ] : [
       { title: '今日已结束与进行中', matches: [...finished, ...active] },
       { title: '即将开始（未来48小时）', matches: current.filter(soon) },
     ];
-    const later = resultsPage || knockout ? [] : current.filter(match => match.status === 'upcoming' && !soon(match));
+    const later = resultsPage || fullList || knockout ? [] : current.filter(match => match.status === 'upcoming' && !soon(match));
     const matchRow = match => {
       const when = match.startsAt ? dateParts(match.startsAt) : null;
       const live = match.status === 'live';
@@ -466,7 +473,7 @@
       const homeScore = scored && match.homeScore != null ? match.homeScore : '–';
       const awayScore = scored && match.awayScore != null ? match.awayScore : '–';
       const searchNames = `${match.home} ${player(match.home)} ${match.away} ${player(match.away)}`;
-      return `<article class="knockout-match" data-match-status="${escape(match.status)}" data-match-filter-status="${matchFilterStatus(match)}"
+      return `<article class="knockout-match" data-live-match="${escape(match.id)}" data-match-status="${escape(match.status)}" data-match-filter-status="${matchFilterStatus(match)}"
         data-match-date="${match.startsAt ? localDay(match.startsAt) : ''}" data-match-search="${escape(searchNames)}" data-score="${homeScore}–${awayScore}">
         <div class="knockout-match-meta"><span>第 ${escape(match.number || '—')} 场 · ${when ? escape(`${when.date} ${when.clock}`) : '时间待公布'}</span>
         ${match.status === 'ended' ? '' : `<strong>${escape(labels[match.status] || '待确认')}</strong>`}</div>
@@ -484,10 +491,10 @@
     };
     const note = info?.state === 'invalid' ? '官方签表数据暂不完整，正在自动重试' : snapshot?.failures?.[event.id] ?
       '官方数据暂不完整，保留上次对阵并重试' : stale(data) ? '暂未取得最新数据，以下为上次同步记录' : '自动更新中 · 每 5 分钟采集';
-    const showAllDates = champions && drawAvailable && data.matches.every(match =>
+    const showAllDates = fullList || champions && drawAvailable && data.matches.every(match =>
       !/^Group\b/i.test(match.round || '') || match.status === 'ended');
     return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}"${showAllDates ? ' data-default-all-dates' : ''} style="--event-color:${color(event)}" aria-label="${escape(event.name)}对阵信息">
-      ${drawAvailable ? `<div class="inline-bracket-heading"><button type="button" data-match-bracket="${escape(event.id)}">对阵图</button></div>` : ''}
+      ${drawAvailable ? `<div class="inline-bracket-heading"><button type="button" data-match-bracket="${escape(event.id)}">${info.hasGroups ? '淘汰赛对阵图' : '对阵图'}</button></div>` : ''}
       ${knockout ? bracket() : `<div class="inline-bracket-rounds live-score-rounds">${groups.map(renderGroup).join('')}</div>
       ${later.length ? `<details class="later-matches"><summary>其他待赛对阵 · ${later.length} 场（不在未来48小时内或时间待确认）</summary>${later.map(matchRow).join('')}</details>` : ''}`}
       ${earlier.length ? `<details class="earlier-matches"><summary>展开当天以前已结束的比赛 · ${earlier.length} 场</summary>
@@ -548,7 +555,7 @@
       health[id] = { state: info?.state || 'error', reason: info?.reason || (!info ? '签表模型加载失败，正在重试' : ''),
         fetchedAt: data.fetchedAt, matches: info?.matches?.length || 0, source: data.source };
       const panel = document.querySelector(`[data-inline-event-id="${id}"]`);
-      const expected = info?.state === 'ready' && !info.groupsActive && state.matchBracketByEvent[id] !== false;
+      const expected = info?.state === 'ready' && (info.hasGroups ? state.matchBracketByEvent[id] === true : state.matchBracketByEvent[id] !== false);
       if (panel && state.expandedEvent === id && expected && !panel.querySelector('.bracket-stage')) {
         health[id].state = 'error';
         health[id].reason = '官方已有正赛对阵，但页面签表缺失';
@@ -660,7 +667,7 @@
           lastPayload = payload;
           refreshView();
         }
-        if (cloudData.rankings) { loading = false; return; }
+        if (cloudData.rankings && staticLoaded) { loading = false; return; }
       }
     } catch (error) {
       console.debug('[snooker] cloud snapshot unavailable, using static fallback', error);
@@ -680,6 +687,7 @@
       usingFallback = true;
       const data = window.CUE_LIVE_SCORES;
       if (ok && data?.version === 1 && data.events) {
+        staticLoaded = true;
         applyRankings(data);
         // The cloud may still serve the older score-only schema. Keep its newer match records.
         if (snapshot?.events) {

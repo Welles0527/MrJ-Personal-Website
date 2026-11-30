@@ -26,14 +26,7 @@ export const intervalMs = 5 * 60 * 1000;
 export const readEvents = drawTools.readEvents;
 
 export function findTournament(event, tournaments) {
-  const normalize = name => name.toLowerCase().replace(/world snooker championship/g, 'world championship')
-    .replace(/^the /, '').replace(/\b20\d{2}\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const wanted = normalize(event.name);
-  const candidates = tournaments.filter(item => {
-    const a = item.attributes;
-    return normalize(a.name).endsWith(wanted) &&
-      Math.abs(Date.parse(a.customStartDate || a.startDate) - Date.parse(event.start)) <= 3 * 86400000;
-  });
+  const candidates = drawTools.findTournaments(event, tournaments);
   return candidates.length === 1 ? candidates[0] : null;
 }
 
@@ -88,7 +81,7 @@ async function readPrevious(destination) {
   }
 }
 
-export async function synchronize({ now = new Date(), request = getJson, root = directory } = {}) {
+export async function synchronize({ now = new Date(), request = getJson, root = directory, fullHistory = false } = {}) {
   const destination = path.join(root, 'live-scores.js');
   const lockPath = path.join(root, '.live-scores.lock');
   let lock;
@@ -122,7 +115,7 @@ export async function synchronize({ now = new Date(), request = getJson, root = 
         ? await readFile(path.join(root, 'tournaments.js'), 'utf8') : calendar;
       const schedule = readEvents(source, Number(today.slice(0, 4)));
       if (!schedule.length) throw new Error('未能读取斯诺克赛事列表');
-      const events = schedule.filter(e => e.end >= cutoff || previous.events[e.id] && previous.events[e.id].status !== 'ended');
+      const events = schedule.filter(e => fullHistory || e.end >= cutoff || previous.events[e.id] && previous.events[e.id].status !== 'ended');
       for (let page = 0; url && page < 10; page++) {
         const response = await request(url);
         if (!Array.isArray(response.data)) throw new Error('Invalid WST tournament list');
@@ -132,9 +125,11 @@ export async function synchronize({ now = new Date(), request = getJson, root = 
       if (url) throw new Error('Incomplete WST tournament list');
       for (const event of events) {
         try {
-          const tournament = findTournament(event, tournaments);
-          if (!tournament) throw new Error('WST 尚无可匹配的赛事数据');
-          const result = normalizeTournament(event.id, await request(endpoint + tournament.id), now.toISOString());
+          const tournamentsForEvent = drawTools.findTournaments(event, tournaments);
+          if (!tournamentsForEvent.length) throw new Error('WST 尚无可匹配的赛事数据');
+          const records = [];
+          for (const tournament of tournamentsForEvent) records.push(normalizeTournament(event.id, await request(endpoint + tournament.id), now.toISOString()));
+          const result = drawTools.combineTournaments(event, records);
           const previousEvent = previous.events[event.id];
           if (!result.matches.length && previousEvent?.matches.length) throw new Error('WST 尚未返回原有场次，保留上次记录并重试');
           const regression = drawTools.regression(previousEvent, result);
@@ -166,7 +161,7 @@ export async function synchronize({ now = new Date(), request = getJson, root = 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const run = async () => {
     try {
-      const result = await synchronize();
+      const result = await synchronize({ fullHistory: process.argv.includes('--all') });
       console.log(JSON.stringify({ at: new Date().toISOString(), ...result }));
       if (result.failures?.source) process.exitCode = 1;
     } catch (error) {

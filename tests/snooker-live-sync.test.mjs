@@ -144,6 +144,17 @@ test('local and cloud collectors follow a future-year draw beyond 30 days, prese
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+test('an explicit full-history audit collects finished events outside the live synchronization window', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'cue-history-'));
+  try {
+    await writeFile(path.join(root, 'index.html'), "add('shenzhen','深圳公开赛','Shenzhen Open','09-28','10-04');");
+    const request = async url => String(url).endsWith('/official-id') ? payload([match('archived', 'Completed', { round: 'Round 3' })]) : { data: [entry] };
+    const at = new Date('2026-11-30T00:00:00Z');
+    assert.equal((await synchronize({ root, now: at, request })).updated.length, 0);
+    assert.equal((await synchronize({ root, now: at, request, fullHistory: true })).updated[0].matches, 1);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test('local and cloud sync follow the shared tournament script and retain scores if it fails', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'cue-shared-calendar-'));
   const now = new Date('2026-11-09T10:00:00Z');

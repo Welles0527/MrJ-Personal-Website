@@ -68,6 +68,9 @@ for (const name of pages) {
   if (name === 'snooker-calendar/index.html' && !html.includes('src="./draw-model.js')) {
     html = html.replace('<script src="./score-cache.js', '<script src="./draw-model.js"></script><script src="./score-cache.js');
   }
+  if (name === 'snooker-calendar/index.html' && !html.includes('src="./live-scores.js')) {
+    html = html.replace('<script src="./cloud-live-scores.js', '<script src="./live-scores.js"></script><script src="./cloud-live-scores.js');
+  }
   // Every local script URL changes when its content changes.
   html = html.replace(/(<script\b[^>]*\bsrc=")([^"?]+)(?:\?[^"']*)?(")/g, (full, before, src, after) => {
     const key = path.posix.normalize(path.posix.join(path.posix.dirname(name), src));
