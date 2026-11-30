@@ -5,12 +5,17 @@ $functionName = 'refreshScores'
 $repo = Split-Path $PSScriptRoot -Parent
 function Api([string]$Action) {
   $body = @{FunctionName=$functionName;Namespace=$envId} | ConvertTo-Json -Compress
-  $raw = (& cloudbase api scf $Action --body $body -e $envId -r ap-shanghai --json 2>&1) -join "`n"
-  if ($LASTEXITCODE -ne 0) {
+  for ($attempt = 0; $attempt -lt 12; $attempt++) {
+    $raw = (& cloudbase api scf $Action --body $body -e $envId -r ap-shanghai --json 2>&1) -join "`n"
+    if ($LASTEXITCODE -eq 0) { return ($raw.Substring($raw.IndexOf('{')) | ConvertFrom-Json).data }
+    if ($Action -eq 'GetFunctionAddress' -and $raw -match 'Updating' -and $attempt -lt 11) {
+      Write-Host 'Waiting for the cloud function update to finish...'
+      Start-Sleep -Seconds 5
+      continue
+    }
     $detail = try { ($raw.Substring($raw.IndexOf('{')) | ConvertFrom-Json).error.message } catch { '' }
     throw "$Action failed: $detail"
   }
-  return ($raw.Substring($raw.IndexOf('{')) | ConvertFrom-Json).data
 }
 function Fingerprint([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash }
 function CanonicalConfiguration($data) {
@@ -60,6 +65,7 @@ if ($CheckOnly) { Write-Host 'Prepared collector source, live fingerprint and ti
 $code = Join-Path $PreparedPath 'code'
 $uploadOutput = (& cloudbase fn code update $functionName --dir $code -e $envId -r ap-shanghai --json 2>&1) -join "`n"
 if ($LASTEXITCODE -ne 0) { throw 'Collector code update failed' }
+Write-Host 'Collector upload accepted; waiting for active code.'
 for ($attempt = 0; $attempt -lt 6; $attempt++) {
   $after = Api 'GetFunctionAddress'
   if ($after.CodeSha256 -ne $prepared.CodeSha256) { break }
