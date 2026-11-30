@@ -421,7 +421,7 @@
       knockoutRound(match.round) && (['ended', 'live', 'suspended'].includes(match.status) ||
         (champions && match.status === 'upcoming')));
     const drawSelected = state.matchBracketByEvent[event.id];
-    if (drawAvailable && (champions || event.id === 'uk' ? drawSelected === true : drawSelected !== false)) return draw(event, data);
+    if (drawAvailable && (champions ? drawSelected === true : drawSelected !== false)) return draw(event, data);
     if (!data?.matches?.length) {
       if (!resultsPage) return previousBracket(event);
       const rows = (event.result?.length ? event.result : event.matches || []).map((row, index) => ({ row, index })).filter(({ row }) =>

@@ -12,6 +12,9 @@ const context = vm.createContext({
   color: () => '#99ff44', status: () => 'live', time: value => value,
 });
 vm.runInContext(`${code}\nglobalThis.renderDraw = draw; globalThis.available = publishedUkDraw;`, context);
+const inlineStart = source.indexOf('  inlineBracket = ');
+const inlineCode = source.slice(inlineStart, source.indexOf('    if (!data?.matches?.length)', inlineStart));
+vm.runInContext(`${inlineCode}\nreturn 'match list'; }; globalThis.renderInline = inlineBracket;`, context);
 const match = (number, round) => ({ number, round, home: `Home ${number}`, away: `Away ${number}`, status: 'upcoming' });
 const tournament = () => ({
   source: 'https://www.wst.tv/matches/0927fcad-18aa-4b62-bea9-2fdf915d15f5', fetchedAt: '2026-11-30T12:00:00Z',
@@ -57,4 +60,14 @@ test('UK draw recognition requires this official tournament and all sixteen firs
   data.matches = data.matches.filter(match => match.number !== 9);
   assert.equal(context.available({ id: 'uk' }, data), false);
   assert.equal(context.available({ id: 'uk' }, null), false);
+});
+
+test('UK draw opens automatically and respects an explicit return to the match list', () => {
+  context.snapshot = { events: { uk: tournament() } };
+  context.state = { nav: 'favorites', matchBracketByEvent: {} };
+  assert.match(context.renderInline({ id: 'uk' }), /class="bracket-stage"/);
+  context.state.matchBracketByEvent.uk = false;
+  assert.equal(context.renderInline({ id: 'uk' }), 'match list');
+  context.state.matchBracketByEvent.uk = true;
+  assert.match(context.renderInline({ id: 'uk' }), /class="bracket-stage"/);
 });
