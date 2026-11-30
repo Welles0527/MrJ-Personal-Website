@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "pages": {
+    "snooker-calendar/index.html": {
+      "version": "8781d41af0207340be6b538b"
+    },
+    "super-calendar/daily-board.html": {
+      "version": "04a07d3c3c2c4a896f879a73"
+    }
+  }
+}

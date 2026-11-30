@@ -54,8 +54,22 @@
     return snapshot;
   }
 
-  window.CUE_LOAD_CLOUD_SCORES = () => Promise.race([
-    loadCloudSnapshot(),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('CloudBase snapshot timeout')), 8000)),
-  ]);
+  let pending;
+  window.CUE_LOAD_CLOUD_SCORES = () => {
+    if (pending) return pending;
+    pending = (async () => {
+      let timer;
+      try {
+        const snapshot = await Promise.race([
+          loadCloudSnapshot(),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('CloudBase snapshot timeout')), 8000); }),
+        ]);
+        const merged = window.CueScoreCache?.merge(window.CUE_LIVE_SCORES, window.CueScoreCache.read(), snapshot) || snapshot;
+        window.CueScoreCache?.save(merged);
+        window.CUE_LIVE_SCORES = merged;
+        return merged;
+      } finally { clearTimeout(timer); }
+    })().finally(() => { pending = null; });
+    return pending;
+  };
 })();

@@ -1,9 +1,10 @@
 /* Live WST snapshots work over HTTP and when index.html is opened directly. */
 (() => {
-  let snapshot = null;
+  let snapshot = window.CueScoreCache?.read() || null;
   let lastPayload = '';
   let loading = false;
   let readFailed = false;
+  let usingFallback = true;
   let rankingSnapshot = null;
   let rankingFailed = false;
   function applyRankings(data) {
@@ -310,7 +311,14 @@
   };
 
   const previousStatus = status;
-  status = event => snapshot?.events?.[event.id]?.status || previousStatus(event);
+  status = event => {
+    const calendarStatus = previousStatus(event);
+    if (calendarStatus === 'ended') return 'ended';
+    const record = snapshot?.events?.[event.id];
+    const fetchedAt = Date.parse(record?.fetchedAt);
+    if (!Number.isFinite(fetchedAt) || Date.now() - fetchedAt > 30 * 60000) return calendarStatus;
+    return ['upcoming', 'live', 'ended'].includes(record.status) ? record.status : calendarStatus;
+  };
   const previousBracket = inlineBracket;
   state.matchBracketByEvent ||= Object.create(null);
   const knockoutRound = name => !/held over|group|round robin|league/i.test(name || '') &&
@@ -569,11 +577,14 @@
       }
     }
     const records = Object.values(snapshot?.events || {});
+    const currentRecords = events.filter(event => previousStatus(event) === 'live')
+      .map(event => snapshot?.events?.[event.id]);
     const latest = records.sort((a, b) => b.fetchedAt.localeCompare(a.fetchedAt))[0];
-    const delayed = records.some(stale);
+    const latestCurrent = currentRecords.filter(Boolean).sort((a, b) => b.fetchedAt.localeCompare(a.fetchedAt))[0] || latest;
+    const delayed = currentRecords.some(record => !record || stale(record));
     const badge = document.querySelector('.snapshot');
     if (badge && !['rankings', 'players'].includes(state.nav)) {
-      badge.textContent = latest ? `${delayed ? '部分同步延迟' : '赛果同步'} · ${time(latest.fetchedAt)}` : '等待赛果同步';
+      badge.textContent = latestCurrent ? `${usingFallback ? '上次同步' : delayed ? '同步延迟' : '赛果同步'} · ${time(latestCurrent.fetchedAt)}` : '等待赛果同步';
       badge.title = latest ? 'WST 官方比分；云函数每 5 分钟采集，页面每分钟检查更新' : '尚未取得 WST 比分数据';
     }
     if (['year', 'schedule', 'results', 'favorites'].includes(state.nav)) {
@@ -596,10 +607,12 @@
 
   function refreshView() {
     const position = { left: scrollX, top: scrollY };
+    const favoritesOpen = state.nav === 'favorites' && document.querySelector('.details-list')?.closest('details')?.open;
     const panel = document.querySelector('.live-score-rounds');
     const panelScroll = panel ? { top: panel.scrollTop, left: panel.scrollLeft } : null;
     const earlierOpen = Boolean(document.querySelector('.earlier-matches[open]'));
     render();
+    if (favoritesOpen) document.querySelector('.details-list')?.closest('details')?.setAttribute('open', '');
     if (document.getElementById('detail')?.open && detailEventId) showDetail(detailEventId);
     if (earlierOpen) document.querySelector('.earlier-matches')?.setAttribute('open', '');
     if (panelScroll) document.querySelector('.live-score-rounds')?.scrollTo(panelScroll);
@@ -619,7 +632,8 @@
         const payload = JSON.stringify(cloudData);
         const oldFailure = readFailed;
         readFailed = false;
-        snapshot = cloudData;
+        snapshot = window.CueScoreCache?.merge(snapshot, cloudData) || cloudData;
+        usingFallback = false;
         if (payload !== lastPayload || oldFailure || changedDay) {
           lastPayload = payload;
           refreshView();
@@ -641,6 +655,7 @@
       loading = false;
       const oldFailure = readFailed;
       readFailed = !ok;
+      usingFallback = true;
       const data = window.CUE_LIVE_SCORES;
       if (ok && data?.version === 1 && data.events) {
         applyRankings(data);
@@ -650,8 +665,8 @@
             if (!data.events[id] || record.fetchedAt > data.events[id].fetchedAt) data.events[id] = record;
           }
         }
-        const payload = JSON.stringify(data);
-        snapshot = data;
+        snapshot = window.CueScoreCache?.merge(data, snapshot, window.CueScoreCache.read()) || data;
+        const payload = JSON.stringify(snapshot);
         if (payload !== lastPayload || oldFailure || changedDay) {
           lastPayload = payload;
           refreshView();
@@ -665,7 +680,22 @@
     document.head.append(script);
   }
   render();
+  window.addEventListener('calendar-before-update', event => {
+    event.detail.snooker = { nav: state.nav, view: state.view, month: state.month, expandedEvent: state.expandedEvent };
+  });
+  window.addEventListener('calendar-after-update', event => {
+    const saved = event.detail.snooker;
+    if (!saved) return;
+    if (['year','schedule','results','locations','rankings','players','favorites'].includes(saved.nav)) state.nav = saved.nav;
+    if (['year','month'].includes(saved.view)) state.view = saved.view;
+    if (Number.isInteger(saved.month) && saved.month >= 0 && saved.month < 12) state.month = saved.month;
+    if (events.some(item => item.id === saved.expandedEvent)) state.expandedEvent = saved.expandedEvent;
+    render();
+    if (state.expandedEvent) document.querySelector('.details-list')?.closest('details')?.setAttribute('open','');
+  });
   poll();
+  window.addEventListener('focus', poll);
+  window.addEventListener('online', poll);
   setInterval(poll, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 })();

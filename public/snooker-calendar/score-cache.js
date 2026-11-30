@@ -1,0 +1,39 @@
+/* Public WST snapshots only. Account and favorite data are never stored here. */
+(() => {
+  'use strict';
+  const key = 'magicj.snooker-scores.v1';
+  const valid = snapshot => snapshot?.version === 1 && snapshot.events && typeof snapshot.events === 'object';
+  const newer = (a, b) => !b || Date.parse(a?.fetchedAt) > Date.parse(b?.fetchedAt);
+
+  function merge(...snapshots) {
+    const result = { version: 1, events: {} };
+    for (const snapshot of snapshots.filter(valid)) {
+      for (const [id, record] of Object.entries(snapshot.events)) {
+        if (!Array.isArray(record?.matches) || !Number.isFinite(Date.parse(record.fetchedAt))) continue;
+        if (newer(record, result.events[id])) result.events[id] = record;
+      }
+      for (const name of ['rankings', 'maximums']) {
+        if (snapshot[name] && newer(snapshot[name], result[name])) result[name] = snapshot[name];
+      }
+      if (!result.checkedAt || Date.parse(snapshot.checkedAt) > Date.parse(result.checkedAt)) {
+        result.checkedAt = snapshot.checkedAt;
+        result.failures = snapshot.failures || {};
+      }
+    }
+    return result;
+  }
+
+  function read() {
+    try {
+      const snapshot = JSON.parse(localStorage.getItem(key));
+      return valid(snapshot) ? merge(snapshot) : null;
+    } catch { return null; }
+  }
+
+  function save(snapshot) {
+    if (!valid(snapshot)) return;
+    try { localStorage.setItem(key, JSON.stringify(merge(read(), snapshot))); } catch { /* Storage may be unavailable. */ }
+  }
+
+  window.CueScoreCache = { read, save, merge };
+})();
