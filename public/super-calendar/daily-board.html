@@ -647,7 +647,7 @@ function openBoardAppearance(theme, sample = false) {
   location.assign(url.href);
 }
 </script>
-<meta name="calendar-version" content="04a07d3c3c2c4a896f879a73"><script src="../snooker-calendar/score-cache.js?v=bec496c4c021e544"></script><script src="../calendar-updates.js?v=b156a82b55845419" defer></script></head>
+<meta name="calendar-version" content="973e74a3b8cf16cb2d849ab4"><script src="../snooker-calendar/score-cache.js?v=bec496c4c021e544"></script><script src="../calendar-updates.js?v=b156a82b55845419" defer></script></head>
 <body class="daily-board-page"><div id="app"></div><dialog id="detail" aria-label="查看详情"></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1384,7 +1384,16 @@ function linkCalendarPages(root) {
       const age = Date.now() - Date.parse(latest.fetchedAt);
       const label = (age > 30 * 60000 ? '上次同步 ' : '更新于 ') + new Intl.DateTimeFormat('zh-CN', {timeZone:zone,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(latest.fetchedAt));
       const heading = board()?.querySelector('#db-sports h2');
-      if (heading) { const note = document.createElement('small'); note.textContent = label; note.style.cssText = 'display:block;margin-top:6px;font-size:11px;font-weight:400;opacity:.8'; heading.append(note); }
+      if (heading) {
+        let note = heading.querySelector('[data-score-updated]');
+        if (!note) {
+          note = document.createElement('small');
+          note.dataset.scoreUpdated = '';
+          note.style.cssText = 'margin-left:12px;font-size:10px;font-weight:400;opacity:.8;white-space:nowrap';
+          heading.append(note);
+        }
+        note.textContent = label;
+      }
     }
     updatePart('brief-sports', esc(sportsBrief(date, cue, games)));
   }
