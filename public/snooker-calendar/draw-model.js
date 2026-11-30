@@ -133,6 +133,7 @@
     if (current.state === 'invalid') return current.reason;
     if (!previous || previous.source !== next.source) return '';
     const before = inspect(previous);
+    if (['ready', 'qualifying', 'groups'].includes(before.state) && previous.matches.length > next.matches.length) return `官方返回的对阵缺少 ${previous.matches.length - next.matches.length} 场，保留上次有效签表并重试`;
     if (before.state !== 'ready') return '';
     const numbers = new Set(current.matches.map(match => match.number));
     const missing = before.matches.filter(match => !numbers.has(match.number));

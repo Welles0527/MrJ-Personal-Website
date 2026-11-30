@@ -20,6 +20,7 @@ try {
       $cloudPackage = Join-Path ([IO.Path]::GetTempPath()) ('magicj-snooker-sync-' + [Guid]::NewGuid().ToString('N'))
       & "$PSScriptRoot/publish-snooker-sync.ps1" -PreparedPath $cloudPackage -PrepareOnly
     }
+    & "$PSScriptRoot/publish-snooker-sync.ps1" -PreparedPath $cloudPackage -CheckOnly
   }
   $stage = @('package.json','public/calendar-updates.js','public/calendar-version.json',
     'public/snooker-calendar/index.html','public/snooker-calendar/live-updates.js','public/snooker-calendar/live-scores.js',

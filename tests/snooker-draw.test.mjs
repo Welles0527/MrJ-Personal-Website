@@ -89,6 +89,10 @@ test('lost or malformed draws are rejected even when play starts or total match 
   assert.match(draw.regression(previous, reduced), /缺少 1 场/);
   assert.equal(draw.regression(previous, { ...reduced, source: 'https://www.wst.tv/matches/another-year' }), '');
   assert.equal(draw.inspect(record([firstRound(1)[0], firstRound(1)[0]])).state, 'invalid');
+  for (const name of ['Future Masters Qualifiers', 'Championship League']) {
+    const previous = record(firstRound(8).map(match => ({ ...match, round: name.includes('League') ? 'Group A' : 'Round 1' })), name);
+    assert.match(draw.regression(previous, { ...previous, matches: previous.matches.slice(1) }), /缺少 1 场/);
+  }
 });
 
 test('calendar years and cross-year events are read from the shared calendar, not a fixed 2026 year', () => {
