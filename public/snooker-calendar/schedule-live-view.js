@@ -423,8 +423,10 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       const id = drawButton.dataset.matchBracket;
+      const favoritesOpen = state.nav === 'favorites' && drawButton.closest('details')?.open;
       state.matchBracketByEvent[id] = !drawButton.closest('.inline-bracket')?.querySelector('.bracket-stage');
       render();
+      if (favoritesOpen) document.querySelector('.details-list')?.closest('details')?.setAttribute('open', '');
       return;
     }
     document.querySelectorAll('.match-player-filters[open]').forEach(picker => {

@@ -5,6 +5,7 @@ import vm from 'node:vm';
 const source = await readFile(new URL('../public/snooker-calendar/live-updates.js', import.meta.url), 'utf8');
 const drawCode = source.slice(source.indexOf('  const draw = '), source.indexOf('  inlineBracket = '));
 const context = vm.createContext({
+  publishedUkDraw: () => false,
   knockoutRound: name => /^Round [3-9]|Quarter|Semi|Final/.test(name),
   bracketCenter: (round, slot) => (slot + .5) * 76 * 2 ** round,
   escape: value => String(value ?? ''), player: name => name, roundName: name => name,

@@ -48,8 +48,8 @@
     'Zhou Yuelong': '周跃龙', "Joe O'Connor": '乔·奥康纳', 'Mark J Williams': '马克·威廉姆斯',
     'Ishpreet Singh Chadha': '伊什普里特·辛格·查达', 'Chang Bingyu': '常冰玉',
     'Aaron Hill': '阿伦·希尔', 'Robbie Williams': '罗比·威廉姆斯',
-    'Artemijs Zizins': '阿尔泰米斯·齐津斯', 'Noppon Saengkham': '诺鹏·桑坎姆',
-    'Daniel Wells': '丹尼尔·威尔斯', 'Mark Joyce': '马克·乔伊斯',
+    'Artemijs Zizins': '阿尔泰米斯·齐津斯', 'Noppon Saengkham': '诺鹏·桑坎姆', 'Dylan Emery': '迪伦·埃默里',
+    'Daniel Wells': '丹尼尔·威尔斯', 'Mark Joyce': '马克·乔伊斯', 'Matthew Selt': '马修·塞尔特',
     'Iulian Boiko': '尤里安·博伊科', 'Lyu Haotian': '吕昊天', 'Long Zehuang': '龙泽煌',
     'Stan Moody': '斯坦·穆迪', 'Winner Semi One': '半决赛一胜者', 'Winner Semi Two': '半决赛二胜者' };
   const player = name => names[name] || playerMeta[name]?.[0] ||
@@ -323,8 +323,13 @@
   state.matchBracketByEvent ||= Object.create(null);
   const knockoutRound = name => !/held over|group|round robin|league/i.test(name || '') &&
     /^Round ([3-9]|[1-9]\d+)(?:\b|$)|Quarter|Semi|Final/i.test(name || '');
+  const publishedUkDraw = (event, data) => event.id === 'uk' &&
+    data?.source === 'https://www.wst.tv/matches/0927fcad-18aa-4b62-bea9-2fdf915d15f5' &&
+    Array.from({ length: 16 }, (_, index) => index + 1).every(number =>
+      data.matches.some(match => match.round === 'Round 1' && match.number === number));
   const draw = (event, data) => {
-    const matches = data.matches.filter(match => knockoutRound(match.round));
+    const ukDraw = publishedUkDraw(event, data);
+    const matches = data.matches.filter(match => knockoutRound(match.round) || (ukDraw && /^Round [12]$/i.test(match.round)));
     // WST omits unplayed walkovers from the match feed. Supplement only this
     // confirmed 2026 draw; a subsequently published match always takes precedence.
     if (event.id === 'shenzhen' && data.source === 'https://www.wst.tv/matches/07497d0d-1558-408c-82d8-2c42f2876007' &&
@@ -334,15 +339,30 @@
         status: 'ended', homeScore: null, awayScore: null, walkoverWinner: 'Judd Trump',
         source: 'https://www.wst.tv/news/2026/september/28/anthony-mcgill-withdraws-from-shenzhen-open/' });
     }
-    const rounds = [...new Set(matches.map(match => match.round))].sort((a, b) => {
+    const rounds = ukDraw ? ['Round 1', 'Round 2', 'Quarter Finals', 'Semi Finals', 'Final'] : [...new Set(matches.map(match => match.round))].sort((a, b) => {
       const order = name => /Semi/i.test(name) ? 1001 : /Quarter/i.test(name) ? 1000 : /^Final$/i.test(name) ? 1002 : Number(name.match(/\d+/)?.[0]) || 0;
       return order(a) - order(b);
     });
-    const groups = rounds.map(round => matches.filter(match => match.round === round).sort((a, b) => a.number - b.number));
+    const ukRoundIndex = name => /Quarter/i.test(name) ? 2 : /Semi/i.test(name) ? 3 : /^Final$/i.test(name) ? 4 : Number(name.match(/^Round ([1-5])$/i)?.[1]) - 1;
+    const groups = rounds.map((round, index) => matches.filter(match => ukDraw ? ukRoundIndex(match.round) === index : match.round === round).sort((a, b) => a.number - b.number));
     const count = Math.max(...groups.map((group, index) => group.length * 2 ** index), 1);
     const slots = groups.map((group, index) => Array.from({length: Math.ceil(count / 2 ** index)}, (_, slot) => group[slot] || null));
+    if (ukDraw) {
+      // The published 32-player draw uses fixtures 1–16, 17–24, 25–28, 29–30, 31.
+      const firstNumbers = [1, 17, 25, 29, 31];
+      groups.forEach((group, round) => {
+        slots[round] = Array.from({length: 16 / 2 ** round}, (_, slot) => {
+          const number = firstNumbers[round] + slot;
+          const published = group.find(match => match.number === number);
+          if (published || round === 0) return published || null;
+          const previous = firstNumbers[round - 1] + slot * 2;
+          return { number, round: rounds[round], home: `Winner of Match ${previous}`,
+            away: `Winner of Match ${previous + 1}`, status: 'upcoming', drawPlaceholder: true };
+        });
+      });
+    }
     // Align earlier matches with their published next-round players or match references.
-    for (let round = slots.length - 2; round >= 0; round--) {
+    for (let round = ukDraw ? -1 : slots.length - 2; round >= 0; round--) {
       const available = [...groups[round]];
       const aligned = slots[round].map(() => null);
       slots[round + 1].forEach((parent, index) => {
@@ -380,28 +400,28 @@
       const scored = ['ended', 'live', 'suspended'].includes(match.status);
       const winner = match.walkoverWinner || (match.status === 'ended' && match.homeScore !== match.awayScore ?
         Number(match.homeScore) > Number(match.awayScore) ? match.home : match.away : '');
-      const startTime = match.status === 'upcoming' ? Number.isFinite(Date.parse(match.startsAt)) ?
+      const startTime = match.status === 'upcoming' && !match.drawPlaceholder ? Number.isFinite(Date.parse(match.startsAt)) ?
         ` · <time datetime="${escape(match.startsAt)}" title="北京时间">${escape(time(match.startsAt))}</time>` : ' · 时间待公布' : '';
       const walkover = match.walkoverWinner ? ` · <a href="${escape(match.source)}" target="_blank" rel="noopener">退赛公告 ↗</a>` : '';
       return `<article class="bracket-match"><small>第 ${escape(match.number || '—')} 场${startTime}${match.status === 'live' ? ' · 进行中' : ''}${walkover}</small>${[
         [match.home, match.homeScore], [match.away, match.awayScore],
       ].map(([name, score]) => `<div class="bracket-player ${name === winner ? 'won' : ''}"><span>${escape(player(name))}</span><b>${match.walkoverWinner ? name === winner ? '晋级' : '退赛' : scored ? escape(score ?? '—') : '—'}</b></div>`).join('')}</article>`;
     };
-    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong>${status(event) === 'live' ? `<button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button>` : ''}</div><div class="bracket-scroll"><div class="bracket-stage" style="width:${width}px;height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${rounds.map((round, index) => `<section class="bracket-round" style="left:${index * 228}px"><h4>${escape(/^Round \d+$/i.test(round) && groups[index].length === 8 ? '1/8决赛' : roundName(round))}</h4>${slots[index].map((match, slot) => `<div class="bracket-slot" style="top:${bracketCenter(index, slot)}px">${card(match)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）</p></section>`;
+    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong>${status(event) !== 'ended' ? `<button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button>` : ''}</div><div class="bracket-scroll"><div class="bracket-stage" style="width:${width}px;height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${rounds.map((round, index) => `<section class="bracket-round" style="left:${index * 228}px"><h4>${escape(ukDraw ? ['32强', '16强', '四分之一决赛', '半决赛', '决赛'][index] : /^Round \d+$/i.test(round) && groups[index].length === 8 ? '1/8决赛' : roundName(round))}</h4>${slots[index].map((match, slot) => `<div class="bracket-slot" style="top:${bracketCenter(index, slot)}px">${card(match)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）</p></section>`;
   };
   inlineBracket = event => {
     const data = snapshot?.events?.[event.id];
     const resultsPage = state.nav === 'results';
     if (status(event) === 'ended') {
-      if (data?.matches?.some(match => knockoutRound(match.round))) return draw(event, data);
+      if (publishedUkDraw(event, data) || data?.matches?.some(match => knockoutRound(match.round))) return draw(event, data);
       return previousBracket(event);
     }
     const champions = event.id === 'champions';
-    const drawAvailable = status(event) === 'live' && data?.matches?.some(match =>
+    const drawAvailable = publishedUkDraw(event, data) || status(event) === 'live' && data?.matches?.some(match =>
       knockoutRound(match.round) && (['ended', 'live', 'suspended'].includes(match.status) ||
         (champions && match.status === 'upcoming')));
     const drawSelected = state.matchBracketByEvent[event.id];
-    if (drawAvailable && (champions ? drawSelected === true : drawSelected !== false)) return draw(event, data);
+    if (drawAvailable && (champions || event.id === 'uk' ? drawSelected === true : drawSelected !== false)) return draw(event, data);
     if (!data?.matches?.length) {
       if (!resultsPage) return previousBracket(event);
       const rows = (event.result?.length ? event.result : event.matches || []).map((row, index) => ({ row, index })).filter(({ row }) =>
