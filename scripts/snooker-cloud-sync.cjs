@@ -1,4 +1,5 @@
 "use strict";
+const drawTools = require('./snooker-draw.cjs');
 
 const WST_ENDPOINT = "https://tournaments.snooker.web.gc.wstservices.co.uk/v2/";
 const RANKINGS_ENDPOINT = 'https://rankings.snooker.web.gc.wstservices.co.uk/v2?rankingsLimit=200&showOfficial=true';
@@ -60,14 +61,7 @@ const normalize = (name) => String(name || "")
   .replace(/[^a-z0-9]+/g, " ")
   .trim();
 
-const readEvents = (html) => [...String(html || "").matchAll(
-  /add\('([^']+)','[^']+','([^']+)','(\d{2}-\d{2})','(\d{2}-\d{2})'/gm
-)].map(([, id, name, start, end]) => ({
-  id,
-  name,
-  start: `2026-${start}`,
-  end: `2026-${end}`,
-}));
+const readEvents = drawTools.readEvents;
 
 const findTournament = (event, tournaments) => {
   const wanted = normalize(event.name);
@@ -106,7 +100,8 @@ const normalizeTournament = (id, tournament, fetchedAt) => {
       if (scores.some((score) => score !== null && (!Number.isInteger(score) || score < 0))) {
         throw new Error("Invalid WST score");
       }
-      if (["Live", "Completed"].includes(match.status) && scores.some((score) => score === null)) {
+      const metadata = drawTools.matchMetadata(match, attributes);
+      if (["Live", "Completed"].includes(match.status) && scores.some((score) => score === null) && !metadata.walkoverWinner) {
         throw new Error("Missing WST score");
       }
       const startsAt = match.startDateTime ? `${match.startDateTime.replace(" ", "T")}Z` : null;
@@ -124,6 +119,7 @@ const normalizeTournament = (id, tournament, fetchedAt) => {
         sourceStatus: match.status,
         sourceDetail: match.statusMeta || null,
         source: `https://www.wst.tv/match-centre/${match.matchID}`,
+        ...metadata,
       };
     })
     .sort((left, right) => (left.startsAt || "9999").localeCompare(right.startsAt || "9999") || left.number - right.number);
@@ -131,12 +127,13 @@ const normalizeTournament = (id, tournament, fetchedAt) => {
   return {
     id,
     name: attributes.name,
+    ...(attributes.stageName ? { stage: attributes.stageName } : {}),
     status: attributes.winner || final ? "ended"
       : matches.some((match) => ["live", "ended", "suspended"].includes(match.status)) ? "live" : "upcoming",
     fetchedAt,
     matches,
     winner: attributes.winner || (final
-      ? final.homeScore > final.awayScore ? final.home : final.away
+      ? final.walkoverWinner || (final.homeScore > final.awayScore ? final.home : final.away)
       : null),
     source: `https://www.wst.tv/matches/${tournament.data.id}`,
   };
@@ -208,16 +205,15 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
   }
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(now);
   const cutoff = new Date(Date.parse(today) - 2 * 86400000).toISOString().slice(0, 10);
-  const horizon = new Date(Date.parse(today) + 30 * 86400000).toISOString().slice(0, 10);
   const tournaments = [];
   let url = WST_ENDPOINT;
   try {
     const calendar = await requestText(CALENDAR_URL, fetchImpl);
     const source = /<script\b[^>]*\bsrc=["'](?:\.\/)?tournaments\.js(?:\?[^"']*)?["']/i.test(calendar)
       ? await requestText(new URL('tournaments.js', CALENDAR_URL).href, fetchImpl) : calendar;
-    const schedule = readEvents(source);
+    const schedule = readEvents(source, Number(today.slice(0, 4)));
     if (!schedule.length) throw new Error('未能读取斯诺克赛事列表');
-    const events = schedule.filter((event) => event.end >= cutoff && event.start <= horizon);
+    const events = schedule.filter((event) => event.end >= cutoff || previous.events[event.id] && previous.events[event.id].status !== 'ended');
     for (let page = 0; url && page < 10; page += 1) {
       const response = await requestJson(url, fetchImpl);
       if (!Array.isArray(response.data)) throw new Error("Invalid WST tournament list");
@@ -230,12 +226,10 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
         const tournament = findTournament(event, tournaments);
         if (!tournament) throw new Error("WST 尚无可匹配的赛事数据");
         const result = normalizeTournament(event.id, await requestJson(WST_ENDPOINT + tournament.id, fetchImpl), fetchedAt);
-        if (!result.matches.length) throw new Error("WST 尚未公布场次");
         const previousEvent = previous.events[event.id];
-        const tournamentStarted = previousEvent?.status === 'upcoming' && result.status !== 'upcoming';
-        if (previousEvent?.matches.length > result.matches.length && !tournamentStarted) {
-          throw new Error("WST 返回场次数量减少，保留上次完整记录");
-        }
+        if (!result.matches.length && previousEvent?.matches.length) throw new Error('WST 尚未返回原有场次，保留上次记录并重试');
+        const regression = drawTools.regression(previousEvent, result);
+        if (regression) throw new Error(regression);
         next.events[event.id] = result;
       } catch (error) {
         next.failures[event.id] = { checkedAt: fetchedAt, message: error.message };
@@ -253,6 +247,7 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
   return {
     success: true,
     checkedAt: fetchedAt,
+    draws: updated.map(event => ({ id: event.id, state: drawTools.inspect(event).state, matches: drawTools.mainMatches(event).length })),
     updated: updated.map((event) => ({
       id: event.id,
       matches: event.matches.length,

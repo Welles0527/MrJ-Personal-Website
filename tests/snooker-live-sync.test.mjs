@@ -98,6 +98,52 @@ test('matches event names and dates without mixing qualifiers or different years
   assert.deepEqual(readEvents("add('shenzhen','深圳公开赛','Shenzhen Open','09-28','10-04','ranking');"), [event]);
 });
 
+test('local and cloud collectors follow a future-year draw beyond 30 days, preserve it on loss, and recover on retry', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'cue-future-draw-'));
+  const source = "function add(){return {start:'2027-'+start}}\nadd('future','未来大师赛','Future Masters','01-15','01-20');";
+  const future = { id: 'future-main-2027', attributes: { name: 'Future Masters 2027', startDate: '2027-01-15' } };
+  const full = Array.from({ length: 4 }, (_, index) => match(`future-${index}`, 'Scheduled', { round: 'Round 1',
+    fixtureNumber: index + 1, startDateTime: '2027-01-15 13:00:00' }));
+  let phase = 0, saved;
+  const db = { createCollection: async () => {}, collection: () => ({ doc: () => ({
+    get: async () => ({ data: saved ? [{ snapshot: saved }] : [] }), set: async record => { saved = record.snapshot; }
+  }) }) };
+  const request = async url => {
+    if (String(url).includes('rankings.')) throw new Error('rankings offline');
+    if (!String(url).endsWith('/future-main-2027')) return { data: [future] };
+    const matches = phase === 1 ? full.slice(1) : structuredClone(full);
+    if (phase) matches[0] = { ...matches[0], status: 'Live', homePlayerScore: 2 };
+    if (phase === 3) matches.push(match('future-final', 'Completed', { round: 'Final', fixtureNumber: 7,
+      homePlayerScore: 10, awayPlayerScore: 8, startDateTime: '2027-01-20 13:00:00' }));
+    return { data: { ...future, attributes: { ...future.attributes, matches } } };
+  };
+  const fetchImpl = async url => String(url).endsWith('/snooker-calendar/index.html') ? { ok: true, text: async () => source } :
+    String(url).includes('rankings.') || String(url).includes('/147s/') ? { ok: false, status: 503 } : { ok: true, json: () => request(url) };
+  try {
+    await writeFile(path.join(root, 'index.html'), source);
+    let valid;
+    for (phase = 0; phase < 4; phase++) {
+      const now = phase === 3 ? new Date('2027-01-30T00:00:00Z') : new Date(Date.parse('2026-11-30T00:00:00Z') + phase * 300000);
+      const local = await synchronize({ root, now, request });
+      const remote = await cloudSync.refreshSnookerScores(db, { now, fetchImpl });
+      const snapshot = JSON.parse((await readFile(path.join(root, 'live-scores.js'), 'utf8')).replace('window.CUE_LIVE_SCORES = ', '').replace(/;\s*$/, ''));
+      assert.deepEqual(snapshot.events.future, saved.events.future);
+      if (phase === 0) { valid = structuredClone(saved.events.future); assert.equal(local.updated[0].matches, 4); }
+      if (phase === 1) {
+        assert.deepEqual(saved.events.future, valid);
+        assert.match(local.failures.future.message, /缺少 1 场/);
+        assert.match(remote.failures.future.message, /缺少 1 场/);
+      }
+      if (phase === 2) {
+        assert.equal(saved.events.future.status, 'live');
+        assert.equal(saved.events.future.matches.length, 4);
+        assert.equal(saved.failures.future, undefined);
+      }
+      if (phase === 3) assert.equal(saved.events.future.status, 'ended', 'missed finals must still be retried after the event is over');
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test('local and cloud sync follow the shared tournament script and retain scores if it fails', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'cue-shared-calendar-'));
   const now = new Date('2026-11-09T10:00:00Z');

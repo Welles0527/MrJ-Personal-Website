@@ -2,20 +2,23 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { test } from 'node:test';
+import drawTools from '../scripts/snooker-draw.cjs';
 
 const source = await readFile(new URL('../public/snooker-calendar/live-updates.js', import.meta.url), 'utf8');
-const code = source.slice(source.indexOf('  const publishedUkDraw = '), source.indexOf('  inlineBracket = '));
+const code = source.slice(source.indexOf('  const drawInfo = '), source.indexOf('  inlineBracket = '));
 const context = vm.createContext({
+  window: { CueDrawModel: drawTools }, snapshot: null,
   knockoutRound: name => /^Round [3-9]|Quarter|Semi|Final/.test(name),
   bracketCenter: (round, slot) => (slot + .5) * 76 * 2 ** round,
   escape: value => String(value ?? ''), player: name => name, roundName: name => name,
   color: () => '#99ff44', status: () => 'live', time: value => value,
 });
-vm.runInContext(`${code}\nglobalThis.renderDraw = draw; globalThis.available = publishedUkDraw;`, context);
+vm.runInContext(`${code}\nglobalThis.renderDraw = draw; globalThis.available = (event, data) => drawInfo(event, data).state === 'ready';`, context);
 const inlineStart = source.indexOf('  inlineBracket = ');
 const inlineCode = source.slice(inlineStart, source.indexOf('    if (!data?.matches?.length)', inlineStart));
 vm.runInContext(`${inlineCode}\nreturn 'match list'; }; globalThis.renderInline = inlineBracket;`, context);
-const match = (number, round) => ({ number, round, home: `Home ${number}`, away: `Away ${number}`, status: 'upcoming' });
+const match = (number, round) => ({ number, round, home: `Home ${number}`, away: `Away ${number}`, status: 'upcoming',
+  ...(round === 'Round 2' ? { homeFrom: (number - 17) * 2 + 1, awayFrom: (number - 17) * 2 + 2 } : {}) });
 const tournament = () => ({
   source: 'https://www.wst.tv/matches/0927fcad-18aa-4b62-bea9-2fdf915d15f5', fetchedAt: '2026-11-30T12:00:00Z',
   matches: [...Array.from({ length: 16 }, (_, index) => match(index + 1, 'Round 1')),
@@ -47,18 +50,18 @@ test('sparse second round keeps official fixture slots and unknown opponents sta
 
 test('later official fixtures replace placeholders and retain their scores', () => {
   const data = tournament();
-  data.matches.push({ ...match(25, 'Quarter Finals'), status: 'ended', homeScore: 6, awayScore: 2 });
+  data.matches.push({ ...match(25, 'Quarter Finals'), homeFrom: 17, awayFrom: 18, status: 'ended', homeScore: 6, awayScore: 2 });
   const html = context.renderDraw({ id: 'uk' }, data);
   assert.match(html, /第 25 场<\/small>.*bracket-player won"><span>Home 25<\/span><b>6/);
   assert.equal((html.match(/class="bracket-match"/g) || []).length, 31);
 });
 
-test('UK draw recognition requires this official tournament and all sixteen first-round fixtures', () => {
+test('the same draw recognition works for another tournament, year and incomplete published round', () => {
   const data = tournament();
-  assert.equal(context.available({ id: 'other-event' }, data), false);
-  assert.equal(context.available({ id: 'uk' }, { ...data, source: 'another-season' }), false);
+  assert.equal(context.available({ id: 'other-event' }, data), true);
+  assert.equal(context.available({ id: 'uk' }, { ...data, source: 'another-season' }), true);
   data.matches = data.matches.filter(match => match.number !== 9);
-  assert.equal(context.available({ id: 'uk' }, data), false);
+  assert.equal(context.available({ id: 'uk' }, data), true);
   assert.equal(context.available({ id: 'uk' }, null), false);
 });
 

@@ -50,6 +50,7 @@
     'Aaron Hill': '阿伦·希尔', 'Robbie Williams': '罗比·威廉姆斯',
     'Artemijs Zizins': '阿尔泰米斯·齐津斯', 'Noppon Saengkham': '诺鹏·桑坎姆', 'Dylan Emery': '迪伦·埃默里',
     'Daniel Wells': '丹尼尔·威尔斯', 'Mark Joyce': '马克·乔伊斯', 'Matthew Selt': '马修·塞尔特',
+    'Bye': '轮空', 'BYE': '轮空', 'To be decided': '待定',
     'Iulian Boiko': '尤里安·博伊科', 'Lyu Haotian': '吕昊天', 'Long Zehuang': '龙泽煌',
     'Stan Moody': '斯坦·穆迪', 'Winner Semi One': '半决赛一胜者', 'Winner Semi Two': '半决赛二胜者' };
   const player = name => names[name] || playerMeta[name]?.[0] ||
@@ -315,21 +316,16 @@
     const calendarStatus = previousStatus(event);
     if (calendarStatus === 'ended') return 'ended';
     const record = snapshot?.events?.[event.id];
+    if (!record?.matches?.length) return calendarStatus;
     const fetchedAt = Date.parse(record?.fetchedAt);
     if (!Number.isFinite(fetchedAt) || Date.now() - fetchedAt > 30 * 60000) return calendarStatus;
     return ['upcoming', 'live', 'ended'].includes(record.status) ? record.status : calendarStatus;
   };
   const previousBracket = inlineBracket;
   state.matchBracketByEvent ||= Object.create(null);
-  const knockoutRound = name => !/held over|group|round robin|league/i.test(name || '') &&
-    /^Round ([3-9]|[1-9]\d+)(?:\b|$)|Quarter|Semi|Final/i.test(name || '');
-  const publishedUkDraw = (event, data) => event.id === 'uk' &&
-    data?.source === 'https://www.wst.tv/matches/0927fcad-18aa-4b62-bea9-2fdf915d15f5' &&
-    Array.from({ length: 16 }, (_, index) => index + 1).every(number =>
-      data.matches.some(match => match.round === 'Round 1' && match.number === number));
+  const drawInfo = (event, data) => window.CueDrawModel?.inspect({ ...data, name: data?.name || event.en || event.name });
   const draw = (event, data) => {
-    const ukDraw = publishedUkDraw(event, data);
-    const matches = data.matches.filter(match => knockoutRound(match.round) || (ukDraw && /^Round [12]$/i.test(match.round)));
+    const matches = [...data.matches];
     // WST omits unplayed walkovers from the match feed. Supplement only this
     // confirmed 2026 draw; a subsequently published match always takes precedence.
     if (event.id === 'shenzhen' && data.source === 'https://www.wst.tv/matches/07497d0d-1558-408c-82d8-2c42f2876007' &&
@@ -339,57 +335,13 @@
         status: 'ended', homeScore: null, awayScore: null, walkoverWinner: 'Judd Trump',
         source: 'https://www.wst.tv/news/2026/september/28/anthony-mcgill-withdraws-from-shenzhen-open/' });
     }
-    const rounds = ukDraw ? ['Round 1', 'Round 2', 'Quarter Finals', 'Semi Finals', 'Final'] : [...new Set(matches.map(match => match.round))].sort((a, b) => {
-      const order = name => /Semi/i.test(name) ? 1001 : /Quarter/i.test(name) ? 1000 : /^Final$/i.test(name) ? 1002 : Number(name.match(/\d+/)?.[0]) || 0;
-      return order(a) - order(b);
+    const layout = window.CueDrawModel?.layout({ ...data, matches });
+    if (!layout) return previousBracket(event);
+    const { rounds, slots, count } = layout;
+    const paths = layout.links.map(({ round, slot, side }) => {
+      const x = round * 228 + 190, middle = x + 19, next = (round + 1) * 228;
+      return `M ${x} ${bracketCenter(round, slot * 2 + side)} H ${middle} V ${bracketCenter(round + 1, slot)} H ${next}`;
     });
-    const ukRoundIndex = name => /Quarter/i.test(name) ? 2 : /Semi/i.test(name) ? 3 : /^Final$/i.test(name) ? 4 : Number(name.match(/^Round ([1-5])$/i)?.[1]) - 1;
-    const groups = rounds.map((round, index) => matches.filter(match => ukDraw ? ukRoundIndex(match.round) === index : match.round === round).sort((a, b) => a.number - b.number));
-    const count = Math.max(...groups.map((group, index) => group.length * 2 ** index), 1);
-    const slots = groups.map((group, index) => Array.from({length: Math.ceil(count / 2 ** index)}, (_, slot) => group[slot] || null));
-    if (ukDraw) {
-      // The published 32-player draw uses fixtures 1–16, 17–24, 25–28, 29–30, 31.
-      const firstNumbers = [1, 17, 25, 29, 31];
-      groups.forEach((group, round) => {
-        slots[round] = Array.from({length: 16 / 2 ** round}, (_, slot) => {
-          const number = firstNumbers[round] + slot;
-          const published = group.find(match => match.number === number);
-          if (published || round === 0) return published || null;
-          const previous = firstNumbers[round - 1] + slot * 2;
-          return { number, round: rounds[round], home: `Winner of Match ${previous}`,
-            away: `Winner of Match ${previous + 1}`, status: 'upcoming', drawPlaceholder: true };
-        });
-      });
-    }
-    // Align earlier matches with their published next-round players or match references.
-    for (let round = ukDraw ? -1 : slots.length - 2; round >= 0; round--) {
-      const available = [...groups[round]];
-      const aligned = slots[round].map(() => null);
-      slots[round + 1].forEach((parent, index) => {
-        if (!parent) return;
-        [parent.home, parent.away].forEach((name, side) => {
-          const reference = name?.match(/^Winner of Match (\d+)$/i)?.[1] ||
-            (event.id === 'champions' && parent.round === 'Final' ? { 'Winner Semi One': '13', 'Winner Semi Two': '14' }[name] : undefined);
-          const found = available.findIndex(match => reference ? match.number === Number(reference) :
-            match.walkoverWinner === name || (match.status === 'ended' && Number(match.homeScore) !== Number(match.awayScore) &&
-              (Number(match.homeScore) > Number(match.awayScore) ? match.home : match.away) === name) ||
-            (match.status !== 'ended' && [match.home, match.away].includes(name)));
-          if (index * 2 + side < aligned.length) {
-            aligned[index * 2 + side] = found >= 0 ? available.splice(found, 1)[0] :
-              name ? { missing: true, entrant: name, reference } : null;
-          }
-        });
-      });
-      slots[round] = aligned.map(match => match || available.shift() || null);
-    }
-    const paths = [];
-    for (let round = 0; round < slots.length - 1; round++) {
-      slots[round + 1].forEach((_, slot) => {
-        const x = round * 228 + 190, middle = x + 19, next = (round + 1) * 228;
-        const first = bracketCenter(round, slot * 2), second = bracketCenter(round, slot * 2 + 1), y = bracketCenter(round + 1, slot);
-        paths.push(`M ${x} ${first} H ${middle} V ${y} H ${next} M ${x} ${second} H ${middle} V ${y}`);
-      });
-    }
     const width = (rounds.length - 1) * 228 + 190, height = count * 76;
     const card = match => {
       if (!match) return '<article class="bracket-match bracket-missing"><span>对阵待公布</span></article>';
@@ -402,26 +354,25 @@
         Number(match.homeScore) > Number(match.awayScore) ? match.home : match.away : '');
       const startTime = match.status === 'upcoming' && !match.drawPlaceholder ? Number.isFinite(Date.parse(match.startsAt)) ?
         ` · <time datetime="${escape(match.startsAt)}" title="北京时间">${escape(time(match.startsAt))}</time>` : ' · 时间待公布' : '';
-      const walkover = match.walkoverWinner ? ` · <a href="${escape(match.source)}" target="_blank" rel="noopener">退赛公告 ↗</a>` : '';
+      const walkover = match.advancementReason === 'bye' ? ' · 轮空' : match.walkoverWinner ? ` · <a href="${escape(match.source)}" target="_blank" rel="noopener">退赛公告 ↗</a>` : '';
       return `<article class="bracket-match"><small>第 ${escape(match.number || '—')} 场${startTime}${match.status === 'live' ? ' · 进行中' : ''}${walkover}</small>${[
         [match.home, match.homeScore], [match.away, match.awayScore],
-      ].map(([name, score]) => `<div class="bracket-player ${name === winner ? 'won' : ''}"><span>${escape(player(name))}</span><b>${match.walkoverWinner ? name === winner ? '晋级' : '退赛' : scored ? escape(score ?? '—') : '—'}</b></div>`).join('')}</article>`;
+      ].map(([name, score]) => `<div class="bracket-player ${name === winner ? 'won' : ''}"><span>${escape(player(name))}</span><b>${match.walkoverWinner ? name === winner ? '晋级' : match.advancementReason === 'bye' ? '轮空' : '退赛' : scored ? escape(score ?? '—') : '—'}</b></div>`).join('')}</article>`;
     };
-    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong>${status(event) !== 'ended' ? `<button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button>` : ''}</div><div class="bracket-scroll"><div class="bracket-stage" style="width:${width}px;height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${rounds.map((round, index) => `<section class="bracket-round" style="left:${index * 228}px"><h4>${escape(ukDraw ? ['32强', '16强', '四分之一决赛', '半决赛', '决赛'][index] : /^Round \d+$/i.test(round) && groups[index].length === 8 ? '1/8决赛' : roundName(round))}</h4>${slots[index].map((match, slot) => `<div class="bracket-slot" style="top:${bracketCenter(index, slot)}px">${card(match)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）</p></section>`;
+    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong>${status(event) !== 'ended' ? `<button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button>` : ''}</div><div class="bracket-scroll"><div class="bracket-stage" style="width:${width}px;height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${rounds.map((round, index) => `<section class="bracket-round" style="left:${index * 228}px"><h4>${escape(roundName(layout.labels[index]))}</h4>${slots[index].map((match, slot) => `<div class="bracket-slot" style="top:${bracketCenter(index, slot)}px">${card(match)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">${layout.completeTree ? '' : '仅展示官方已公布轮次 · '}对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）${snapshot?.failures?.[event.id] ? ' · 官方数据暂不完整，保留上次对阵并重试' : ''}</p></section>`;
   };
   inlineBracket = event => {
     const data = snapshot?.events?.[event.id];
     const resultsPage = state.nav === 'results';
+    const info = drawInfo(event, data);
+    const drawAvailable = info?.state === 'ready';
     if (status(event) === 'ended') {
-      if (publishedUkDraw(event, data) || data?.matches?.some(match => knockoutRound(match.round))) return draw(event, data);
+      if (drawAvailable) return draw(event, data);
       return previousBracket(event);
     }
     const champions = event.id === 'champions';
-    const drawAvailable = publishedUkDraw(event, data) || status(event) === 'live' && data?.matches?.some(match =>
-      knockoutRound(match.round) && (['ended', 'live', 'suspended'].includes(match.status) ||
-        (champions && match.status === 'upcoming')));
     const drawSelected = state.matchBracketByEvent[event.id];
-    if (drawAvailable && (champions ? drawSelected === true : drawSelected !== false)) return draw(event, data);
+    if (drawAvailable && (info.groupsActive ? drawSelected === true : drawSelected !== false)) return draw(event, data);
     if (!data?.matches?.length) {
       if (!resultsPage) return previousBracket(event);
       const rows = (event.result?.length ? event.result : event.matches || []).map((row, index) => ({ row, index })).filter(({ row }) =>
@@ -531,7 +482,8 @@
           <div class="knockout-round-matches">${matches.map(bracketCard).join('')}</div></section>`;
       }).join('')}</div>`;
     };
-    const note = stale(data) ? '暂未取得最新数据，以下为上次同步记录' : '自动更新中 · 每 5 分钟采集';
+    const note = info?.state === 'invalid' ? '官方签表数据暂不完整，正在自动重试' : snapshot?.failures?.[event.id] ?
+      '官方数据暂不完整，保留上次对阵并重试' : stale(data) ? '暂未取得最新数据，以下为上次同步记录' : '自动更新中 · 每 5 分钟采集';
     const showAllDates = champions && drawAvailable && data.matches.every(match =>
       !/^Group\b/i.test(match.round || '') || match.status === 'ended');
     return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}"${showAllDates ? ' data-default-all-dates' : ''} style="--event-color:${color(event)}" aria-label="${escape(event.name)}对阵信息">
@@ -585,9 +537,57 @@
     return `<span class="event-row-field winner-field" style="display:block!important"><small>冠军</small><strong>${escape(player(winner))}</strong></span>`;
   };
 
+  let lastDrawRepair = -Infinity;
+  let modelLoading = false;
+  function auditDraws() {
+    const health = {};
+    for (const [id, data] of Object.entries(snapshot?.events || {})) {
+      const event = events.find(item => item.id === id);
+      if (!event) continue;
+      const info = drawInfo(event, data);
+      health[id] = { state: info?.state || 'error', reason: info?.reason || (!info ? '签表模型加载失败，正在重试' : ''),
+        fetchedAt: data.fetchedAt, matches: info?.matches?.length || 0, source: data.source };
+      const panel = document.querySelector(`[data-inline-event-id="${id}"]`);
+      const expected = info?.state === 'ready' && !info.groupsActive && state.matchBracketByEvent[id] !== false;
+      if (panel && state.expandedEvent === id && expected && !panel.querySelector('.bracket-stage')) {
+        health[id].state = 'error';
+        health[id].reason = '官方已有正赛对阵，但页面签表缺失';
+        if (Date.now() - lastDrawRepair >= 60000) {
+          lastDrawRepair = Date.now();
+          console.warn('[snooker] draw-render-missing', { id, source: data.source });
+          setTimeout(refreshView, 1000);
+        }
+      }
+    }
+    for (const [id, failure] of Object.entries(snapshot?.failures || {})) {
+      if (events.some(event => event.id === id)) health[id] = { ...health[id], state: health[id]?.state || 'pending',
+        lastAttemptAt: failure.checkedAt, warning: failure.message };
+    }
+    window.CUE_DRAW_HEALTH = health;
+  }
+  function retryDrawModel() {
+    if (window.CueDrawModel || modelLoading) return;
+    modelLoading = true;
+    const script = document.createElement('script');
+    const timer = setTimeout(() => finish(false), 15000);
+    let done = false;
+    function finish(ok) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      script.remove();
+      modelLoading = false;
+      if (ok) refreshView();
+    }
+    script.src = `./draw-model.js?checked=${Date.now()}`;
+    script.onload = () => finish(Boolean(window.CueDrawModel));
+    script.onerror = () => finish(false);
+    document.head.append(script);
+  }
   const previousRender = render;
   render = () => {
     previousRender();
+    queueMicrotask(auditDraws);
     if (state.nav === 'rankings' && state.rankingYear === 2026) {
       const badge = document.querySelector('.snapshot');
       const delayed = rankingFailed || !rankingSnapshot || Date.now() - Date.parse(rankingSnapshot.fetchedAt) > 60 * 60 * 1000;
@@ -640,6 +640,8 @@
   }
 
   async function poll() {
+    retryDrawModel();
+    auditDraws();
     if (loading) return;
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
     const changedDay = TODAY !== today;
@@ -654,7 +656,7 @@
         readFailed = false;
         snapshot = window.CueScoreCache?.merge(snapshot, cloudData) || cloudData;
         usingFallback = false;
-        if (payload !== lastPayload || oldFailure || changedDay) {
+        if (payload !== lastPayload || oldFailure || changedDay || Object.values(window.CUE_DRAW_HEALTH || {}).some(info => info.state === 'error')) {
           lastPayload = payload;
           refreshView();
         }

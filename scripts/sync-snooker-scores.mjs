@@ -4,6 +4,7 @@
 import { readFile, writeFile, rename, unlink, open, stat } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import drawTools from './snooker-draw.cjs';
 
 const directory = fileURLToPath(new URL('../public/snooker-calendar/', import.meta.url));
 const endpoint = 'https://tournaments.snooker.web.gc.wstservices.co.uk/v2/';
@@ -22,10 +23,7 @@ export function normalizeRankings(payload, fetchedAt) {
 const prefix = 'window.CUE_LIVE_SCORES = ';
 export const intervalMs = 5 * 60 * 1000;
 
-export function readEvents(html) {
-  return [...html.matchAll(/^add\('([^']+)','[^']+','([^']+)','(\d{2}-\d{2})','(\d{2}-\d{2})'/gm)]
-    .map(([, id, name, start, end]) => ({ id, name, start: `2026-${start}`, end: `2026-${end}` }));
-}
+export const readEvents = drawTools.readEvents;
 
 export function findTournament(event, tournaments) {
   const normalize = name => name.toLowerCase().replace(/world snooker championship/g, 'world championship')
@@ -52,20 +50,21 @@ export function normalizeTournament(id, tournament, fetchedAt) {
     const names = (m.name || '').split(' vs ');
     const scores = [m.homePlayerScore, m.awayPlayerScore];
     if (scores.some(n => n !== null && (!Number.isInteger(n) || n < 0))) throw new Error('Invalid WST score');
-    if (['Live', 'Completed'].includes(m.status) && scores.some(n => n === null)) throw new Error('Missing WST score');
+    const metadata = drawTools.matchMetadata(m, a);
+    if (['Live', 'Completed'].includes(m.status) && scores.some(n => n === null) && !metadata.walkoverWinner) throw new Error('Missing WST score');
     const startsAt = m.startDateTime ? m.startDateTime.replace(' ', 'T') + 'Z' : null;
     if (startsAt && !Number.isFinite(Date.parse(startsAt))) throw new Error('Invalid WST start time');
     return { id: m.matchID, round: m.round, number: m.fixtureNumber,
       home: playerName(m.homePlayer, names[0]), away: playerName(m.awayPlayer, names[1]),
       homeScore: scores[0], awayScore: scores[1], startsAt,
       status: statusMap[m.status], sourceStatus: m.status, sourceDetail: m.statusMeta || null,
-      source: `https://www.wst.tv/match-centre/${m.matchID}` };
+      source: `https://www.wst.tv/match-centre/${m.matchID}`, ...metadata };
   }).sort((x, y) => (x.startsAt || '9999').localeCompare(y.startsAt || '9999') || x.number - y.number);
   const final = matches.find(m => /^(the )?final$/i.test(m.round) && m.status === 'ended');
   const status = a.winner || final ? 'ended'
     : matches.some(m => ['live', 'ended', 'suspended'].includes(m.status)) ? 'live' : 'upcoming';
-  return { id, name: a.name, status, fetchedAt, matches, winner: a.winner || (final
-    ? final.homeScore > final.awayScore ? final.home : final.away : null),
+  return { id, name: a.name, ...(a.stageName ? { stage: a.stageName } : {}), status, fetchedAt, matches, winner: a.winner || (final
+    ? final.walkoverWinner || (final.homeScore > final.awayScore ? final.home : final.away) : null),
     source: `https://www.wst.tv/matches/${tournament.data.id}` };
 }
 
@@ -115,16 +114,15 @@ export async function synchronize({ now = new Date(), request = getJson, root = 
     }
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(now);
     const cutoff = new Date(Date.parse(today) - 2 * 86400000).toISOString().slice(0, 10);
-    const horizon = new Date(Date.parse(today) + 30 * 86400000).toISOString().slice(0, 10);
     const tournaments = [];
     let url = endpoint;
     try {
       const calendar = await readFile(path.join(root, 'index.html'), 'utf8');
       const source = /<script\b[^>]*\bsrc=["'](?:\.\/)?tournaments\.js(?:\?[^"']*)?["']/i.test(calendar)
         ? await readFile(path.join(root, 'tournaments.js'), 'utf8') : calendar;
-      const schedule = readEvents(source);
+      const schedule = readEvents(source, Number(today.slice(0, 4)));
       if (!schedule.length) throw new Error('未能读取斯诺克赛事列表');
-      const events = schedule.filter(e => e.end >= cutoff && e.start <= horizon);
+      const events = schedule.filter(e => e.end >= cutoff || previous.events[e.id] && previous.events[e.id].status !== 'ended');
       for (let page = 0; url && page < 10; page++) {
         const response = await request(url);
         if (!Array.isArray(response.data)) throw new Error('Invalid WST tournament list');
@@ -137,12 +135,10 @@ export async function synchronize({ now = new Date(), request = getJson, root = 
           const tournament = findTournament(event, tournaments);
           if (!tournament) throw new Error('WST 尚无可匹配的赛事数据');
           const result = normalizeTournament(event.id, await request(endpoint + tournament.id), now.toISOString());
-          if (!result.matches.length) throw new Error('WST 尚未公布场次');
           const previousEvent = previous.events[event.id];
-          const tournamentStarted = previousEvent?.status === 'upcoming' && result.status !== 'upcoming';
-          if (previousEvent?.matches.length > result.matches.length && !tournamentStarted) {
-            throw new Error('WST 返回场次数量减少，保留上次完整记录');
-          }
+          if (!result.matches.length && previousEvent?.matches.length) throw new Error('WST 尚未返回原有场次，保留上次记录并重试');
+          const regression = drawTools.regression(previousEvent, result);
+          if (regression) throw new Error(regression);
           next.events[event.id] = result;
         } catch (error) {
           next.failures[event.id] = { checkedAt: now.toISOString(), message: error.message };
@@ -157,7 +153,8 @@ export async function synchronize({ now = new Date(), request = getJson, root = 
     await writeFile(temporary, prefix + json + ';\n', 'utf8');
     await rename(temporary, destination);
     const updated = Object.values(next.events).filter(e => e.fetchedAt === now.toISOString());
-    return { updated: updated.map(e => ({ id: e.id, matches: e.matches.length,
+    return { draws: updated.map(e => ({ id: e.id, state: drawTools.inspect(e).state, matches: drawTools.mainMatches(e).length })),
+      updated: updated.map(e => ({ id: e.id, matches: e.matches.length,
       live: e.matches.filter(m => m.status === 'live').length,
       completed: e.matches.filter(m => m.status === 'ended').length })), failures: next.failures };
   } finally {

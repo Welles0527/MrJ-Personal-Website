@@ -1,0 +1,113 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+import draw from '../scripts/snooker-draw.cjs';
+import { normalizeTournament } from '../scripts/sync-snooker-scores.mjs';
+import cloud from '../scripts/snooker-cloud-sync.cjs';
+
+const firstRound = count => Array.from({ length: count }, (_, index) => ({ number: index + 1, round: 'Round 1',
+  home: `Player ${index * 2 + 1}`, away: `Player ${index * 2 + 2}`, status: 'upcoming' }));
+const record = (matches, name = 'Future Masters 2027') => ({ name, source: 'https://www.wst.tv/matches/future-2027',
+  fetchedAt: '2027-01-01T00:00:00Z', status: 'upcoming', matches });
+
+test('16/32/64/128 player first-round draws are available before play without inventing future pairings', () => {
+  for (const players of [16, 32, 64, 128]) {
+    const data = record(firstRound(players / 2)), before = JSON.stringify(data), layout = draw.layout(data);
+    assert.equal(layout.state, 'ready');
+    assert.equal(layout.slots[0].filter(Boolean).length, players / 2);
+    assert.equal(layout.rounds.length, 1);
+    assert.equal(layout.completeTree, false);
+    assert.equal(JSON.stringify(data), before);
+  }
+});
+
+test('qualifying tournaments and held-over matches stay separate from main-stage Round 1/2', () => {
+  assert.equal(draw.inspect(record(firstRound(8), 'Future Masters 2027 Qualifiers')).state, 'qualifying');
+  const data = record([...firstRound(8), { ...firstRound(1)[0], number: 9, round: 'Round 1 (Held Over)' },
+    { ...firstRound(1)[0], number: 10, round: 'Pre-Qualifier' }]);
+  assert.equal(draw.inspect(data).matches.length, 8);
+  data.matches[0].stage = 'Qualifying';
+  assert.equal(draw.inspect(data).matches.length, 7);
+});
+
+test('group and round-robin play stays grouped; published knockout rounds become available', () => {
+  const data = record([{ ...firstRound(1)[0], round: 'Group A' }]);
+  assert.equal(draw.inspect(data).state, 'groups');
+  data.matches.push({ ...firstRound(1)[0], number: 2, round: 'Semi-Finals' });
+  assert.equal(draw.inspect(data).state, 'ready');
+  assert.equal(draw.inspect(data).groupsActive, true);
+  data.matches[0].status = 'ended';
+  assert.equal(draw.inspect(data).groupsActive, false);
+  data.matches[0].status = 'cancelled';
+  assert.equal(draw.inspect(data).groupsActive, false);
+});
+
+test('random draws connect only published opponents, even when next-round numbering looks sequential', () => {
+  for (const name of ['TAOM Shoot Out 2027', 'British Open 2027', 'Snooker Shoot-Out 2027']) {
+    const data = record([...firstRound(4), { number: 5, round: 'Round 2', home: 'Winner of Match 1',
+      away: 'Winner of Match 4', homeFrom: 1, awayFrom: 4, status: 'upcoming' }], name);
+    const layout = draw.layout(data);
+    assert.equal(layout.mode, 'redraw');
+    assert.equal(layout.completeTree, false);
+    assert.deepEqual(layout.rounds, ['Round 1', 'Round 2']);
+    assert.equal(layout.slots.flat().filter(match => match?.drawPlaceholder).length, 0);
+    assert.deepEqual(layout.slots[0].slice(0, 2).map(match => match.number), [1, 4]);
+  }
+});
+
+test('fixed trees require confirmed progression and accept explicit winner references', () => {
+  const data = record([...firstRound(8), { number: 9, round: 'Round 2', home: 'Winner of Match 1',
+    away: 'Winner of Match 2', homeFrom: 1, awayFrom: 2, status: 'upcoming' }]);
+  const layout = draw.layout(data);
+  assert.equal(layout.completeTree, true);
+  assert.equal(layout.slots.flat().length, 15);
+  data.matches.at(-1).awayFrom = 8;
+  assert.equal(draw.layout(data).completeTree, false);
+});
+
+test('official byes and withdrawals advance without inventing a score, with local/cloud normalization parity', () => {
+  for (const opponent of ['Bye', 'Other']) {
+    const raw = { matchID: 'bye-id', fixtureNumber: 1, round: 'Round 1', status: 'Completed', published: true,
+      name: `Player One vs ${opponent}`, homePlayerID: 'one', winningPlayerID: 'one', homePlayerScore: null, awayPlayerScore: null,
+      homePlayer: { firstName: 'Player', surname: 'One' }, unallocatedHomePlayerFixtureNumber: 7 };
+    const payload = { data: { id: 'future-2027', attributes: { name: 'Future Masters 2027', matches: [raw] } } };
+    const local = normalizeTournament('future', payload, '2027-01-01T00:00:00Z');
+    assert.deepEqual(local, cloud.normalizeTournament('future', payload, local.fetchedAt));
+    assert.equal(local.matches[0].homeScore, null);
+    assert.equal(local.matches[0].walkoverWinner, 'Player One');
+    assert.equal(local.matches[0].advancementReason, opponent === 'Bye' ? 'bye' : 'walkover');
+    assert.equal(local.matches[0].homeFrom, 7);
+  }
+});
+
+test('lost or malformed draws are rejected even when play starts or total match count does not decrease', () => {
+  const previous = record(firstRound(8));
+  const reduced = { ...previous, status: 'live', matches: previous.matches.slice(1) };
+  assert.match(draw.regression(previous, reduced), /缺少 1 场/);
+  reduced.matches.push({ ...firstRound(1)[0], number: 9, round: 'Round 2' });
+  assert.match(draw.regression(previous, reduced), /缺少 1 场/);
+  assert.equal(draw.regression(previous, { ...reduced, source: 'https://www.wst.tv/matches/another-year' }), '');
+  assert.equal(draw.inspect(record([firstRound(1)[0], firstRound(1)[0]])).state, 'invalid');
+});
+
+test('calendar years and cross-year events are read from the shared calendar, not a fixed 2026 year', () => {
+  const source = "function add(){return {start:'2027-'+start}}\nadd('future','未来','Future Masters','12-28','01-03');";
+  assert.deepEqual(draw.readEvents(source, 2026), [{ id: 'future', name: 'Future Masters', start: '2027-12-28', end: '2028-01-03' }]);
+});
+
+test('browser cache preserves the last valid draw on incomplete newer responses and accepts a complete retry', async () => {
+  const values = new Map();
+  const context = { window: { CueDrawModel: draw }, localStorage: { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) } };
+  vm.runInNewContext(await readFile(new URL('../public/snooker-calendar/score-cache.js', import.meta.url), 'utf8'), context);
+  const cache = context.window.CueScoreCache, previous = record(firstRound(8));
+  const incomplete = { ...previous, fetchedAt: '2027-01-01T00:05:00Z', matches: previous.matches.slice(1) };
+  cache.save({ version: 1, events: { future: previous } });
+  cache.save({ version: 1, checkedAt: incomplete.fetchedAt, events: { future: incomplete } });
+  assert.equal(cache.read().events.future.matches.length, 8);
+  const merged = cache.merge(cache.read(), { version: 1, checkedAt: incomplete.fetchedAt, events: { future: incomplete } });
+  assert.match(merged.failures.future.message, /缺少/);
+  const complete = { ...previous, fetchedAt: '2027-01-01T00:10:00Z' };
+  cache.save({ version: 1, checkedAt: complete.fetchedAt, events: { future: complete } });
+  assert.equal(cache.read().events.future.fetchedAt, complete.fetchedAt);
+});

@@ -7,10 +7,15 @@
 
   function merge(...snapshots) {
     const result = { version: 1, events: {} };
+    const retained = {};
     for (const snapshot of snapshots.filter(valid)) {
       for (const [id, record] of Object.entries(snapshot.events)) {
         if (!Array.isArray(record?.matches) || !Number.isFinite(Date.parse(record.fetchedAt))) continue;
-        if (newer(record, result.events[id])) result.events[id] = record;
+        if (newer(record, result.events[id])) {
+          const regression = record.source && window.CueDrawModel?.regression(result.events[id], record);
+          if (regression) retained[id] = { checkedAt: snapshot.checkedAt || record.fetchedAt, message: regression };
+          else { result.events[id] = record; delete retained[id]; }
+        }
       }
       for (const name of ['rankings', 'maximums']) {
         if (snapshot[name] && newer(snapshot[name], result[name])) result[name] = snapshot[name];
@@ -20,6 +25,7 @@
         result.failures = snapshot.failures || {};
       }
     }
+    result.failures = { ...result.failures, ...retained };
     return result;
   }
 

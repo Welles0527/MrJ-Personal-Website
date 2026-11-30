@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { synchronize, readEvents } from './sync-snooker-scores.mjs';
+import drawTools from './snooker-draw.cjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const publicRoot = path.join(root, 'public');
@@ -11,6 +12,10 @@ const cueRoot = path.join(publicRoot, 'snooker-calendar');
 const checkOnly = process.argv.includes('--check');
 const hash = data => createHash('sha256').update(data).digest('hex');
 const read = name => readFile(path.join(publicRoot, name), 'utf8');
+const drawSource = await readFile(path.join(root, 'scripts/snooker-draw.cjs'), 'utf8');
+if (checkOnly) {
+  if (await read('snooker-calendar/draw-model.js') !== drawSource) throw new Error('签表模型与采集程序不一致');
+} else await writeFile(path.join(cueRoot, 'draw-model.js'), drawSource);
 function parseScores(source) {
   const context = { window: {} };
   vm.runInNewContext(source, context, { timeout: 1000 });
@@ -30,6 +35,15 @@ if (!checkOnly && active.some(event => !fresh(event))) {
 for (const event of active) {
   if (!fresh(event)) throw new Error(`赛事备用数据过期或缺失：${event.name}`);
 }
+for (const record of Object.values(scores.events || {})) {
+  const info = drawTools.inspect(record);
+  if (info.state === 'invalid') throw new Error(`${record.name}：${info.reason}`);
+  if (info.state === 'ready') {
+    const layout = drawTools.layout(record);
+    const published = new Set(layout.slots.flat().filter(match => match && !match.missing && !match.drawPlaceholder).map(match => match.number));
+    if (info.matches.some(match => !published.has(match.number))) throw new Error(`${record.name}：已公布对阵没有完整进入签表`);
+  }
+}
 if (!checkOnly) {
   const name = 'super-calendar/daily-board.html';
   let html = await read(name);
@@ -45,12 +59,15 @@ if (!checkOnly) {
 
 const pages = ['snooker-calendar/index.html', 'super-calendar/daily-board.html'];
 const dependencies = ['calendar-updates.js', 'snooker-calendar/score-cache.js', 'snooker-calendar/cloud-live-scores.js',
-  'snooker-calendar/live-updates.js', 'snooker-calendar/live-scores.js', 'snooker-calendar/tournaments.js',
+  'snooker-calendar/live-updates.js', 'snooker-calendar/live-scores.js', 'snooker-calendar/tournaments.js', 'snooker-calendar/draw-model.js',
   'snooker-calendar/redesign.js', 'snooker-calendar/schedule-live-view.js', 'super-calendar/investment-calendar.js'];
 const assets = Object.fromEntries(await Promise.all(dependencies.map(async name => [name, hash(await read(name))])));
 const manifest = { schema: 1, pages: {} };
 for (const name of pages) {
   let html = await read(name);
+  if (name === 'snooker-calendar/index.html' && !html.includes('src="./draw-model.js')) {
+    html = html.replace('<script src="./score-cache.js', '<script src="./draw-model.js"></script><script src="./score-cache.js');
+  }
   // Every local script URL changes when its content changes.
   html = html.replace(/(<script\b[^>]*\bsrc=")([^"?]+)(?:\?[^"']*)?(")/g, (full, before, src, after) => {
     const key = path.posix.normalize(path.posix.join(path.posix.dirname(name), src));
