@@ -661,7 +661,7 @@
         const payload = JSON.stringify(cloudData);
         const oldFailure = readFailed;
         readFailed = false;
-        snapshot = window.CueScoreCache?.merge(snapshot, cloudData) || cloudData;
+        snapshot = window.CueScoreCache?.merge(cloudData, snapshot) || cloudData;
         usingFallback = false;
         if (payload !== lastPayload || oldFailure || changedDay || Object.values(window.CUE_DRAW_HEALTH || {}).some(info => info.state === 'error')) {
           lastPayload = payload;
