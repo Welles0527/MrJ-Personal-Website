@@ -169,10 +169,39 @@ async function ensureSnookerCollection(db) {
 }
 
 async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } = {}) {
+  // Leave time to persist successful results even when several upstream calls stall.
+  const deadline = Date.now() + 42000;
+  const request = fetchImpl;
+  fetchImpl = (url, options) => {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new Error('Collection deadline reached; retry next cycle');
+    return request(url, { ...options, signal: AbortSignal.timeout(Math.min(6000, remaining)) });
+  };
   await ensureSnookerCollection(db);
   const previous = (await readSnookerSnapshot(db)) || emptySnapshot();
   const fetchedAt = now.toISOString();
   const next = { ...previous, intervalMs: INTERVAL_MS, checkedAt: fetchedAt, failures: {}, events: { ...previous.events } };
+  // An established tournament can refresh without re-discovering its ID. This
+  // also works if the calendar, rankings or tournament listing is unavailable.
+  const day = fetchedAt.slice(0, 10);
+  const refreshed = new Set();
+  const current = Object.entries(previous.events).filter(([, event]) =>
+    !event.sources && event.matches?.some(match => match.startsAt?.startsWith(day)) &&
+    /^https:\/\/www\.wst\.tv\/matches\/[0-9a-f-]{36}$/i.test(event.source));
+  await Promise.all(current.map(async ([id, event]) => {
+    try {
+      const uuid = event.source.split('/').pop();
+      const payload = await requestJson(WST_ENDPOINT + uuid, fetchImpl);
+      if (payload.data?.id !== uuid) throw new Error('Official tournament identity changed');
+      const result = normalizeTournament(id, payload, fetchedAt);
+      const regression = drawTools.regression(event, result);
+      if (regression || !result.matches.length) throw new Error(regression || 'Official fixtures missing');
+      next.events[id] = result;
+      refreshed.add(id);
+    } catch (error) {
+      next.failures[id] = { checkedAt: fetchedAt, message: error.message };
+    }
+  }));
   // The timer runs every 5 minutes; only fetch rankings when at least 30 minutes old.
   if (!previous.rankings || now - Date.parse(previous.rankings.fetchedAt) >= 30 * 60 * 1000) {
     try {
@@ -209,6 +238,7 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
     }
     if (url) throw new Error("Incomplete WST tournament list");
     for (const event of events) {
+      if (refreshed.has(event.id)) continue;
       try {
         const tournamentsForEvent = drawTools.findTournaments(event, tournaments);
         if (!tournamentsForEvent.length) throw new Error("WST 尚无可匹配的赛事数据");
@@ -220,6 +250,7 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
         const regression = drawTools.regression(previousEvent, result);
         if (regression) throw new Error(regression);
         next.events[event.id] = result;
+        delete next.failures[event.id];
       } catch (error) {
         next.failures[event.id] = { checkedAt: fetchedAt, message: error.message };
       }

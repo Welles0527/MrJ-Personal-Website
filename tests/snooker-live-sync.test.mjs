@@ -240,3 +240,19 @@ test('follows list pagination and preserves last valid scores and timestamp afte
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('live score persists when the calendar and auxiliary sources are unavailable', async () => {
+  const uuid = '0927fcad-18aa-4b62-bea9-2fdf915d15f5';
+  const official = payload([match('live-id', 'Live', {homePlayerScore: 5, awayPlayerScore: 2})]);
+  official.data.id = uuid;
+  const record = cloudSync.normalizeTournament('uk', official, now.toISOString());
+  record.matches[0].homeScore = 0;
+  let saved = { version: 1, events: { uk: record } };
+  const db = { createCollection: async () => {}, collection: () => ({ doc: () => ({
+    get: async () => ({data: [{snapshot: saved}]}), set: async value => { saved = value.snapshot; }
+  }) }) };
+  await cloudSync.refreshSnookerScores(db, { now, fetchImpl: async url => String(url).endsWith(uuid)
+    ? {ok: true, json: async () => official} : {ok: false, status: 503} });
+  assert.equal(saved.events.uk.matches[0].homeScore, 5);
+  assert.ok(saved.failures.source);
+});
