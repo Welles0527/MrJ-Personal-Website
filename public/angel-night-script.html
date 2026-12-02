@@ -225,6 +225,11 @@
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dialogue,.role-option,.scene-link{transition:none}}
     @media print{body{background:#fff}.book{width:100%;margin:0;border:0;box-shadow:none}.book::before,.corner,.cast-panel,.scene-index,.focus-status{display:none}.masthead{min-height:0;padding:18px;background:#fff;color:#222;border:0}h1,.subtitle,.credits,.credits b{color:#222;text-shadow:none}.paper{border:0;box-shadow:none;margin:0;padding:0;background:#fff}.working-area{display:block}.dialogue{break-inside:avoid}.scene-section{break-before:page}.source-notes{display:none}}
+    #actionMember{margin:0 0 14px 8px;padding:6px 10px;font:inherit}
+    #memberActions{display:grid;gap:10px}
+    #memberActions article{padding:12px 16px;border:1px solid var(--rule);border-radius:8px}
+    #memberActions h3{margin:0;color:var(--wine)}
+    #memberActions ul{margin:6px 0 0;padding-left:1.4em;line-height:1.65}
   </style>
 </head>
 <body>
@@ -275,7 +280,7 @@
           <label class="only-self"><input id="onlySelf" type="checkbox">仅显示本人台词</label>
       </aside>
       <div class="working-area">
-        <nav class="workspace-nav" aria-label="排练资料"><button type="button" data-view="script"><svg class="ui-icon" aria-hidden="true"><use href="#icon-scenes"></use></svg>逐场台词</button><button type="button" data-view="video"><svg class="ui-icon" aria-hidden="true"><use href="#icon-video"></use></svg>视频参考</button><button type="button" data-view="cast"><svg class="ui-icon" aria-hidden="true"><use href="#icon-people"></use></svg>参演人员</button><button type="button" data-view="schedule"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>排练时间</button><button type="button" data-view="props"><svg class="ui-icon" aria-hidden="true"><use href="#icon-props"></use></svg>道具准备</button><button type="button" data-view="discussion"><svg class="ui-icon" aria-hidden="true"><use href="#icon-chat"></use></svg>意见讨论</button></nav>
+        <nav class="workspace-nav" aria-label="排练资料"><button type="button" data-view="script"><svg class="ui-icon" aria-hidden="true"><use href="#icon-scenes"></use></svg>逐场台词</button><button type="button" data-view="video"><svg class="ui-icon" aria-hidden="true"><use href="#icon-video"></use></svg>视频参考</button><button type="button" data-view="cast"><svg class="ui-icon" aria-hidden="true"><use href="#icon-people"></use></svg>参演人员</button><button type="button" data-view="schedule"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>排练时间</button><button type="button" data-view="props"><svg class="ui-icon" aria-hidden="true"><use href="#icon-props"></use></svg>道具准备</button><button type="button" data-view="discussion"><svg class="ui-icon" aria-hidden="true"><use href="#icon-chat"></use></svg>成员行动</button></nav>
         <main class="script-panel" id="scriptPanel">
           <div class="script-intro"><div><p class="section-kicker">THE SCRIPT</p><h2>逐场台词</h2></div><div class="script-actions"><button id="desktopReadButton" type="button" aria-label="语音朗读" title="语音朗读" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="#icon-audio"></use></svg></button><input id="desktopSearchInput" type="search" placeholder="台词搜索" aria-label="台词搜索"></div></div>
           <p class="empty-state" id="emptyState" role="status" hidden>没有匹配的台词</p>
@@ -292,9 +297,10 @@
         <p class="local-note">清单仅保存在当前浏览器。</p>
       </section>
       <section class="mobile-view" id="mobileDiscussionView" aria-labelledby="mobileDiscussionTitle" hidden>
-        <h2 id="mobileDiscussionTitle">意见讨论</h2>
-        <form id="discussionForm" class="mobile-entry-form"><label for="discussionName">填写人姓名</label><input id="discussionName" maxlength="30" required autocomplete="name" placeholder="请输入您的名字"><label for="discussionText">记录排练意见</label><textarea id="discussionText" maxlength="500" required placeholder="写下台词、走位或道具建议"></textarea><button type="submit">发表意见</button></form>
-        <p id="discussionStatus" class="local-note" role="status">打开讨论后加载大家的意见。</p><div id="discussionList" class="discussion-list"></div>
+        <h2 id="mobileDiscussionTitle">成员行动</h2>
+        <label for="actionMember">按成员筛选</label>
+        <select id="actionMember"><option value="">全部成员</option></select>
+        <div id="memberActions" class="discussion-list" aria-live="polite"></div>
       </section>
       <section class="mobile-view" id="mobileVideoView" aria-labelledby="mobileVideoTitle" hidden><h2 id="mobileVideoTitle">视频参考</h2><a class="video-preview" href="https://www.magicj.cn/officialwebsite/tools/angel-night/angel-night.mp4" target="_blank" rel="noopener" aria-label="打开天使之夜视频参考"><img src="angel-night-video-preview.jpg" width="640" height="360" alt="天使之夜视频画面，点击观看完整视频"></a></section>
       <footer class="book-footer">天使之夜 · 排练台词本</footer>
@@ -305,7 +311,7 @@
     <button type="button" data-view="cast"><span class="nav-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-people"></use></svg></span>参演人员</button>
     <button type="button" data-view="schedule"><span class="nav-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-calendar"></use></svg></span>排练时间</button>
     <button type="button" data-view="props"><span class="nav-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-props"></use></svg></span>道具准备</button>
-    <button type="button" data-view="discussion"><span class="nav-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-chat"></use></svg></span>意见讨论</button>
+    <button type="button" data-view="discussion"><span class="nav-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-chat"></use></svg></span>成员行动</button>
   </nav>
   <script src="angel-night-audio-cues.js"></script>
   <script>
@@ -748,82 +754,37 @@
     });
     renderProps();
 
-    const discussionCollection = 'angelNightDiscussions';
-    const discussionStatus = document.getElementById('discussionStatus');
-    const discussionForm = document.getElementById('discussionForm');
-    let discussionDbPromise;
-    let discussions = [];
-    function connectDiscussions() {
-      if (!discussionDbPromise) discussionDbPromise = new Promise((resolve, reject) => {
-        if (window.cloudbase) { resolve(window.cloudbase); return; }
-        const script = document.createElement('script');
-        script.src = 'https://static.cloudbase.net/cloudbase-js-sdk/3.5.2/cloudbase.full.js';
-        script.onload = () => resolve(window.cloudbase);
-        script.onerror = () => { script.remove(); reject(new Error('CloudBase SDK unavailable')); };
-        document.head.append(script);
-      }).then(async cloudbase => {
-        if (!cloudbase) throw new Error('CloudBase SDK unavailable');
-        const app = cloudbase.init({env: 'magicj-web-d5g9yvowj6862f7a2'});
-        const auth = app.auth({persistence: 'local'});
-        const state = await auth.getLoginState();
-        if (!state?.user?.uid) {
-          const result = await auth.signInAnonymously();
-          if (result?.error) throw result.error;
-        }
-        return app.database();
-      }).catch(error => { discussionDbPromise = null; throw error; });
-      return discussionDbPromise;
+    const memberActions = {
+      所有人: ['12月8日排练能进来背诵台词，或者准备手卡', '如自己需要一些特殊的道具（道具清单里面也没有），请及时联系Mark', '如自己台词有较大变化，将更新台词发送给Welles更新小程序'],
+      Welles: ['汇总演员发来的台词修改和角色变动，并更新小程序。', '12 月 20 日前与 Gloria 走访演出场地。', '与Sandy排练第三场，哪些地方用方言比较合适', '准备PPT（转场场景背景）等数字道具'],
+      Gloria: ['提醒演员下次排练前熟悉台词，并把修改意见、角色变动发给 Welles。', '与志华核对时间，与Welles 一起走访场地。', '12 月 8 日串场时逐场核对道具和转场准备。', '现场排练时，重点关注耶稣诞生的使命感是否呈现了出来，牧羊人出场的安排与位置，与观众的互动场景以及最后一幕星星怎样降落等现场效果等。'],
+      志华: ['确认出演牧羊人。', '协助Gloria/Welles联系探访场地时间，', '敲定20日集合和祷告时间，方便大家安排到场。'],
+      Mark: ['收集现场实物道具缺项并开启准备；', '将准备好的道具带到排练现场；', '与志华讨论预算。'],
+      厚详: ['建立天使群，多与天使演员约时间讨论，挑出需要加强互动的台词，练习双方怎样接话、回应。', '针对第三场和第五场，选出适合放慢节奏、增加对话的地方，让观众能听明白耶稣降生的好消息。也能感受到“出生磨难和出生尊贵都不是神的意思”；', '台词有较大变动的发给Welles更新台词'],
+      Tom: ['确认 12 月 15 日在家里排练的安排，通知大家具体到达时间，以及太太是否一起参与排练。'],
+      阿亮: ['确认出演博士 3角色并进行相应准备'],
+      刘然: ['与天使们多多讨论和排练台词', '台词删减和变化较大的部分，与天使们讨论整理确定后发给 Welles更新小程序。'],
+      Sandy: ['与Jerry确认是否能参演牧羊人的角色', '第三场出场什么时候及哪些台词用上海话方言，需和Welles再沟通排练。把最终选中用方言的句子发给 Welles更新台词备注。'],
+      Jenna: ['准备旁白，背景音乐和PPT（Welles提供）播放', '12 月 8 日或15日参与排练，衔接串场。']
+    };
+    const actionMember = document.getElementById('actionMember');
+    for (const name of Object.keys(memberActions)) {
+      if (name !== '所有人') actionMember.add(new Option(name, name));
     }
-    function renderDiscussions() {
-      const container = document.getElementById('discussionList');
-      container.replaceChildren();
-      for (const item of discussions) {
+    function renderMemberActions() {
+      const list = document.getElementById('memberActions');
+      list.replaceChildren();
+      for (const [name, tasks] of Object.entries(memberActions)) {
+        if (actionMember.value && name !== '所有人' && name !== actionMember.value) continue;
         const card = make('article', 'discussion-item');
-        const header = make('header');
-        header.append(make('strong', '', String(item.name).slice(0, 30)), make('time', '', new Date(item.createdAtIso).toLocaleString('zh-CN')));
-        card.append(header, make('p', '', item.text));
-        container.append(card);
+        const items = make('ul');
+        for (const task of tasks) items.append(make('li', '', task));
+        card.append(make('h3', '', name), items);
+        list.append(card);
       }
     }
-    async function refreshDiscussions() {
-      discussionStatus.textContent = '正在加载大家的意见…';
-      try {
-        const db = await connectDiscussions();
-        const result = await db.collection(discussionCollection).orderBy('createdAtIso', 'desc').limit(100).get();
-        discussions = (Array.isArray(result.data) ? result.data : []).filter(item => typeof item.name === 'string' && typeof item.text === 'string' && Number.isFinite(Date.parse(item.createdAtIso)));
-        renderDiscussions();
-        discussionStatus.textContent = '所有访客都可以填写，无需注册。';
-      } catch {
-        discussionStatus.textContent = '共享讨论暂时无法连接，请稍后重试。';
-      }
-    }
-    discussionForm.addEventListener('submit', async event => {
-      event.preventDefault();
-      const input = document.getElementById('discussionText');
-      const nameInput = document.getElementById('discussionName');
-      const name = nameInput.value.trim();
-      const text = input.value.trim();
-      if (!name) { discussionStatus.textContent = '请填写您的名字。'; nameInput.focus(); return; }
-      if (!text) { discussionStatus.textContent = '请填写排练意见。'; input.focus(); return; }
-      const button = discussionForm.querySelector('button[type="submit"]');
-      button.disabled = true;
-      discussionStatus.textContent = '正在发表意见…';
-      try {
-        const db = await connectDiscussions();
-        const newItem = {name, text, createdAtIso: new Date().toISOString()};
-        await db.collection(discussionCollection).add(newItem);
-        discussions.unshift(newItem);
-        renderDiscussions();
-        input.value = '';
-        await refreshDiscussions();
-      } catch {
-        discussionStatus.textContent = '发表失败，内容仍在输入框中，请稍后重试。';
-      } finally {
-        button.disabled = false;
-      }
-    });
-    window.addEventListener('hashchange', () => { if (location.hash === '#view-discussion') refreshDiscussions(); });
-    if (document.body.dataset.view === 'discussion') refreshDiscussions();
+    actionMember.addEventListener('change', renderMemberActions);
+    renderMemberActions();
   </script>
 </body>
 </html>
