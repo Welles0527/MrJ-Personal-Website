@@ -14,13 +14,10 @@
 .bts-page {
   min-width: 320px;
   min-height: 100vh;
-  padding: 10px;
+  padding: 0;
   color: var(--bts-cream);
-  background:
-    radial-gradient(circle at 20% 8%, rgba(105, 33, 40, 0.24), transparent 34rem),
-    radial-gradient(circle at 76% 26%, rgba(91, 33, 27, 0.18), transparent 32rem),
-    linear-gradient(145deg, #12090a 0%, #080606 48%, #0e0a09 100%);
-  font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  background: var(--bts-bg);
+  font-family: var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
   line-height: 1.45;
 }
 
@@ -42,16 +39,10 @@
 }
 
 .bts-shell {
-  width: min(100%, 1660px);
-  min-height: calc(100vh - 20px);
-  margin: 0 auto;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
   overflow: hidden;
-  border: 1px solid var(--bts-line);
-  border-radius: 8px;
-  background:
-    linear-gradient(115deg, rgba(74, 25, 31, 0.12), transparent 42%),
-    rgba(10, 7, 7, 0.75);
-  box-shadow: inset 0 0 56px rgba(129, 57, 39, 0.05), 0 24px 70px rgba(0, 0, 0, 0.34);
 }
 
 .bts-header {
@@ -62,7 +53,6 @@
   min-height: 92px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--bts-line-soft);
-  background: linear-gradient(90deg, rgba(50, 18, 22, 0.82), rgba(17, 10, 10, 0.44));
 }
 
 .bts-title-mark {
@@ -99,7 +89,7 @@
 
 .bts-header p {
   color: #d8945d;
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
   font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -108,7 +98,7 @@
 .bts-header h1 {
   margin: 1px 0 1px;
   color: var(--bts-gold-bright);
-  font-family: Georgia, "Songti SC", "STSong", serif;
+  font-family: var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
   font-size: clamp(1.75rem, 2.5vw, 2.4rem);
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -139,38 +129,40 @@
 }
 
 .bts-dashboard {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  display: block;
 }
 
 .bts-sidebar {
-  position: relative;
   display: flex;
-  min-height: calc(100vh - 113px);
   flex-direction: column;
-  border-right: 1px solid var(--bts-line-soft);
-  background: rgba(14, 9, 9, 0.72);
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--bts-line-soft);
 }
 
 .bts-sidebar-top {
-  padding: 14px 18px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
 .bts-sidebar h2,
 .bts-sidebar h3,
 .bts-panel h2 {
   color: var(--bts-gold);
-  font-family: Georgia, "Songti SC", "STSong", serif;
+  font-family: var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
 }
 
 .bts-sidebar h2 {
-  margin-bottom: 10px;
-  font-size: 0.86rem;
+  margin: 0;
+  font-size: 1rem;
 }
 
 .bts-sidebar-top > button,
 .bts-compare-button {
-  width: 100%;
+  width: auto;
   border: 1px solid var(--bts-line);
   border-radius: 8px;
   color: var(--bts-cream);
@@ -196,7 +188,7 @@
   border-radius: 50%;
   color: #2c160c;
   background: #dca15e;
-  font: 800 0.62rem/1 Georgia, serif;
+  font: 800 0.62rem/1 var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
 }
 
 .bts-sidebar-top > button strong {
@@ -209,45 +201,51 @@
 }
 
 .bts-sidebar-scroll {
-  max-height: 610px;
-  padding: 0 12px 14px;
-  overflow-y: auto;
-  scrollbar-color: rgba(207, 136, 80, 0.54) transparent;
-  scrollbar-width: thin;
+  display: grid;
+  gap: 8px;
+}
+
+.bts-book-group {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
 }
 
 .bts-book-group + .bts-book-group {
-  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bts-line-soft);
 }
 
 .bts-book-group h3 {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 8px 4px 5px;
-  background: #100a0a;
-  font-size: 0.8rem;
+  margin: 0;
+  padding: 3px 0;
+  font-size: 0.875rem;
 }
 
 .bts-book-list {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+  gap: 2px 10px;
 }
 
 .bts-book-list button {
   display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto;
-  gap: 9px;
+  grid-template-columns: 6px minmax(0, 1fr) auto;
+  gap: 6px;
   align-items: center;
-  min-height: 31px;
-  padding: 3px 5px;
+  min-height: 26px;
+  padding: 2px 8px;
   border: 0;
   border-radius: 5px;
   color: rgba(247, 223, 189, 0.75);
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 0.73rem;
+  font-size: 0.875rem;
   text-align: left;
+  white-space: nowrap;
 }
 
 .bts-book-list button:hover,
@@ -280,31 +278,21 @@
 .dot-9 { background: #df7180; }
 
 .bts-compare-button {
-  width: calc(100% - 36px);
   min-height: 42px;
-  margin: 2px 18px 14px;
+  margin-left: auto;
+  padding: 0 12px;
   color: #e8b976;
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .bts-compare-button:hover {
   background: rgba(106, 52, 38, 0.48);
 }
 
-.bts-source-note {
-  display: grid;
-  gap: 4px;
-  margin-top: auto;
-  padding: 14px 18px;
-  border-top: 1px solid var(--bts-line-soft);
-  color: rgba(247, 223, 189, 0.48);
-  font-size: 0.67rem;
-}
-
 .bts-main {
   min-width: 0;
-  padding: 0 18px 10px;
+  padding: 18px 18px 10px;
 }
 
 .bts-kpis {
@@ -333,7 +321,7 @@
 .bts-kpis article > span {
   align-self: center;
   color: rgba(232, 178, 110, 0.66);
-  font: 800 0.62rem/1.2 ui-monospace, Consolas, monospace;
+  font: 800 0.62rem/1.2 var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
   letter-spacing: 0.1em;
 }
 
@@ -351,7 +339,7 @@
 .bts-kpis strong {
   overflow: hidden;
   color: var(--bts-gold-bright);
-  font: 800 clamp(1.65rem, 2.2vw, 2.2rem)/1 Georgia, "Times New Roman", serif;
+  font: 800 clamp(1.65rem, 2.2vw, 2.2rem)/1 var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -363,7 +351,7 @@
 .bts-kpis p {
   margin-top: 5px;
   color: #e4b678;
-  font-family: Georgia, "Songti SC", serif;
+  font-family: var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
   font-size: 0.75rem;
 }
 
@@ -431,7 +419,7 @@
 
 .bts-heatmap-row > span {
   color: #d29b66;
-  font-family: Georgia, "Songti SC", serif;
+  font-family: var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
   font-size: 0.78rem;
   text-align: center;
   writing-mode: vertical-rl;
@@ -466,7 +454,7 @@
 }
 
 .bts-heatmap-books button strong {
-  font-family: Georgia, "Songti SC", serif;
+  font-family: var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -632,12 +620,12 @@
   border-radius: 50%;
   color: #321914;
   background: #e8bc7d;
-  font: 800 0.72rem/1 Georgia, serif;
+  font: 800 0.72rem/1 var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
 }
 
 .bts-insights article strong {
   color: #e2aa69;
-  font-family: Georgia, "Songti SC", serif;
+  font-family: var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
   font-size: 0.76rem;
 }
 
@@ -756,7 +744,7 @@
   place-items: center;
   margin: 0;
   color: var(--bts-gold-bright);
-  font-family: Georgia, "Songti SC", serif;
+  font-family: var(--bible-guide-font, Georgia, "Songti SC", "STSong", serif);
 }
 
 .bts-status.is-error {
@@ -764,7 +752,6 @@
 }
 
 @media (max-width: 1320px) {
-  .bts-dashboard { grid-template-columns: 230px minmax(0, 1fr); }
   .bts-overview-grid { grid-template-columns: minmax(470px, 1.25fr) minmax(330px, 0.9fr); }
   .bts-insights { grid-column: 1 / -1; grid-template-columns: 1.4fr 0.8fr; grid-template-rows: none; }
   .bts-insights > .bts-panel:first-child { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
@@ -773,7 +760,6 @@
 }
 
 @media (max-width: 980px) {
-  .bts-dashboard { grid-template-columns: 210px minmax(0, 1fr); }
   .bts-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
   .bts-kpis article { border-top: 1px solid var(--bts-line); border-radius: 7px; }
   .bts-overview-grid { grid-template-columns: 1fr; }
@@ -792,11 +778,18 @@
   .bts-header h1 { font-size: 1.55rem; }
   .bts-header span { font-size: 0.65rem; }
   .bts-header > a { grid-column: 1 / -1; min-height: 36px; padding: 0.56rem 0.8rem; text-align: center; }
-  .bts-dashboard { display: block; }
-  .bts-sidebar { min-height: 0; border-right: 0; border-bottom: 1px solid var(--bts-line-soft); }
-  .bts-sidebar-scroll { display: grid; grid-template-columns: repeat(2, minmax(170px, 1fr)); gap: 10px; max-height: 320px; overflow: auto; }
-  .bts-book-group + .bts-book-group { margin-top: 0; }
-  .bts-source-note { display: flex; justify-content: space-between; margin-top: 0; }
+  .bts-sidebar { padding: 14px 12px; }
+  .bts-sidebar-top h2 { flex-basis: 100%; }
+  .bts-book-group { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .bts-book-group h3 { padding: 0; }
+  .bts-book-list {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-color: rgba(207, 136, 80, 0.54) transparent;
+    scrollbar-width: thin;
+  }
+  .bts-book-list button { flex: 0 0 auto; min-width: 154px; min-height: 36px; }
   .bts-main { padding: 10px 10px 80px; }
   .bts-kpis { padding-top: 0; }
   .bts-kpis article { grid-template-columns: 1fr; gap: 5px; min-height: 112px; padding: 12px; }
@@ -824,4 +817,59 @@
     scroll-behavior: auto !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* Keep the directory, figures and charts on one shared content grid. */
+.bts-header { min-height: 100px; padding-inline: max(24px, calc((100% - 1440px) / 2)); }
+.bts-kpis,
+.bts-sidebar,
+.bts-main { width: min(1440px, calc(100% - 48px)); margin-inline: auto; }
+.bts-sidebar { padding: 16px 0; }
+.bts-main { padding: 20px 0 32px; }
+.bts-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 20px 0 0; }
+.bts-kpis article { grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 132px; border-top: 1px solid var(--bts-line); border-radius: 9px; }
+.bts-kpis article > span { align-self: start; }
+.bts-kpis p { font-size: 0.82rem; }
+.bts-kpis small { font-size: 0.7rem; white-space: normal; }
+.bts-overview-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+.bts-panel > header { padding: 16px 18px 12px; }
+.bts-panel header p { font-size: 0.75rem; }
+.bts-bars button { grid-template-columns: 100px minmax(0, 1fr) 58px; min-height: 22px; font-size: 0.75rem; }
+.bts-bars button > strong { font-size: 0.7rem; }
+.bts-axis { margin-left: 121px; margin-right: 69px; }
+.bts-insights { grid-column: 1 / -1; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: none; gap: 16px; }
+.bts-insights > .bts-panel:first-child { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.bts-insights > .bts-panel:first-child h2 { grid-column: 1 / -1; margin-bottom: 0; }
+.bts-insights article { min-height: 96px; padding: 12px 10px; }
+.bts-insights article + article { margin-top: 0; }
+.bts-insights article p,
+.bts-quick-stats dt,
+.bts-quick-stats dd { font-size: 0.72rem; }
+.bts-detail-panel { margin-top: 16px; }
+
+@media (max-width: 1200px) {
+  .bts-insights { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 1050px) {
+  .bts-overview-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .bts-header { min-height: 88px; padding: 12px 16px; }
+  .bts-header > a { display: none; }
+  .bts-kpis,
+  .bts-sidebar,
+  .bts-main { width: calc(100% - 32px); }
+  .bts-sidebar { padding: 14px 0; }
+  .bts-main { padding: 16px 0 80px; }
+  .bts-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 16px; }
+  .bts-kpis article { min-height: 128px; padding: 12px; }
+  .bts-kpis p { font-size: 0.75rem; }
+  .bts-kpis small { font-size: 0.65rem; }
+  .bts-overview-grid,
+  .bts-insights { gap: 12px; }
+  .bts-insights > .bts-panel:first-child { grid-template-columns: minmax(0, 1fr); }
+  .bts-insights article { min-height: 76px; }
+  .bts-panel > header { padding: 14px 12px 10px; }
 }

@@ -1,0 +1,28 @@
+/* Shared navigation typography for the Bible pages and their feature screens. */
+:root {
+  --bible-nav-font: "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+
+.bible-nav-scroll button,
+.guide-sidebar nav a,
+.guide-main-nav :is(a, button),
+.guide-tabs button,
+.board-tabs :is(a, button),
+.library-sidebar .view-tab,
+.bts-sidebar button,
+.desktop-nav button,
+.mobile-nav-panel button,
+.side-nav .side-link,
+.tabs a,
+.age-rankings-tabs button,
+.primary-nav .nav-link {
+  font-family: var(--bible-nav-font);
+  font-size: 14.4px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.guide-sidebar nav a[aria-current="page"] span {
+  color: #6e3b12;
+  opacity: 1;
+}

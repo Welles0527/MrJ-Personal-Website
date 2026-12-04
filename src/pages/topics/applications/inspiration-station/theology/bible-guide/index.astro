@@ -1,4 +1,5 @@
 ---
+import BibleGuideNav from '../../../../../../components/BibleGuideNav.astro';
 import BaseLayout from '../../../../../../layouts/BaseLayout.astro';
 import bibleGuideData from '../../../../../../data/bible-guide-chapters.json';
 
@@ -147,10 +148,80 @@ const featuredBookReferences = new Map(
   categories.flatMap((category) => category.books.map((book) => [book.slug, book.reference]))
 );
 
+const bookThemes: Record<string, string> = {
+  genesis: '创世立约',
+  exodus: '救赎立约',
+  leviticus: '圣洁敬拜',
+  numbers: '旷野历程',
+  deuteronomy: '重申圣约',
+  joshua: '领受应许',
+  judges: '悖逆拯救',
+  ruth: '忠爱救赎',
+  'first-samuel': '君王兴起',
+  'second-samuel': '大卫之约',
+  'first-kings': '王国分裂',
+  'second-kings': '亡国被掳',
+  'first-chronicles': '王权圣殿',
+  'second-chronicles': '兴衰归回',
+  ezra: '归回建殿',
+  nehemiah: '重建圣城',
+  esther: '护佑选民',
+  job: '苦难信靠',
+  psalms: '敬拜祈祷',
+  proverbs: '敬畏智慧',
+  ecclesiastes: '人生真义',
+  'song-of-songs': '忠贞之爱',
+  isaiah: '审判救赎',
+  jeremiah: '悔改新约',
+  lamentations: '哀中盼望',
+  ezekiel: '新心新灵',
+  daniel: '神掌万国',
+  hosea: '慈爱挽回',
+  joel: '悔改蒙恩',
+  amos: '秉行公义',
+  obadiah: '骄傲受审',
+  jonah: '恩及万民',
+  micah: '审判复兴',
+  nahum: '暴政倾覆',
+  habakkuk: '因信而活',
+  zephaniah: '洁净余民',
+  haggai: '重建圣殿',
+  zechariah: '君王应许',
+  malachi: '预备主道',
+  matthew: '天国君王',
+  mark: '舍己服事',
+  luke: '寻回失丧',
+  john: '道成肉身',
+  acts: '圣灵宣教',
+  romans: '因信称义',
+  'first-corinthians': '教会合一',
+  'second-corinthians': '软弱显能',
+  galatians: '自由福音',
+  ephesians: '基督合一',
+  philippians: '靠主喜乐',
+  colossians: '基督至上',
+  'first-thessalonians': '圣洁等候',
+  'second-thessalonians': '坚忍候主',
+  'first-timothy': '教会治理',
+  'second-timothy': '忠心传道',
+  titus: '真道善行',
+  philemon: '爱中和好',
+  hebrews: '基督超越',
+  james: '信行合一',
+  'first-peter': '受苦盼望',
+  'second-peter': '防备异端',
+  'first-john': '爱中确据',
+  'second-john': '真理与爱',
+  'third-john': '接待同工',
+  jude: '捍卫真道',
+  revelation: '万有更新'
+};
+
 const guideBooks = bibleGuideData.books.map((book) => {
   const categoryId = categoryIdByWorkbookCategory[book.category] ?? 'epistles';
   return {
     ...book,
+    theme: bookThemes[book.slug],
     categoryId,
     categoryTitle: categoryTitleById[categoryId],
     collectionId: collectionIdByWorkbookCategory[book.category] ?? categoryId,
@@ -173,19 +244,19 @@ const subcollections = [
 ];
 ---
 
-<BaseLayout title="圣经导读｜微读圣经" activeTheme="applications" bare>
+<BaseLayout title="圣经结构｜微读圣经" activeTheme="applications" bare>
+  <BibleGuideNav />
   <div class="guide-page" data-guide-page style={`--guide-reader-image:url("${pentateuchImageBase}genesis.webp");--guide-videos-image:url("${pentateuchImageBase}exodus.webp");`}>
     <header class="guide-header">
       <a class="guide-brand" href={theologyHref} aria-label="返回微读圣经主页">
         <span class="guide-logo" aria-hidden="true">
           <svg viewBox="0 0 48 48"><path d="M9 13c6-2 11-.8 15 3v21c-4-3.8-9-4.8-15-2V13Zm30 0c-6-2-11-.8-15 3v21c4-3.8 9-4.8 15-2V13Z"/><path d="M24 11v26M19 9l5 3 5-3"/></svg>
         </span>
-        <span><strong>圣经关系图谱</strong><small>BIBLE ATLAS</small></span>
+        <span><strong>圣经结构</strong><small>BIBLE ATLAS</small></span>
       </a>
 
       <nav class="guide-main-nav" aria-label="圣经导读导航">
-        <button class="is-active" type="button" data-jump-category="pentateuch">旧约</button>
-        <button type="button" data-jump-category="gospels">新约</button>
+
         <a href="#guide-categories">主题索引</a>
         <button type="button" data-open-about>关于</button>
         <span class="nav-divider" aria-hidden="true"></span>
@@ -213,13 +284,15 @@ const subcollections = [
       </div>
     </section>
 
-    <nav class="guide-tabs" id="guide-categories" aria-label="圣经书卷分类">
-      {categories.map((category, index) => (
-        <button type="button" data-category={category.id} class={index === 0 ? 'is-active' : ''}>
-          <span aria-hidden="true">{category.icon}</span>{category.title}
-        </button>
-      ))}
-    </nav>
+    <div class="guide-filters">
+      <nav class="guide-tabs" aria-label="旧约与新约">
+        <button type="button" data-testament-filter="old" class="is-active">旧约</button>
+        <button type="button" data-testament-filter="new">新约</button>
+      </nav>
+      <nav class="guide-tabs" id="guide-categories" aria-label="圣经书卷分类">
+        {[{title:'摩西五经',target:'pentateuch'}, ...overviewCards].map((card,index) => <button type="button" data-category={card.target} data-covenant={index < 5 ? 'old' : 'new'} hidden={index >= 5} class={index === 0 ? 'is-active' : ''}>{card.title}</button>)}
+      </nav>
+    </div>
 
     <main class="guide-content">
       <section class="guide-primary" aria-live="polite" aria-label="当前分类书卷">
@@ -234,7 +307,7 @@ const subcollections = [
               <span class="guide-book-number">{index + 1}</span>
               <img src={book.image} alt="" loading={index < 2 ? 'eager' : 'lazy'} />
               <div class="guide-book-copy">
-                <h2>{book.title}</h2>
+                <h2><span class="guide-book-theme">{bookThemes[book.slug]}</span><span data-book-title>{book.title}</span></h2>
                 <p>{book.description}</p>
                 <small>参考经文：{book.reference}</small>
               </div>
@@ -244,25 +317,7 @@ const subcollections = [
         </div>
       </section>
 
-      <aside class="guide-overview" aria-labelledby="guide-overview-title">
-        <div class="guide-overview-title">
-          <span aria-hidden="true"></span>
-          <h2 id="guide-overview-title">更多圣经书卷概览</h2>
-          <i aria-hidden="true"></i>
-        </div>
-        <div class="guide-overview-grid">
-          {overviewCards.map((card) => (
-            <button type="button" data-explore={card.target} aria-pressed="false">
-              <span class="guide-overview-thumb" aria-hidden="true"><img src={card.image} alt="" decoding="async" /></span>
-              <span>
-                <strong>{card.title}</strong>
-                <small>{card.description}</small>
-                <em>探索更多 →</em>
-              </span>
-            </button>
-          ))}
-        </div>
-      </aside>
+
     </main>
 
     <section class="guide-banner" id="guide-about" aria-label="圣经整体信息">
@@ -272,7 +327,7 @@ const subcollections = [
           <h2>探索圣经的整体信息与上帝的救赎计划</h2>
           <p>从创世到启示录，一段关于上帝与人同行的故事。</p>
         </div>
-        <a class="guide-banner-link" href={theologyHref}>开始探索圣经 →</a>
+        <a class="guide-banner-link" href={`${theologyHref}#bible-reader`}>开始阅读圣经 →</a>
       </div>
       <blockquote>
         <span aria-hidden="true">“</span>
@@ -340,7 +395,8 @@ const subcollections = [
     image.src = book.image;
     image.alt = '';
     image.loading = index < 2 ? 'eager' : 'lazy';
-    card.querySelector('.guide-book-copy h2').textContent = book.title;
+    card.querySelector('.guide-book-theme').textContent = book.theme;
+    card.querySelector('[data-book-title]').textContent = book.title;
     card.querySelector('.guide-book-copy p').textContent = book.description;
     card.querySelector('.guide-book-copy small').textContent = `参考经文：${book.reference}`;
     card.querySelector('[data-open-book]').dataset.openBook = book.slug;
@@ -381,8 +437,8 @@ const subcollections = [
     const collection = subcollections.find((item) => item.id === categoryId)
       || categories.find((item) => item.id === categoryId)
       || categories[0];
-    const parentCategoryId = collection.parentCategoryId || collection.id;
-    tabs.forEach((tab) => tab.classList.toggle('is-active', tab.dataset.category === parentCategoryId));
+
+    tabs.forEach((tab) => tab.classList.toggle('is-active', tab.dataset.category === collection.id));
     overviewButtons.forEach((button) => {
       const isActive = button.dataset.explore === collection.id;
       button.classList.toggle('is-active', isActive);
@@ -395,6 +451,17 @@ const subcollections = [
     if (shouldScroll) document.querySelector('#guide-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const selectTestament = (value) => {
+    page.querySelectorAll('[data-testament-filter]').forEach(button => {
+      const active = button.dataset.testamentFilter === value;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    tabs.forEach(tab => { tab.hidden = tab.dataset.covenant !== value; });
+    selectCategory(value === 'old' ? 'pentateuch' : 'gospels');
+  };
+  page.querySelectorAll('[data-testament-filter]').forEach(button => button.addEventListener('click', () => selectTestament(button.dataset.testamentFilter)));
+  selectTestament('old');
   const closeSearch = () => {
     if (!panel) return;
     panel.hidden = true;
@@ -947,11 +1014,27 @@ const subcollections = [
   }
 
   .guide-book-copy h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
     margin: 0;
     color: #f6e6bd;
     font-size: 26px;
     font-weight: 600;
     line-height: 1.15;
+  }
+
+  .guide-book-theme {
+    padding: 4px 7px;
+    border: 1px solid rgba(190, 133, 29, 0.4);
+    border-radius: 4px;
+    color: #d9ad4b;
+    background: rgba(190, 133, 29, 0.08);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.25;
+    white-space: nowrap;
   }
 
   .guide-book-copy p {
@@ -1845,5 +1928,91 @@ const subcollections = [
     .guide-tabs button {
       transition: none;
     }
+  }
+</style>
+
+<style>
+  .guide-page { --guide-gutter: 32px; min-width: 0; }
+  .guide-header { height: 72px; padding-inline: max(var(--guide-gutter), calc((100% - 1920px) / 2)); }
+  .guide-filters,
+  .guide-content,
+  .guide-banner,
+  .guide-hero-copy { width: min(1920px, calc(100% - var(--guide-gutter) * 2)); max-width: none; margin-inline: auto; }
+  .guide-hero { height: 220px; }
+  .guide-hero-copy { padding-top: 38px; }
+  .guide-hero h1 { font-size: clamp(38px, 3vw, 54px); }
+  .guide-hero p { font-size: 18px; line-height: 1.65; }
+  .hero-rule { margin-top: 14px; }
+  .guide-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-block: 24px 18px; }
+  .guide-tabs { display: flex; flex-wrap: wrap; width: auto; gap: 8px; margin: 0; }
+  .guide-tabs [hidden] { display: none; }
+  .guide-tabs button { height: 44px; padding: 0 18px; font-size: 17px; }
+  .guide-tabs[aria-label="旧约与新约"] { padding-right: 24px; border-right: 1px solid var(--border-gold); }
+  .guide-tabs[aria-label="旧约与新约"] button { min-width: 90px; }
+  .guide-content { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .guide-collection-status { margin-bottom: 10px; }
+  .guide-book-list { gap: 10px; }
+  .guide-book-card { height: auto; min-height: 124px; grid-template-columns: 24% minmax(0, 1fr) auto; max-width: 100%; }
+  .guide-book-card > img { max-width: 24%; }
+  .guide-book-card::after { left: 19%; width: 10%; }
+  .guide-book-copy { min-width: 0; padding: 14px 24px; }
+  .guide-book-copy h2 { font-size: 26px; }
+  .guide-book-copy p { margin: 5px 0 3px; font-size: 18px; line-height: 1.5; }
+  .guide-book-copy small { font-size: 14px; }
+  .guide-book-card > .guide-book-detail { padding-inline: 24px; font-size: 16px; }
+  .guide-banner { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); margin-block: 20px 24px; }
+  .guide-banner-cta { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 16px; padding: 16px; }
+  .guide-banner-cta img { width: 96px; height: 80px; }
+  .guide-banner-cta h2 { font-size: 20px; line-height: 1.45; }
+  .guide-banner blockquote { padding: 18px 24px 18px 52px; }
+  .guide-banner blockquote > span { left: 18px; }
+
+  @media (min-width: 901px) {
+    .guide-page { zoom: 0.75; }
+  }
+
+  @media (max-width: 900px) {
+    .guide-page { --guide-gutter: 24px; }
+    .guide-filters { gap: 12px; margin-block: 18px; }
+    .guide-tabs[aria-label="旧约与新约"] { padding-right: 0; border-right: 0; }
+    .guide-banner { grid-template-columns: minmax(0, 1fr); }
+    .guide-banner blockquote { border-left: 0; border-top: 1px solid var(--border-gold); }
+  }
+
+  @media (max-width: 720px) {
+    .guide-page { --guide-gutter: 16px; }
+    .guide-header { height: auto; min-height: 64px; flex-wrap: nowrap; gap: 12px; padding-block: 10px; }
+    .guide-brand { gap: 8px; }
+    .guide-main-nav { width: auto; order: 0; gap: 12px; overflow: visible; }
+    .guide-main-nav > button,
+    .guide-main-nav > a { font-size: 12px; }
+    .guide-search-toggle { width: 24px; }
+    .guide-hero { height: 200px; }
+    .guide-hero-copy { padding-top: 24px; }
+    .guide-hero h1 { font-size: 30px; line-height: 1.3; letter-spacing: 0.02em; }
+    .guide-hero p { margin-top: 12px; font-size: 14px; line-height: 1.7; }
+    .hero-rule { margin-top: 12px; }
+    .guide-filters { display: grid; gap: 12px; margin-block: 16px; }
+    .guide-tabs { gap: 7px; }
+    .guide-tabs button { height: 36px; padding: 0 14px; font-size: 14px; }
+    .guide-tabs[aria-label="旧约与新约"] button { min-width: 84px; }
+    .guide-book-card { min-height: 158px; grid-template-columns: 30% minmax(0, 1fr); }
+    .guide-book-card > img { max-width: 30%; }
+    .guide-book-card::after { left: 24%; width: 11%; }
+    .guide-book-number { top: 12px; left: 10px; width: 28px; height: 28px; font-size: 15px; }
+    .guide-book-copy { align-self: center; padding: 14px 12px 5px 16px; }
+    .guide-book-copy h2 { gap: 6px 9px; font-size: 20px; }
+    .guide-book-theme { padding: 3px 5px; font-size: 13px; }
+    .guide-book-copy p { font-size: 14px; line-height: 1.6; }
+    .guide-book-copy small { font-size: 11px; }
+    .guide-book-card > .guide-book-detail { padding: 4px 12px 12px 16px; text-align: left; font-size: 13px; }
+    .guide-banner-cta { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 14px; }
+    .guide-banner-cta img { width: 72px; height: 72px; }
+    .guide-banner-cta h2 { font-size: 17px; }
+    .guide-banner-cta p { font-size: 12px; }
+    .guide-banner-link { grid-column: 1 / -1; min-height: 42px; padding: 8px 14px; }
+    .guide-banner blockquote { padding: 16px 18px 16px 44px; }
+    .guide-banner blockquote > span { left: 14px; }
+    .guide-banner blockquote p { font-size: 13px; }
   }
 </style>

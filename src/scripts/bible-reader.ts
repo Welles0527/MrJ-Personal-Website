@@ -31,8 +31,7 @@ type FeaturePage = {
   id: string;
   title: string;
   eyebrow: string;
-  quote: string;
-  reference: string;
+  intro: string;
   summary: string;
   action: string;
   href: string;
@@ -224,12 +223,10 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     getOwnedDocuments: (ownerId) => getCloudDb().collection(COLLECTION).where({ _openid: ownerId }).limit(1000).get()
   });
 
-  const featureBook = get<HTMLElement>('[data-feature-book]');
   const featureNav = [...root.querySelectorAll<HTMLButtonElement>('[data-feature-target]')];
   const featureTitle = get<HTMLElement>('[data-feature-title]');
   const featureEyebrow = get<HTMLElement>('[data-feature-eyebrow]');
-  const featureQuote = get<HTMLElement>('[data-feature-quote]');
-  const featureReference = get<HTMLElement>('[data-feature-reference]');
+  const featureIntro = get<HTMLElement>('[data-feature-intro]');
   const featureSummary = get<HTMLElement>('[data-feature-summary]');
   const featureAction = get<HTMLAnchorElement>('[data-feature-action]');
   const featureArt = get<HTMLElement>('[data-feature-art]');
@@ -521,13 +518,9 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     const normalized = (index + data.features.length) % data.features.length;
     const page = data.features[normalized];
     currentFeature = normalized;
-    featureBook.classList.remove('is-turning');
-    void featureBook.offsetWidth;
-    featureBook.classList.add('is-turning');
     featureTitle.textContent = page.title;
     featureEyebrow.textContent = page.eyebrow;
-    featureQuote.textContent = page.quote;
-    featureReference.textContent = page.reference;
+    featureIntro.textContent = page.intro;
     featureSummary.textContent = page.summary;
     featureAction.textContent = page.action;
     featureAction.href = page.href;
@@ -538,7 +531,26 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     featureArt.style.setProperty('--art-b', page.artB);
     featureArt.style.setProperty('--art-c', page.artC);
     featureCount.textContent = `${normalized + 1} / ${data.features.length}`;
-    featureNav.forEach((button) => button.classList.toggle('is-active', Number(button.dataset.featureTarget) === normalized));
+    featureNav.forEach((button) => {
+      const selected = Number(button.dataset.featureTarget) === normalized;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  };
+
+  const featureStage = get<HTMLElement>('.bible-stage');
+  const featureBack = get<HTMLAnchorElement>('[data-feature-back]');
+  const featureSections = [...root.querySelectorAll<HTMLElement>(':scope > section[id]')];
+
+  const syncFeatureView = () => {
+    const section = featureSections.find((item) => `#${item.id}` === location.hash);
+    featureSections.forEach((item) => { item.hidden = item !== section; });
+    featureStage.hidden = Boolean(section);
+    featureBack.hidden = !section;
+    root.dataset.bibleView = section?.id.replace('bible-', '') ?? 'home';
+    if (!section) setFeature(0);
+    if (section?.id !== 'bible-reader') stopSpeech();
+    hideTranslationPopover();
   };
 
   const renderReadingTheme = () => {
@@ -2321,13 +2333,6 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
       else expandedNoteGroups.add(key);
       renderNotes();
     }
-    if (trigger.dataset.action === 'go-back') {
-      if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
-        event.preventDefault();
-        history.back();
-      }
-      return;
-    }
     if (trigger.dataset.action === 'cloud-logout' && cloudLogoutButton) {
       cloudLogoutButton.disabled = true;
       cloudLoginButtons.forEach((button) => { button.disabled = true; });
@@ -2428,6 +2433,8 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
       translationClose.click();
       return;
     }
+    if (featureStage.hidden || !(event.target instanceof Element)
+      || event.target.closest('input, textarea, select, [contenteditable], dialog')) return;
     if (event.key === 'ArrowLeft') setFeature(currentFeature - 1);
     if (event.key === 'ArrowRight') setFeature(currentFeature + 1);
   });
@@ -2441,6 +2448,12 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
       await synchronizeCloudSession(nextSession);
     })
     .catch(markCloudSyncUnavailable);
+
+  syncFeatureView();
+  window.addEventListener('hashchange', () => {
+    syncFeatureView();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
 
   indexReadingProgress();
   renderReadingTheme();

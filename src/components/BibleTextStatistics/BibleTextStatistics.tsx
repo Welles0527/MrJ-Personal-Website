@@ -227,13 +227,32 @@ export default function BibleTextStatistics() {
           </div>
           <div>
             <p>ALTERNATIVE BIBLE · 圣经数据观察</p>
-            <h1 id="bts-title">圣经章节与文字统计</h1>
+            <h1 id="bts-title">圣经文字</h1>
             <span>探索每卷书、每章和每节的详细统计信息</span>
           </div>
-          <a href={`${basePath}topics/applications/inspiration-station/theology/alternative-knowledge/`}>返回另类圣经</a>
+          <a href={`${basePath}topics/applications/inspiration-station/theology/bible-guide/`}>返回圣经结构</a>
         </header>
 
         <div className="bts-dashboard">
+          <section className="bts-kpis" aria-label="圣经统计总览">
+            <article>
+              <span>BOOKS</span>
+              <div><strong>66</strong><p>总书卷数</p><small>39 旧约 + 27 新约</small></div>
+            </article>
+            <article>
+              <span>CHAPTERS</span>
+              <div><strong>{formatNumber(dashboard.totalChapters)}</strong><p>总章节数</p><small>{formatNumber(dashboard.oldChapters)} 旧约 + {formatNumber(dashboard.newChapters)} 新约</small></div>
+            </article>
+            <article>
+              <span>VERSES</span>
+              <div><strong>{formatNumber(dashboard.totalVerses)}</strong><p>总节数</p><small>{formatNumber(dashboard.oldVerses)} 旧约 + {formatNumber(dashboard.newVerses)} 新约</small></div>
+            </article>
+            <article>
+              <span>TEXT</span>
+              <div><strong>{formatNumber(dashboard.totalCharacters)}</strong><p>总文字数</p><small>{formatNumber(dashboard.oldCharacters)} 旧约 + {formatNumber(dashboard.newCharacters)} 新约</small></div>
+            </article>
+          </section>
+
           <aside className="bts-sidebar" aria-label="选择书卷">
             <div className="bts-sidebar-top">
               <h2>选择书卷</h2>
@@ -241,38 +260,15 @@ export default function BibleTextStatistics() {
                 <span aria-hidden="true">66</span>
                 <strong>全部书卷</strong>
               </button>
+              <button className="bts-compare-button" type="button" onClick={showAllBooks}>对比全部书卷</button>
             </div>
             <div className="bts-sidebar-scroll">
               <BookGroup title="旧约（39卷）" books={dashboard.oldBooks} activeSlug={activeSlug} onSelect={selectBook} />
               <BookGroup title="新约（27卷）" books={dashboard.newBooks} activeSlug={activeSlug} onSelect={selectBook} />
             </div>
-            <button className="bts-compare-button" type="button" onClick={showAllBooks}>对比全部书卷</button>
-            <div className="bts-source-note">
-              <span>数据来源：中文和合本简体</span>
-              <span>统计版本：{payload.version.label || payload.version.id}</span>
-            </div>
           </aside>
 
           <div className="bts-main">
-            <section className="bts-kpis" aria-label="圣经统计总览">
-              <article>
-                <span>BOOKS</span>
-                <div><strong>66</strong><p>总书卷数</p><small>39 旧约 + 27 新约</small></div>
-              </article>
-              <article>
-                <span>CHAPTERS</span>
-                <div><strong>{formatNumber(dashboard.totalChapters)}</strong><p>总章节数</p><small>{formatNumber(dashboard.oldChapters)} 旧约 + {formatNumber(dashboard.newChapters)} 新约</small></div>
-              </article>
-              <article>
-                <span>VERSES</span>
-                <div><strong>{formatNumber(dashboard.totalVerses)}</strong><p>总节数</p><small>{formatNumber(dashboard.oldVerses)} 旧约 + {formatNumber(dashboard.newVerses)} 新约</small></div>
-              </article>
-              <article>
-                <span>TEXT</span>
-                <div><strong>{formatNumber(dashboard.totalCharacters)}</strong><p>总文字数</p><small>{formatNumber(dashboard.oldCharacters)} 旧约 + {formatNumber(dashboard.newCharacters)} 新约</small></div>
-              </article>
-            </section>
-
             <div className="bts-overview-grid">
               <section className="bts-panel bts-heatmap-panel" id="bts-heatmap" aria-labelledby="bts-heatmap-title">
                 <header><h2 id="bts-heatmap-title">各书卷章节数热力图</h2><p>颜色越亮表示该书卷章节数越多</p></header>

@@ -1,0 +1,171 @@
+---
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/topics/applications/inspiration-station/theology/`;
+const isOverview = Astro.url.pathname.includes('bible-text-statistics');
+const theme = isOverview ? 'statistics' : 'structure';
+const items = [['圣经结构', 'bible-guide/'], ['圣经文字', 'bible-text-statistics/'], ['开始阅读', '#bible-reader']];
+---
+<link rel="stylesheet" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/bible-navigation.css`} />
+<aside class="guide-sidebar" data-theme={theme}>
+  <a class="guide-return" href={isOverview ? base + 'bible-guide/' : base}>← {isOverview ? '返回圣经结构' : '返回圣经主页'}</a>
+  <h2>圣经导读</h2>
+  <nav aria-label="圣经导读">
+    {items.map(([label, path], index) => (
+      <a href={base + path} aria-current={Astro.url.pathname.replace(/\/$/, '') === (base + path).replace(/\/$/, '') ? 'page' : undefined}>
+        <span>{String(index + 1).padStart(2, '0')}</span>{label}
+      </a>
+    ))}
+  </nav>
+</aside>
+<style>
+  .guide-sidebar {
+    --nav-background: #0c0a05;
+    --nav-border: #443619;
+    --nav-text: #ead6a1;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 224px;
+    padding: 28px 12px;
+    border-right: 1px solid var(--nav-border);
+    background: var(--nav-background);
+    color: var(--nav-text);
+    z-index: 50;
+    box-sizing: border-box;
+    overflow: auto;
+    font-family: var(--bible-guide-font);
+  }
+
+  .guide-sidebar[data-theme="statistics"] {
+    --nav-background: var(--bts-bg, #0c0808);
+    --nav-border: #603b29;
+    --nav-text: #f7dfbd;
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  .guide-sidebar h2 {
+    margin: 28px 12px 20px;
+    font-size: 22px;
+  }
+
+  .guide-sidebar nav {
+    display: grid;
+    gap: 8px;
+  }
+
+  .guide-sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border-radius: 24px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .guide-sidebar nav a {
+    font-family: var(--bible-guide-font);
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  .guide-sidebar .guide-return {
+    font-size: 14px;
+  }
+
+  .guide-sidebar a:hover {
+    background: rgba(229, 187, 104, 0.1);
+  }
+
+  .guide-sidebar nav a[aria-current="page"] {
+    color: #27140a;
+    background: linear-gradient(135deg, #ffe5a3, #f2ad43);
+    box-shadow: 0 8px 24px rgba(238, 156, 49, 0.16), inset 0 1px rgba(255, 255, 255, 0.75);
+  }
+
+  .guide-sidebar a:focus-visible {
+    outline: 2px solid #ffd67f;
+    outline-offset: 2px;
+  }
+
+  .guide-sidebar nav span {
+    color: #d1a259;
+    font: 700 12px/1 var(--bible-guide-font);
+    letter-spacing: 0.12em;
+  }
+
+  :global(body:has(.guide-sidebar)) {
+    --bible-guide-font: "Noto Serif SC", "Songti SC", STSong, SimSun, serif;
+    --bible-nav-font: var(--bible-guide-font);
+    padding-left: 224px;
+  }
+
+  :global(body:has(.guide-sidebar[data-theme="statistics"])) {
+    --bible-guide-font: Georgia, "Songti SC", "STSong", serif;
+    background: var(--bts-bg, #0c0808);
+  }
+
+  :global(body:has(.guide-sidebar[data-theme="statistics"]) .bottom-nav) {
+    color: #f7dfbd;
+    background: var(--bts-bg, #0c0808);
+    border-color: #603b29;
+    font-family: var(--bible-guide-font);
+  }
+
+  :global(body:has(.guide-sidebar[data-theme="statistics"]) .bottom-nav a) {
+    color: inherit;
+  }
+
+  :global(body:has(.guide-sidebar[data-theme="statistics"]) .bottom-nav a.active) {
+    color: #ffd67f;
+  }
+
+  :global(body:has(.guide-sidebar) > #mj-account) {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .guide-sidebar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 12px;
+      position: relative;
+      width: 100%;
+      padding: 12px 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--nav-border);
+    }
+
+    .guide-sidebar h2 {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: center;
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .guide-sidebar .guide-return {
+      grid-column: 2;
+      grid-row: 1;
+      min-height: 28px;
+      padding: 0;
+      font-size: 13px;
+    }
+
+    .guide-sidebar nav {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .guide-sidebar a {
+      min-height: 42px;
+      padding: 10px;
+    }
+
+    :global(body:has(.guide-sidebar)) {
+      padding-left: 0;
+    }
+  }
+</style>

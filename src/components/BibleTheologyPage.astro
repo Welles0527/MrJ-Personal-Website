@@ -6,7 +6,7 @@ const characterMapHref = `${basePath}topics/applications/inspiration-station/the
 const worshipMusicHref = `${basePath}worship/`;
 const groupAlbums = createBibleGroupAlbums(basePath);
 const groupAlbumsHref = `${basePath}topics/applications/inspiration-station/theology/group-albums/`;
-const alternativeKnowledgeHref = `${basePath}topics/applications/inspiration-station/theology/alternative-knowledge/`;
+const alternativeKnowledgeHref = `${basePath}topics/applications/inspiration-station/theology/alternative-knowledge/${import.meta.env.DEV ? 'index.html' : ''}`;
 const bibleLibraryHref = `${basePath}demos/bible-library-demo/index.html`;
 const bibleGuideHref = `${basePath}topics/applications/inspiration-station/theology/bible-guide/`;
 const groupStudyHref = `${basePath}topics/applications/inspiration-station/theology/group-study/`;
@@ -16,9 +16,8 @@ const featurePages = [
     id: 'guide',
     title: '圣经导读',
     eyebrow: 'BIBLE GUIDE',
-    quote: '你的言语一解开，就发出亮光，使愚人通达。',
-    reference: '诗篇 119:130',
-    summary: '用一句话看见每卷书如何启示上帝、人的回应与救赎历史。',
+    intro: '带你了解圣经的章节与全貌。',
+    summary: '旧约与新约记录的内容和关系。',
     action: '进入导读',
     href: bibleGuideHref,
     status: '66 卷导读',
@@ -31,9 +30,8 @@ const featurePages = [
     id: 'reader',
     title: '微读圣经',
     eyebrow: 'READ',
-    quote: '你的话是我脚前的灯，是我路上的光。',
-    reference: '诗篇 119:105',
-    summary: '从经卷、章节、关键词和经文引用快速进入阅读。',
+    intro: '按书卷和章节阅读圣经，快速找到想读的经文。',
+    summary: '支持经文搜索、语音朗读、已读标记、收藏与笔记；登录后可同步个人阅读记录。',
     action: '进入阅读',
     href: '#bible-reader',
     status: '已上线',
@@ -43,27 +41,11 @@ const featurePages = [
     artC: '#ff7ab6'
   },
   {
-    id: 'daily',
-    title: '每日祷告',
-    eyebrow: 'PRAYER',
-    quote: '早晨我必向你陈明我的心意，并要警醒。',
-    reference: '诗篇 5:3',
-    summary: '每天用一篇以经文为根基的祷告，安静、交托并重新得力。',
-    action: '开始祷告',
-    href: '#bible-daily',
-    status: '每日更新',
-    image: `${basePath}images/bible-theology/feature-prayer.webp`,
-    artA: '#86efac',
-    artB: '#fde68a',
-    artC: '#60a5fa'
-  },
-  {
     id: 'people',
     title: '圣经人物',
     eyebrow: 'PEOPLE',
-    quote: '信就是所望之事的实底，是未见之事的确据。',
-    reference: '希伯来书 11:1',
-    summary: '用人物线索进入故事、信心、失败与蒙召。',
+    intro: '通过关系图谱，了解圣经人物之间的联系。',
+    summary: '搜索人物，查看所属时代、亲属关系与相关故事，沿着经文出处继续查考。',
     action: '进入图谱',
     href: characterMapHref,
     status: '人物库',
@@ -73,42 +55,25 @@ const featurePages = [
     artC: '#93c5fd'
   },
   {
-    id: 'groups',
-    title: '小组聚会',
-    eyebrow: 'GROUP',
-    quote: '因为无论在哪里，有两三个人奉我的名聚会。',
-    reference: '马太福音 18:20',
-    summary: '提供查经提纲、讨论问题和小组记录模板。',
-    action: '准备小组查经',
-    href: groupStudyHref,
-    status: '带领模板',
-    image: `${basePath}images/bible-theology/feature-groups.webp`,
-    artA: '#c4b5fd',
-    artB: '#67e8f9',
-    artC: '#fca5a5'
-  },
-  {
-    id: 'hymns',
-    title: '赞美诗歌',
-    eyebrow: 'HYMN',
-    quote: '你们要向耶和华唱新歌。',
-    reference: '诗篇 96:1',
-    summary: '整理诗歌主题、使用场景和聚会搭配建议。',
-    action: '进入诗歌',
-    href: worshipMusicHref,
-    status: '主题索引',
-    image: `${basePath}images/bible-theology/feature-hymns.webp`,
-    artA: '#f0abfc',
-    artB: '#facc15',
-    artC: '#38bdf8'
+    id: 'alternative-knowledge',
+    title: '另类知识',
+    eyebrow: 'ARCHIVE',
+    intro: '从数字、地点与习俗等专题，补充阅读圣经的背景知识。',
+    summary: '浏览数字圣经、圣经名山、献祭与节期，对照人物寿命和登基年龄排行。',
+    action: '进入资料馆',
+    href: alternativeKnowledgeHref,
+    status: '6 类专题',
+    image: `${basePath}images/bible-theology/feature-alternative-knowledge-v2.png`,
+    artA: '#8c5d28',
+    artB: '#d7af5b',
+    artC: '#18253a'
   },
   {
     id: 'bookmarks',
     title: '经文收藏',
     eyebrow: 'SAVE',
-    quote: '我将你的话藏在心里，免得我得罪你。',
-    reference: '诗篇 119:11',
-    summary: '把触动你的经文和阅读进度保存起来。',
+    intro: '集中整理阅读中收藏的经文与写下的笔记。',
+    summary: '按经卷、章节和类型筛选，搜索经文或笔记内容，回到原文阅读，也可导出整理结果。',
     action: '查看收藏',
     href: bibleLibraryHref,
     status: '已上线',
@@ -118,19 +83,46 @@ const featurePages = [
     artC: '#8ec5ff'
   },
   {
-    id: 'alternative-knowledge',
-    title: '另类知识',
-    eyebrow: 'ARCHIVE',
-    quote: '你要察看神的作为；因神使为曲的，谁能变为直呢？',
-    reference: '传道书 7:13',
-    summary: '对照圣经中具有相同属性的信息：人物寿命、登基年龄、名山与献祭方式。',
-    action: '进入资料馆',
-    href: alternativeKnowledgeHref,
-    status: '4 类专题',
-    image: `${basePath}images/bible-theology/feature-alternative-knowledge-v2.png`,
-    artA: '#8c5d28',
-    artB: '#d7af5b',
-    artC: '#18253a'
+    id: 'hymns',
+    title: '赞美诗歌',
+    eyebrow: 'HYMN',
+    intro: '发现并收听敬拜音乐，为个人灵修与聚会挑选诗歌。',
+    summary: '按歌手或歌单浏览，搜索歌曲、加入播放队列，并管理收藏和最近播放。',
+    action: '进入诗歌',
+    href: worshipMusicHref,
+    status: '主题索引',
+    image: `${basePath}images/bible-theology/feature-hymns.webp`,
+    artA: '#f0abfc',
+    artB: '#facc15',
+    artC: '#38bdf8'
+  },
+  {
+    id: 'daily',
+    title: '每日祷告',
+    eyebrow: 'PRAYER',
+    intro: '用一篇主题祷告，开始今天的安静与回应。',
+    summary: '查看当天的祷告内容与经文出处，也可以换一篇、复制祷告或播放朗读。',
+    action: '开始祷告',
+    href: '#bible-daily',
+    status: '每日更新',
+    image: `${basePath}images/bible-theology/feature-prayer.webp`,
+    artA: '#86efac',
+    artB: '#fde68a',
+    artC: '#60a5fa'
+  },
+  {
+    id: 'groups',
+    title: '小组聚会',
+    eyebrow: 'GROUP',
+    intro: '把一次小组查经的准备、带领和跟进整理在一起。',
+    summary: '新建查经计划，选取经文、添加资料、安排流程与讨论问题，并记录代祷和后续回应。',
+    action: '准备小组查经',
+    href: groupStudyHref,
+    status: '带领模板',
+    image: `${basePath}images/bible-theology/feature-groups.webp`,
+    artA: '#c4b5fd',
+    artB: '#67e8f9',
+    artC: '#fca5a5'
   }
 ];
 
@@ -376,19 +368,29 @@ const hymnCards = [
 ];
 ---
 
-<section class="bible-app" data-bible-app>
+<link rel="stylesheet" href={`${basePath}bible-navigation.css`} />
+<section class="bible-app" data-bible-app data-bible-view="home">
   <header class="bible-account-bar" aria-label="账号与返回">
     <div class="bible-account-controls">
       <button type="button" data-action="cloud-login">账号登录</button>
       <button type="button" data-action="cloud-logout" hidden>退出账号</button>
-      <a href={`${basePath}workstation.html`} data-action="go-back">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12" /></svg>
-        返回
-      </a>
+
     </div>
   </header>
 
+  <a class="bible-feature-back" data-feature-back href="#bible-home" hidden>← 返回圣经主页</a>
+
   <section class="bible-stage" aria-label="圣经网站">
+    <nav class="bible-top-nav" aria-label="圣经网站板块导航">
+      <div class="bible-nav-scroll">
+        {featurePages.map((page, index) => (
+          <button type="button" data-feature-target={String(index)} class={index === 0 ? 'is-active' : ''} aria-pressed={index === 0}>
+            <span class="bible-nav-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <span>{page.title}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
 
     <div class="bible-book-shell" data-feature-book aria-live="polite">
       <div class="bible-book-shadow" aria-hidden="true"></div>
@@ -397,10 +399,7 @@ const hymnCards = [
         <div class="bible-page bible-left-page">
           <p class="bible-page-kicker" data-feature-eyebrow>{featurePages[0].eyebrow}</p>
           <h2 data-feature-title>{featurePages[0].title}</h2>
-          <blockquote>
-            <span data-feature-quote>{featurePages[0].quote}</span>
-            <cite data-feature-reference>{featurePages[0].reference}</cite>
-          </blockquote>
+          <p class="bible-feature-intro" data-feature-intro>{featurePages[0].intro}</p>
           <p data-feature-summary>{featurePages[0].summary}</p>
           <a class="bible-page-action" data-feature-action href={featurePages[0].href}>{featurePages[0].action}</a>
         </div>
@@ -410,31 +409,19 @@ const hymnCards = [
             <span data-feature-status>{featurePages[0].status}</span>
           </div>
         </div>
-        <div class="bible-turn-page" aria-hidden="true"></div>
       </div>
     </div>
 
-    <div class="bible-book-controls" aria-label="翻页控制">
+    <div class="bible-book-controls" aria-label="翻页控制" hidden>
       <button type="button" data-feature-prev>上一页</button>
       <span data-feature-count>1 / {featurePages.length}</span>
       <button type="button" data-feature-next>下一页</button>
     </div>
 
-    <nav class="bible-top-nav" aria-label="圣经网站板块导航">
-      <div class="bible-nav-scroll">
-        {featurePages.map((page, index) => (
-          page.id === 'groups' ? <a href={groupStudyHref}>
-            <span class="bible-nav-index" aria-hidden="true">05</span><span>{page.title}</span>
-          </a> : <button type="button" data-feature-target={String(index)} class={index === 0 ? 'is-active' : ''}>
-            <span class="bible-nav-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <span>{page.title}</span>
-          </button>
-        ))}
-      </div>
-    </nav>
+
   </section>
 
-  <section class="bible-reader-section" id="bible-reader" aria-labelledby="bible-reader-title">
+  <section class="bible-reader-section" id="bible-reader" aria-labelledby="bible-reader-title" hidden>
     <div class="bible-reader-shell">
       <aside class="bible-reader-sidebar" data-bible-directory>
         <div class="bible-reader-brand">
@@ -649,7 +636,7 @@ const hymnCards = [
     </div>
   </section>
 
-  <section class="bible-feature-section" id="bible-hymns" aria-label="赞美诗歌">
+  <section class="bible-feature-section" id="bible-hymns" aria-label="赞美诗歌" hidden>
     <div class="bible-section-shell">
       <a class="bible-worship-entry" href={worshipMusicHref}>
         <span class="bible-worship-entry-icon" aria-hidden="true">♫</span>
@@ -1063,35 +1050,6 @@ const hymnCards = [
     letter-spacing: 0;
   }
 
-  .bible-left-page blockquote {
-    margin: auto 0 1.2rem;
-  }
-
-  .bible-left-page blockquote span {
-    display: block;
-    color: #2b2115;
-    font-family: "LXGW WenKai Screen", "LXGW WenKai", "Kaiti SC", STKaiti, KaiTi, "DFKai-SB", cursive, serif;
-    font-size: clamp(1.35rem, 2.5vw, 2.5rem);
-    font-weight: 700;
-    line-height: 1.42;
-  }
-
-  @media (min-width: 900px) and (hover: hover) {
-    .bible-left-page blockquote span {
-      font-size: clamp(1.08rem, 1.45vw, 1.55rem);
-      font-weight: 600;
-      line-height: 1.55;
-    }
-  }
-
-  .bible-left-page cite {
-    display: block;
-    margin-top: 0.75rem;
-    color: #9c6d24;
-    font-style: normal;
-    font-weight: 900;
-  }
-
   .bible-left-page p:not(.bible-page-kicker) {
     margin: 0;
     color: #685943;
@@ -1392,30 +1350,6 @@ const hymnCards = [
     color: #fff4d1;
     font-size: 0.72rem;
     font-weight: 900;
-  }
-
-  .bible-turn-page {
-    position: absolute;
-    z-index: 6;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 50%;
-    border-radius: 0 1.05rem 1.05rem 0;
-    background: linear-gradient(90deg, rgba(249, 237, 211, 0.96), rgba(158, 112, 51, 0.28));
-    opacity: 0;
-    pointer-events: none;
-    transform-origin: left center;
-  }
-
-  .bible-book.is-turning .bible-turn-page {
-    animation: biblePageTurn 620ms cubic-bezier(0.2, 0.72, 0.18, 1);
-  }
-
-  @keyframes biblePageTurn {
-    0% { opacity: 0; transform: rotateY(0deg); }
-    18% { opacity: 1; }
-    100% { opacity: 0; transform: rotateY(-165deg); }
   }
 
   .bible-book-controls {
@@ -3377,7 +3311,6 @@ const hymnCards = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bible-book.is-turning .bible-turn-page,
     .bible-group-album-link,
     .bible-group-album-link > img {
       animation: none;
@@ -3447,8 +3380,7 @@ const hymnCards = [
       border-radius: 1rem;
     }
 
-    .bible-book-spine,
-    .bible-turn-page {
+    .bible-book-spine {
       display: none;
     }
 
@@ -3468,16 +3400,6 @@ const hymnCards = [
 
     .bible-left-page h2 {
       font-size: clamp(2.4rem, 13vw, 4rem);
-    }
-
-    .bible-book.is-turning .bible-left-page {
-      animation: bibleCardTurn 420ms ease;
-    }
-
-    @keyframes bibleCardTurn {
-      0% { transform: rotateY(0deg); opacity: 1; }
-      45% { transform: rotateY(-14deg); opacity: 0.58; }
-      100% { transform: rotateY(0deg); opacity: 1; }
     }
 
     .bible-reader-section {
@@ -3768,6 +3690,183 @@ const hymnCards = [
 
     .bible-prayer-footer button {
       width: 100%;
+    }
+  }
+</style>
+
+<style>
+  :global(html:has(.bible-app[data-bible-view="home"])),
+  :global(body:has(.bible-app[data-bible-view="home"])) {
+    background: #050505;
+  }
+
+  .bible-app[data-bible-view="home"] > .bible-account-bar,
+  :global(body:has(.bible-app[data-bible-view="home"]) > #mj-account) {
+    display: none;
+  }
+
+  .bible-app {
+    padding: 0;
+  }
+
+  .bible-app > [hidden],
+  .bible-book-controls[hidden] {
+    display: none;
+  }
+
+  .bible-stage {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1000px);
+    justify-content: center;
+    align-content: center;
+    align-items: stretch;
+    gap: 28px;
+    max-width: none;
+    min-height: 100svh;
+    margin: 0;
+    padding: 32px 28px;
+    background: #050505;
+  }
+
+  .bible-stage::before {
+    content: none;
+  }
+
+  .bible-top-nav {
+    position: relative;
+    top: 0;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bible-nav-scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    background: #100d08;
+  }
+
+  .bible-nav-scroll button {
+    justify-content: flex-start;
+    min-height: 54px;
+    padding: 12px 18px;
+    white-space: normal;
+  }
+
+  .bible-book-shell {
+    width: min(100%, 1000px);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .bible-book {
+    height: 100%;
+    min-height: clamp(528px, 58vh, 600px);
+  }
+
+  .bible-left-page {
+    justify-content: flex-start;
+    gap: 20px;
+    padding: clamp(24px, 2.1vw, 32px);
+  }
+
+  .bible-left-page h2 {
+    margin: 0;
+    font-size: clamp(36px, 3.4vw, 52px);
+    line-height: 1.25;
+  }
+
+  .bible-left-page .bible-feature-intro {
+    margin-top: 20px;
+    color: #302416;
+    font-size: clamp(18px, 1.45vw, 21px);
+    font-weight: 600;
+    line-height: 1.8;
+  }
+
+  .bible-page-action {
+    margin-top: auto;
+    padding: 12px 24px;
+  }
+
+  .bible-feature-back {
+    display: inline-flex;
+    margin: 20px 24px 0;
+    padding: 10px 18px;
+    border: 1px solid #695124;
+    border-radius: 999px;
+    color: #f6d78b;
+    background: #1b160d;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .bible-app[data-bible-view="home"] .bible-account-feedback {
+    display: none;
+  }
+
+  @media (max-width: 1050px) {
+    .bible-stage {
+      grid-template-columns: 190px minmax(0, 1fr);
+      gap: 18px;
+      padding-inline: 18px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .bible-stage {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 20px;
+      min-height: 100svh;
+      padding: 16px 14px 32px;
+    }
+
+    .bible-top-nav {
+      position: static;
+    }
+
+    .bible-nav-scroll {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      height: auto;
+      padding: 8px;
+    }
+
+    .bible-nav-scroll button {
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 12px;
+    }
+
+    .bible-book {
+      height: auto;
+      min-height: 0;
+    }
+
+    .bible-right-page {
+      min-height: 210px;
+    }
+
+    .bible-left-page {
+      gap: 20px;
+      padding: 26px;
+    }
+
+    .bible-left-page .bible-feature-intro {
+      margin-top: 0;
+    }
+
+    .bible-page-action {
+      margin-top: 8px;
     }
   }
 </style>
