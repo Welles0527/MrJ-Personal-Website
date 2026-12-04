@@ -37,9 +37,6 @@ type FeaturePage = {
   href: string;
   status: string;
   image: string;
-  artA: string;
-  artB: string;
-  artC: string;
 };
 
 type DailyPrayer = {
@@ -224,15 +221,15 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
   });
 
   const featureNav = [...root.querySelectorAll<HTMLButtonElement>('[data-feature-target]')];
-  const featureTitle = get<HTMLElement>('[data-feature-title]');
-  const featureEyebrow = get<HTMLElement>('[data-feature-eyebrow]');
-  const featureIntro = get<HTMLElement>('[data-feature-intro]');
-  const featureSummary = get<HTMLElement>('[data-feature-summary]');
-  const featureAction = get<HTMLAnchorElement>('[data-feature-action]');
+  const featureStage = get<HTMLElement>('[data-bible-home]');
+  const featureBook = get<HTMLElement>('[data-feature-book]');
+  const featurePaper = get<HTMLElement>('[data-feature-paper]');
   const featureArt = get<HTMLElement>('[data-feature-art]');
-  const featureImage = get<HTMLImageElement>('[data-feature-image]');
-  const featureStatus = get<HTMLElement>('[data-feature-status]');
   const featureCount = get<HTMLElement>('[data-feature-count]');
+  const featurePrev = get<HTMLButtonElement>('[data-feature-prev]');
+  const featureNext = get<HTMLButtonElement>('[data-feature-next]');
+  const singlePage = matchMedia('(max-width: 700px)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const bookList = get<HTMLElement>('[data-book-list]');
   const chapterList = get<HTMLElement>('[data-chapter-list]');
   const verseList = get<HTMLElement>('[data-verse-list]');
@@ -514,31 +511,198 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     }, 450);
   };
 
-  const setFeature = (index: number) => {
-    const normalized = (index + data.features.length) % data.features.length;
-    const page = data.features[normalized];
-    currentFeature = normalized;
-    featureTitle.textContent = page.title;
-    featureEyebrow.textContent = page.eyebrow;
-    featureIntro.textContent = page.intro;
-    featureSummary.textContent = page.summary;
-    featureAction.textContent = page.action;
-    featureAction.href = page.href;
-    featureImage.src = page.image;
-    featureStatus.textContent = page.status;
-    featureArt.dataset.artId = page.id;
-    featureArt.style.setProperty('--art-a', page.artA);
-    featureArt.style.setProperty('--art-b', page.artB);
-    featureArt.style.setProperty('--art-c', page.artC);
-    featureCount.textContent = `${normalized + 1} / ${data.features.length}`;
-    featureNav.forEach((button) => {
-      const selected = Number(button.dataset.featureTarget) === normalized;
-      button.classList.toggle('is-active', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
+  let requestedFeature = 0;
+  let turnLayer: HTMLElement | null = null;
+  let turnFrame = 0;
+  const pageNumber = (value: number) => String(value).padStart(2, '0');
+
+  const renderFeaturePaper = (paper: HTMLElement, index: number) => {
+    const page = data.features[index];
+    paper.querySelector<HTMLElement>('[data-feature-title]')!.textContent = page.title;
+    paper.querySelector<HTMLElement>('[data-feature-eyebrow]')!.textContent = page.eyebrow;
+    paper.querySelector<HTMLElement>('[data-feature-intro]')!.textContent = page.intro;
+    paper.querySelector<HTMLElement>('[data-feature-summary]')!.textContent = page.summary;
+    paper.querySelector<HTMLElement>('[data-feature-label]')!.textContent = page.action;
+    paper.querySelector<HTMLAnchorElement>('[data-feature-action]')!.href = page.href;
+    paper.querySelector<HTMLImageElement>('[data-feature-thumb]')!.src = page.image;
+    paper.querySelector<HTMLElement>('[data-feature-page-number]')!.textContent = pageNumber(index + 1);
   };
 
-  const featureStage = get<HTMLElement>('.bible-stage');
+  const renderFeatureArt = (art: HTMLElement, index: number) => {
+    const page = data.features[index];
+    art.querySelector<HTMLImageElement>('[data-feature-image]')!.src = page.image;
+    art.querySelector<HTMLElement>('[data-feature-status]')!.textContent = page.status;
+  };
+
+  const renderFeature = (index: number) => {
+    currentFeature = index;
+    renderFeaturePaper(featurePaper, index);
+    renderFeatureArt(featureArt, index);
+    featureCount.textContent = `${pageNumber(index + 1)} / ${pageNumber(data.features.length)}`;
+  };
+
+  const updateFeatureNav = () => {
+    featureNav.forEach((button) => {
+      const selected = Number(button.dataset.featureTarget) === requestedFeature;
+      button.setAttribute('aria-pressed', String(selected));
+      if (selected) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    featurePrev.disabled = requestedFeature === 0;
+    featureNext.disabled = requestedFeature === data.features.length - 1;
+    if (!singlePage.matches || featureStage.hidden) return;
+    const selected = featureNav[requestedFeature];
+    const directory = selected.parentElement!;
+    const offset = selected.getBoundingClientRect().left - directory.getBoundingClientRect().left;
+    directory.scrollLeft += offset - (directory.clientWidth - selected.offsetWidth) / 2;
+  };
+
+  const clearTurn = () => {
+    cancelAnimationFrame(turnFrame);
+    turnLayer?.remove();
+    turnLayer = null;
+    featureBook.classList.remove('is-turning');
+    featurePaper.inert = false;
+  };
+
+  const makeTurnFace = (side: string, content: HTMLElement, width: number, offset: number) => {
+    const face = document.createElement('div');
+    face.className = `side ${side}`;
+    const clip = document.createElement('div');
+    clip.className = 'clip';
+    clip.style.width = `${width}px`;
+    clip.style.left = `${-offset}px`;
+    const copy = content.cloneNode(true) as HTMLElement;
+    for (const element of [copy, ...copy.querySelectorAll('*')]) {
+      for (const name of element.getAttributeNames()) {
+        if (name.startsWith('data-feature-')) element.removeAttribute(name);
+      }
+    }
+    clip.append(copy);
+    face.append(clip);
+    return face;
+  };
+
+  const turnToRequestedFeature = () => {
+    if (turnLayer || currentFeature === requestedFeature) return;
+    const destination = requestedFeature;
+    const width = featurePaper.offsetWidth;
+    if (reducedMotion.matches || !width) {
+      renderFeature(destination);
+      return;
+    }
+
+    const forward = destination > currentFeature;
+    const mobile = singlePage.matches;
+    const oldPaper = featurePaper.cloneNode(true) as HTMLElement;
+    const newPaper = featurePaper.cloneNode(true) as HTMLElement;
+    renderFeaturePaper(newPaper, destination);
+    const front = (mobile ? (forward ? oldPaper : newPaper) : featureArt.cloneNode(true)) as HTMLElement;
+    if (!mobile && !forward) renderFeatureArt(front, destination);
+    const back = mobile ? document.createElement('div') : (forward ? newPaper : oldPaper);
+    if (mobile) back.className = 'surface paper';
+    if (mobile ? forward : !forward) renderFeaturePaper(featurePaper, destination);
+    if (forward) renderFeatureArt(featureArt, destination);
+
+    const layer = document.createElement('div');
+    layer.className = 'turn';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.inert = true;
+    featurePaper.inert = true;
+    featureBook.classList.add('is-turning');
+    turnLayer = layer;
+
+    // Each strip is a slice of the same printed sheet, with artwork on the front and paper on the back.
+    const stripCount = 14;
+    const step = width / stripCount;
+    const strips = Array.from({ length: stripCount }, (_, index) => {
+      const strip = document.createElement('div');
+      strip.className = 'strip';
+      const stripWidth = step + (index < stripCount - 1 ? 0.65 : 0);
+      strip.style.width = `${stripWidth}px`;
+      strip.style.left = mobile ? '0' : `${width}px`;
+      strip.append(
+        makeTurnFace('front', front, width, index * step),
+        makeTurnFace('back', back, width, width - index * step - stripWidth)
+      );
+      return strip;
+    });
+    layer.append(...strips);
+    featureBook.append(layer);
+
+    const start = performance.now();
+    const duration = mobile ? 720 : 960;
+    const draw = (now: number) => {
+      const time = Math.min(1, (now - start) / duration);
+      const eased = time * time * (3 - 2 * time);
+      const progress = forward ? eased : 1 - eased;
+      const bend = Math.sin(Math.PI * progress);
+      let x = 0;
+      let z = 0;
+      strips.forEach((strip, index) => {
+        const angle = Math.PI * progress + bend * 0.74 * ((index + 0.5) / stripCount - 0.42);
+        strip.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${-angle}rad)`;
+        strip.style.setProperty('--shade', String(Math.abs(Math.sin(angle)) * 0.24));
+        x += Math.cos(angle) * step;
+        z += Math.sin(angle) * step;
+      });
+      if (time < 1) {
+        turnFrame = requestAnimationFrame(draw);
+        return;
+      }
+      clearTurn();
+      renderFeature(destination);
+      turnToRequestedFeature();
+    };
+    draw(start);
+  };
+
+  const setFeature = (index: number) => {
+    requestedFeature = Math.max(0, Math.min(data.features.length - 1, index));
+    updateFeatureNav();
+    turnToRequestedFeature();
+  };
+
+  const settleFeature = () => {
+    if (turnLayer) {
+      clearTurn();
+      renderFeature(requestedFeature);
+    }
+    updateFeatureNav();
+  };
+  singlePage.addEventListener('change', settleFeature);
+  reducedMotion.addEventListener('change', settleFeature);
+  let bookWidth = featureBook.offsetWidth;
+  new ResizeObserver(() => {
+    const width = featureBook.offsetWidth;
+    if (width === bookWidth) return;
+    bookWidth = width;
+    settleFeature();
+  }).observe(featureBook);
+
+  let pagePress: { x: number; y: number; id: number } | null = null;
+  featureBook.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || (event.target instanceof Element && event.target.closest('a'))) return;
+    pagePress = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    featureBook.setPointerCapture(event.pointerId);
+  });
+  featureBook.addEventListener('pointercancel', () => { pagePress = null; });
+  featureBook.addEventListener('pointerup', (event) => {
+    if (!pagePress || pagePress.id !== event.pointerId) return;
+    const dx = event.clientX - pagePress.x;
+    const dy = event.clientY - pagePress.y;
+    pagePress = null;
+    if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      setFeature(requestedFeature + (dx < 0 ? 1 : -1));
+      return;
+    }
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8 || singlePage.matches) return;
+    const bounds = featureBook.getBoundingClientRect();
+    const position = (event.clientX - bounds.left) / bounds.width;
+    if (position > 0.5) setFeature(requestedFeature + 1);
+    else if (position < 0.09) setFeature(requestedFeature - 1);
+  });
+
   const featureBack = get<HTMLAnchorElement>('[data-feature-back]');
   const featureSections = [...root.querySelectorAll<HTMLElement>(':scope > section[id]')];
 
@@ -548,7 +712,12 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     featureStage.hidden = Boolean(section);
     featureBack.hidden = !section;
     root.dataset.bibleView = section?.id.replace('bible-', '') ?? 'home';
-    if (!section) setFeature(0);
+    clearTurn();
+    if (!section) {
+      requestedFeature = 0;
+      renderFeature(0);
+      updateFeatureNav();
+    }
     if (section?.id !== 'bible-reader') stopSpeech();
     hideTranslationPopover();
   };
@@ -2276,8 +2445,8 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     if (!trigger) return;
 
     if (trigger.dataset.featureTarget) setFeature(Number(trigger.dataset.featureTarget));
-    if (trigger.hasAttribute('data-feature-prev')) setFeature(currentFeature - 1);
-    if (trigger.hasAttribute('data-feature-next')) setFeature(currentFeature + 1);
+    if (trigger.hasAttribute('data-feature-prev')) setFeature(requestedFeature - 1);
+    if (trigger.hasAttribute('data-feature-next')) setFeature(requestedFeature + 1);
     if (trigger.dataset.testament === '旧约' || trigger.dataset.testament === '新约') {
       selectedTestament = trigger.dataset.testament;
       root.querySelectorAll('[data-testament]').forEach((button) => button.classList.toggle('is-active', button === trigger));
@@ -2435,8 +2604,10 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     }
     if (featureStage.hidden || !(event.target instanceof Element)
       || event.target.closest('input, textarea, select, [contenteditable], dialog')) return;
-    if (event.key === 'ArrowLeft') setFeature(currentFeature - 1);
-    if (event.key === 'ArrowRight') setFeature(currentFeature + 1);
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    setFeature(requestedFeature + (event.key === 'ArrowRight' ? 1 : -1));
   });
 
   getCloudSession()

@@ -21,10 +21,7 @@ const featurePages = [
     action: '进入导读',
     href: bibleGuideHref,
     status: '66 卷导读',
-    image: `${basePath}images/bible-theology/feature-videos.webp`,
-    artA: '#7dd3fc',
-    artB: '#a78bfa',
-    artC: '#f9a8d4'
+    image: `${basePath}images/bible-theology/feature-videos.webp`
   },
   {
     id: 'reader',
@@ -35,10 +32,7 @@ const featurePages = [
     action: '进入阅读',
     href: '#bible-reader',
     status: '已上线',
-    image: `${basePath}images/bible-theology/feature-reader.webp`,
-    artA: '#9ee7ff',
-    artB: '#ffd166',
-    artC: '#ff7ab6'
+    image: `${basePath}images/bible-theology/feature-reader.webp`
   },
   {
     id: 'people',
@@ -49,10 +43,7 @@ const featurePages = [
     action: '进入图谱',
     href: characterMapHref,
     status: '人物库',
-    image: `${basePath}images/bible-theology/feature-people.webp`,
-    artA: '#fbbf24',
-    artB: '#fb7185',
-    artC: '#93c5fd'
+    image: `${basePath}images/bible-theology/feature-people.webp`
   },
   {
     id: 'alternative-knowledge',
@@ -63,10 +54,7 @@ const featurePages = [
     action: '进入资料馆',
     href: alternativeKnowledgeHref,
     status: '6 类专题',
-    image: `${basePath}images/bible-theology/feature-alternative-knowledge-v2.png`,
-    artA: '#8c5d28',
-    artB: '#d7af5b',
-    artC: '#18253a'
+    image: `${basePath}images/bible-theology/feature-alternative-knowledge-v2.png`
   },
   {
     id: 'bookmarks',
@@ -77,10 +65,7 @@ const featurePages = [
     action: '查看收藏',
     href: bibleLibraryHref,
     status: '已上线',
-    image: `${basePath}images/bible-theology/feature-bookmarks.webp`,
-    artA: '#ffe08a',
-    artB: '#ff8fab',
-    artC: '#8ec5ff'
+    image: `${basePath}images/bible-theology/feature-bookmarks.webp`
   },
   {
     id: 'hymns',
@@ -91,10 +76,7 @@ const featurePages = [
     action: '进入诗歌',
     href: worshipMusicHref,
     status: '主题索引',
-    image: `${basePath}images/bible-theology/feature-hymns.webp`,
-    artA: '#f0abfc',
-    artB: '#facc15',
-    artC: '#38bdf8'
+    image: `${basePath}images/bible-theology/feature-hymns.webp`
   },
   {
     id: 'daily',
@@ -105,10 +87,7 @@ const featurePages = [
     action: '开始祷告',
     href: '#bible-daily',
     status: '每日更新',
-    image: `${basePath}images/bible-theology/feature-prayer.webp`,
-    artA: '#86efac',
-    artB: '#fde68a',
-    artC: '#60a5fa'
+    image: `${basePath}images/bible-theology/feature-prayer.webp`
   },
   {
     id: 'groups',
@@ -119,10 +98,7 @@ const featurePages = [
     action: '准备小组查经',
     href: groupStudyHref,
     status: '带领模板',
-    image: `${basePath}images/bible-theology/feature-groups.webp`,
-    artA: '#c4b5fd',
-    artB: '#67e8f9',
-    artC: '#fca5a5'
+    image: `${basePath}images/bible-theology/feature-groups.webp`
   }
 ];
 
@@ -380,45 +356,63 @@ const hymnCards = [
 
   <a class="bible-feature-back" data-feature-back href="#bible-home" hidden>← 返回圣经主页</a>
 
-  <section class="bible-stage" aria-label="圣经网站">
-    <nav class="bible-top-nav" aria-label="圣经网站板块导航">
-      <div class="bible-nav-scroll">
-        {featurePages.map((page, index) => (
-          <button type="button" data-feature-target={String(index)} class={index === 0 ? 'is-active' : ''} aria-pressed={index === 0}>
-            <span class="bible-nav-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <span>{page.title}</span>
-          </button>
-        ))}
-      </div>
-    </nav>
-
-    <div class="bible-book-shell" data-feature-book aria-live="polite">
-      <div class="bible-book-shadow" aria-hidden="true"></div>
-      <div class="bible-book">
-        <div class="bible-book-spine" aria-hidden="true"></div>
-        <div class="bible-page bible-left-page">
-          <p class="bible-page-kicker" data-feature-eyebrow>{featurePages[0].eyebrow}</p>
-          <h2 data-feature-title>{featurePages[0].title}</h2>
-          <p class="bible-feature-intro" data-feature-intro>{featurePages[0].intro}</p>
-          <p data-feature-summary>{featurePages[0].summary}</p>
-          <a class="bible-page-action" data-feature-action href={featurePages[0].href}>{featurePages[0].action}</a>
+  <section class="bible-home" data-bible-home aria-labelledby="bible-home-title" style={`--bible-home-grain:url("${basePath}images/bible-theology/home-paper-grain.png")`}>
+    <div class="bible-home-wrap">
+      <header class="mast">
+        <span class="mark" aria-label="J 个人标识">J<i class="star" aria-hidden="true"></i></span>
+        <span class="rule" aria-hidden="true"></span>
+        <a class="about" href="https://www.magicj.cn/">关于我<span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="hero">
+        <div>
+          <h1 id="bible-home-title">微读圣经</h1>
+          <p class="verse">“耶和华是我的牧者，我必不至缺乏。”<cite>诗篇 23:1</cite></p>
         </div>
-        <div class="bible-page bible-right-page">
-          <div class="bible-page-art" data-feature-art data-art-id={featurePages[0].id} style={`--art-a:${featurePages[0].artA};--art-b:${featurePages[0].artB};--art-c:${featurePages[0].artC};`}>
-            <img data-feature-image src={featurePages[0].image} alt="" loading="eager" decoding="async" />
-            <span data-feature-status>{featurePages[0].status}</span>
+        <img class="lamp" src={`${basePath}images/bible-theology/home-lamp.webp`} alt="" />
+      </div>
+      <div class="bible-home-stage">
+        <nav aria-label="栏目目录">
+          {featurePages.map((page, index) => (
+            <button type="button" data-feature-target={String(index)} aria-current={index === 0 ? "page" : undefined} aria-pressed={index === 0}>
+              <small aria-hidden="true">{String(index + 1).padStart(2, "0")}</small>
+              <span>{page.title}</span>
+            </button>
+          ))}
+        </nav>
+        <div class="bible-home-cover">
+          <div class="bible-home-book" data-feature-book aria-label="翻页书">
+            <div class="base left">
+              <div class="surface paper" data-feature-paper>
+                <div class="thumb"><img data-feature-thumb src={featurePages[0].image} alt="" draggable="false" /></div>
+                <div class="folio" data-feature-eyebrow>{featurePages[0].eyebrow}</div>
+                <h2 data-feature-title>{featurePages[0].title}</h2>
+                <p class="lead" data-feature-intro>{featurePages[0].intro}</p>
+                <p class="summary" data-feature-summary>{featurePages[0].summary}</p>
+                <div class="paperfooter">
+                  <a class="cta" data-feature-action href={featurePages[0].href}>
+                    <span data-feature-label>{featurePages[0].action}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  <span class="pageno" data-feature-page-number aria-hidden="true">01</span>
+                </div>
+              </div>
+            </div>
+            <div class="base right">
+              <div class="surface plate" data-feature-art>
+                <img data-feature-image src={featurePages[0].image} alt="" draggable="false" />
+                <span class="tag" data-feature-status>{featurePages[0].status}</span>
+              </div>
+            </div>
           </div>
+          <i class="ribbon" aria-hidden="true"></i>
         </div>
       </div>
+      <div class="controls" aria-label="翻页控制">
+        <button type="button" data-feature-prev aria-label="上一页" title="上一页（←）" disabled>←</button>
+        <span class="count" data-feature-count role="status">01 / {String(featurePages.length).padStart(2, "0")}</span>
+        <button type="button" data-feature-next aria-label="下一页" title="下一页（→）">→</button>
+      </div>
     </div>
-
-    <div class="bible-book-controls" aria-label="翻页控制" hidden>
-      <button type="button" data-feature-prev>上一页</button>
-      <span data-feature-count>1 / {featurePages.length}</span>
-      <button type="button" data-feature-next>下一页</button>
-    </div>
-
-
   </section>
 
   <section class="bible-reader-section" id="bible-reader" aria-labelledby="bible-reader-title" hidden>
@@ -782,104 +776,6 @@ const hymnCards = [
     font: inherit;
   }
 
-  .bible-stage {
-    position: relative;
-    overflow: hidden;
-    padding: 1rem clamp(1rem, 2.8vw, 2.4rem) 1.25rem;
-    background:
-      radial-gradient(circle at 50% 42%, rgba(211, 180, 104, 0.22), transparent 18rem),
-      radial-gradient(circle at 50% 88%, rgba(255, 244, 196, 0.1), transparent 22rem),
-      linear-gradient(180deg, #000 0%, #050505 58%, #080604 100%);
-  }
-
-  .bible-stage::before {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 0.7px, transparent 0.7px);
-    background-size: 18px 18px;
-    opacity: 0.22;
-    content: "";
-  }
-
-  .bible-top-nav {
-    position: relative;
-    z-index: 4;
-    display: block;
-    width: min(calc(100% - 2rem), 1320px);
-    min-height: 6.8rem;
-    margin: 1rem auto 0;
-    padding: 0;
-  }
-
-  .bible-nav-scroll {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(8.2rem, 1fr));
-    grid-auto-rows: minmax(2.9rem, auto);
-    gap: 0.42rem;
-    overflow-x: auto;
-    padding: 0.42rem;
-    border: 1px solid rgba(216, 179, 95, 0.3);
-    border-radius: 1.45rem;
-    background:
-      linear-gradient(180deg, rgba(255, 246, 218, 0.035), rgba(255, 246, 218, 0.018)),
-      rgba(7, 6, 4, 0.36);
-    box-shadow: inset 0 1px rgba(255, 255, 255, 0.03), 0 1rem 2.5rem rgba(0, 0, 0, 0.12);
-    scrollbar-width: none;
-  }
-
-  .bible-nav-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
-  .bible-nav-scroll button,
-  .bible-nav-scroll a {
-    text-decoration: none;
-    display: inline-flex;
-    min-height: 3rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.52rem;
-    border: 0;
-    border-radius: 999px;
-    padding: 0 0.85rem;
-    background: transparent;
-    color: rgba(255, 247, 224, 0.68);
-    cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 800;
-    white-space: nowrap;
-    transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-  }
-
-  .bible-nav-scroll button:hover,
-  .bible-nav-scroll a:hover {
-    background: rgba(255, 246, 218, 0.06);
-    color: #fff5d4;
-  }
-
-  .bible-nav-scroll button:focus-visible,
-  .bible-nav-scroll a:focus-visible {
-    outline: 2px solid #ffd67f;
-    outline-offset: 2px;
-  }
-
-  .bible-nav-index {
-    color: #f0ae47;
-    font: 700 0.65rem/1 Georgia, "Times New Roman", serif;
-    letter-spacing: 0.12em;
-  }
-
-  .bible-nav-scroll button.is-active {
-    background: linear-gradient(135deg, #ffe5a3, #f2ad43);
-    box-shadow: 0 0.5rem 1.5rem rgba(238, 156, 49, 0.2), inset 0 1px rgba(255, 255, 255, 0.75);
-    color: #27140a;
-  }
-
-  .bible-nav-scroll button.is-active .bible-nav-index {
-    color: #6e3b12;
-  }
-
   .bible-account-bar {
     position: relative;
     z-index: 40;
@@ -969,7 +865,6 @@ const hymnCards = [
   }
 
   .bible-section-kicker,
-  .bible-page-kicker,
   .bible-reader-brand p,
   .bible-login-card > p {
     margin: 0 0 0.55rem;
@@ -978,400 +873,6 @@ const hymnCards = [
     font-size: 0.72rem;
     font-weight: 900;
     letter-spacing: 0.16em;
-  }
-
-  .bible-book-shell {
-    position: relative;
-    z-index: 3;
-    width: min(72vw, 860px);
-    margin: clamp(0.9rem, 1.8vw, 1.4rem) auto 0;
-    perspective: 1800px;
-  }
-
-  .bible-book-shadow {
-    position: absolute;
-    right: 7%;
-    bottom: -2.4rem;
-    left: 9%;
-    height: 3rem;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.78), transparent 70%);
-    filter: blur(12px);
-  }
-
-  .bible-book {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    min-height: clamp(24rem, 40vw, 31rem);
-    border-radius: 1.05rem;
-    transform-style: preserve-3d;
-    filter: drop-shadow(0 34px 50px rgba(0, 0, 0, 0.58));
-  }
-
-  .bible-book-spine {
-    position: absolute;
-    z-index: 4;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 1.7rem;
-    transform: translateX(-50%);
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.54));
-    filter: blur(0.2px);
-  }
-
-  .bible-page {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(255, 240, 196, 0.24);
-    background: var(--paper);
-    color: var(--ink);
-  }
-
-  .bible-left-page {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    border-radius: 1.05rem 0 0 1.05rem;
-    padding: clamp(1.5rem, 3.4vw, 3.2rem);
-    background:
-      linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.08) 96%, rgba(0, 0, 0, 0.2) 100%),
-      repeating-linear-gradient(0deg, transparent 0 36px, rgba(88, 61, 28, 0.045) 37px 38px),
-      #f8f0dc;
-  }
-
-  .bible-left-page h2 {
-    margin: 0.35rem 0 1rem;
-    color: #1a130b;
-    font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
-    font-size: clamp(2.3rem, 5vw, 5rem);
-    line-height: 1;
-    letter-spacing: 0;
-  }
-
-  .bible-left-page p:not(.bible-page-kicker) {
-    margin: 0;
-    color: #685943;
-    line-height: 1.75;
-  }
-
-  .bible-page-action {
-    display: inline-flex;
-    width: fit-content;
-    align-items: center;
-    min-height: 2.8rem;
-    margin-top: 1.3rem;
-    border-radius: 999px;
-    padding: 0.66rem 1rem;
-    background: #1b1309;
-    color: #f8e6b1;
-    font-size: 0.86rem;
-    font-weight: 900;
-    text-decoration: none;
-  }
-
-  .bible-right-page {
-    border-radius: 0 1.05rem 1.05rem 0;
-    background: #fff7d7;
-  }
-
-  .bible-page-art {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    background: #1b1309;
-  }
-
-  .bible-page-art img {
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    filter: contrast(1.04) saturate(1.04);
-  }
-
-  .bible-page-art::before {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    background:
-      linear-gradient(90deg, rgba(13, 8, 2, 0.18), transparent 24%, transparent 72%, rgba(13, 8, 2, 0.2)),
-      linear-gradient(180deg, rgba(255, 238, 178, 0.08), transparent 34%, rgba(0, 0, 0, 0.18));
-    content: "";
-    pointer-events: none;
-  }
-
-  .bible-page-art::after {
-    position: absolute;
-    z-index: 1;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 30%;
-    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.36));
-    content: "";
-    pointer-events: none;
-  }
-
-  .bible-art-scene,
-  .bible-art-scene i {
-    position: absolute;
-    display: block;
-  }
-
-  .bible-art-scene {
-    z-index: 2;
-    inset: 0;
-  }
-
-  .bible-art-scene i {
-    border: 3px solid rgba(54, 39, 82, 0.28);
-    filter: drop-shadow(0 1rem 1.1rem rgba(61, 32, 96, 0.16));
-  }
-
-  .bible-art-light {
-    top: 13%;
-    left: 50%;
-    width: min(48%, 13.5rem);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 42% 38%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.18) 46%, transparent 47%),
-      conic-gradient(from 20deg, var(--art-c), var(--art-b), var(--art-a), var(--art-c));
-    opacity: 0.94;
-    transform: translateX(-50%);
-  }
-
-  .bible-art-book {
-    right: 7%;
-    bottom: 9%;
-    left: 7%;
-    height: 25%;
-    border-radius: 56% 56% 18% 18% / 70% 70% 24% 24%;
-    background:
-      linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0 49%, rgba(53, 41, 86, 0.22) 50%, rgba(255, 255, 255, 0.92) 51% 100%),
-      repeating-linear-gradient(0deg, transparent 0 0.55rem, rgba(74, 58, 103, 0.16) 0.6rem 0.66rem);
-  }
-
-  .bible-art-mark {
-    top: 17%;
-    right: 18%;
-    width: 3.2rem;
-    height: 5.8rem;
-    border-radius: 0.75rem 0.75rem 1.4rem 1.4rem;
-    background: linear-gradient(180deg, #fff, var(--art-b));
-    transform: rotate(10deg);
-  }
-
-  .bible-art-grid {
-    top: 19%;
-    left: 12%;
-    width: 6.6rem;
-    height: 4.8rem;
-    border-radius: 1rem;
-    background:
-      linear-gradient(90deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.38)),
-      repeating-linear-gradient(90deg, transparent 0 1rem, rgba(69, 47, 108, 0.2) 1.05rem 1.18rem);
-    transform: rotate(-9deg);
-  }
-
-  .bible-art-figure {
-    top: 36%;
-    left: 50%;
-    width: 5.5rem;
-    height: 8.8rem;
-    border-radius: 999px 999px 45% 45%;
-    background:
-      radial-gradient(circle at 50% 17%, #fff7cf 0 1.2rem, transparent 1.24rem),
-      linear-gradient(180deg, var(--art-c), color-mix(in srgb, var(--art-a) 60%, white));
-    transform: translateX(-50%);
-  }
-
-  .bible-art-notes {
-    top: 16%;
-    left: 63%;
-    width: 1.05rem;
-    height: 1.05rem;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow:
-      -8.5rem 4.2rem 0 0.2rem color-mix(in srgb, var(--art-b) 75%, white),
-      -5.4rem -2.8rem 0 0.12rem color-mix(in srgb, var(--art-c) 75%, white),
-      4.2rem 5.2rem 0 0.18rem color-mix(in srgb, var(--art-a) 72%, white),
-      2.4rem -1.4rem 0 0.1rem rgba(255, 255, 255, 0.88);
-  }
-
-  .bible-page-art[data-art-id="reader"] .bible-art-mark {
-    width: 0.85rem;
-    height: 10rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.86);
-    transform: rotate(0deg);
-  }
-
-  .bible-page-art[data-art-id="reader"] .bible-art-mark::before,
-  .bible-page-art[data-art-id="reader"] .bible-art-mark::after {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 8rem;
-    height: 0.85rem;
-    border-radius: 999px;
-    background: inherit;
-    content: "";
-    transform: translate(-50%, -50%);
-  }
-
-  .bible-page-art[data-art-id="bookmarks"] .bible-art-light {
-    left: 36%;
-    background: radial-gradient(circle at 42% 38%, #fff, transparent 48%), linear-gradient(145deg, #fff4a8, #ff7ca8);
-  }
-
-  .bible-page-art[data-art-id="bookmarks"] .bible-art-mark {
-    top: 18%;
-    right: 24%;
-    width: 5.4rem;
-    height: 12rem;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-    background: linear-gradient(180deg, #ff5f8d, #ffd166);
-  }
-
-  .bible-page-art[data-art-id="videos"] .bible-art-grid {
-    top: 31%;
-    left: 17%;
-    width: 66%;
-    height: 8rem;
-    border-radius: 1.15rem;
-    background:
-      radial-gradient(circle at 50% 50%, #fff 0 0.9rem, transparent 0.95rem),
-      linear-gradient(90deg, rgba(31, 41, 86, 0.84), rgba(93, 95, 239, 0.72)),
-      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.86) 0 0.45rem, transparent 0.5rem 1.5rem);
-    transform: rotate(-4deg);
-  }
-
-  .bible-page-art[data-art-id="videos"] .bible-art-mark {
-    top: 40%;
-    right: 38%;
-    width: 0;
-    height: 0;
-    border: 0;
-    border-top: 1.5rem solid transparent;
-    border-bottom: 1.5rem solid transparent;
-    border-left: 2.6rem solid #fff;
-    border-radius: 0.2rem;
-    background: transparent;
-  }
-
-  .bible-page-art[data-art-id="people"] .bible-art-figure {
-    top: 26%;
-    width: 7.2rem;
-    height: 13rem;
-    background:
-      radial-gradient(circle at 50% 13%, #ffe8b3 0 1.3rem, transparent 1.35rem),
-      linear-gradient(165deg, #7c3aed 0 45%, #fb7185 46% 100%);
-  }
-
-  .bible-page-art[data-art-id="people"] .bible-art-book {
-    height: 18%;
-    background: linear-gradient(90deg, rgba(255, 240, 180, 0.82), rgba(255, 255, 255, 0.52));
-  }
-
-  .bible-page-art[data-art-id="daily"] .bible-art-light {
-    top: 12%;
-    background: radial-gradient(circle at 45% 38%, #fff 0 28%, #fde68a 29% 58%, #fb923c 59% 100%);
-  }
-
-  .bible-page-art[data-art-id="daily"] .bible-art-grid {
-    top: 54%;
-    left: 19%;
-    width: 60%;
-    height: 5.6rem;
-    border-radius: 1.25rem;
-    background: linear-gradient(180deg, #fff, #dcfce7);
-    transform: rotate(0deg);
-  }
-
-  .bible-page-art[data-art-id="groups"] .bible-art-light {
-    width: 10rem;
-    top: 19%;
-    left: 50%;
-  }
-
-  .bible-page-art[data-art-id="groups"] .bible-art-figure {
-    width: 4.3rem;
-    height: 6.2rem;
-    box-shadow:
-      -5.3rem 1.7rem 0 -0.2rem color-mix(in srgb, var(--art-b) 72%, white),
-      5.3rem 1.7rem 0 -0.2rem color-mix(in srgb, var(--art-c) 72%, white);
-  }
-
-  .bible-page-art[data-art-id="groups"] .bible-art-book {
-    right: 20%;
-    left: 20%;
-    height: 18%;
-  }
-
-  .bible-page-art[data-art-id="hymns"] .bible-art-grid {
-    top: 28%;
-    left: 13%;
-    width: 75%;
-    height: 10rem;
-    border: 0;
-    border-radius: 1.2rem;
-    background: repeating-linear-gradient(0deg, transparent 0 1.12rem, rgba(66, 44, 105, 0.36) 1.18rem 1.3rem);
-    transform: rotate(-5deg);
-  }
-
-  .bible-page-art[data-art-id="hymns"] .bible-art-notes {
-    top: 28%;
-    left: 28%;
-    width: 1.7rem;
-    height: 1.7rem;
-    background: #3b216d;
-    box-shadow:
-      4.8rem 2.4rem 0 0.15rem #7c3aed,
-      10rem 0.8rem 0 0.05rem #f97316,
-      12.6rem 5rem 0 0.18rem #06b6d4;
-  }
-
-  .bible-page-art span {
-    position: absolute;
-    z-index: 2;
-    right: 1.1rem;
-    bottom: 1.1rem;
-    border: 1px solid rgba(255, 241, 201, 0.3);
-    border-radius: 999px;
-    padding: 0.34rem 0.62rem;
-    background: rgba(0, 0, 0, 0.36);
-    color: #fff4d1;
-    font-size: 0.72rem;
-    font-weight: 900;
-  }
-
-  .bible-book-controls {
-    position: relative;
-    z-index: 4;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.8rem;
-    margin-top: 1.4rem;
-    color: rgba(255, 247, 224, 0.72);
-    font-size: 0.8rem;
-    font-weight: 800;
-  }
-
-  .bible-book-controls button {
-    border: 1px solid rgba(216, 179, 95, 0.24);
-    border-radius: 999px;
-    padding: 0.48rem 0.72rem;
-    background: rgba(255, 246, 218, 0.04);
-    color: #fff1c7;
-    cursor: pointer;
   }
 
   .bible-reader-section {
@@ -3334,24 +2835,8 @@ const hymnCards = [
       padding-bottom: 4.5rem;
     }
 
-    .bible-stage {
-      min-height: 92vh;
-      padding: 0.8rem 0.82rem 1.2rem;
-    }
-
     .bible-app.is-direct-reader .bible-reader-section {
       padding-top: 0;
-    }
-
-    .bible-top-nav {
-      width: 100%;
-      padding-bottom: 0.35rem;
-    }
-
-    .bible-nav-scroll {
-      width: 100%;
-      grid-template-columns: repeat(4, minmax(8.2rem, 1fr));
-      border-radius: 1.1rem;
     }
 
     .bible-account-bar {
@@ -3366,40 +2851,6 @@ const hymnCards = [
     .bible-account-controls a {
       padding-inline: 0.7rem;
       font-size: 0.8rem;
-    }
-
-    .bible-book-shell {
-      width: 100%;
-      perspective: 1200px;
-    }
-
-    .bible-book {
-      display: flex;
-      min-height: 0;
-      flex-direction: column-reverse;
-      border-radius: 1rem;
-    }
-
-    .bible-book-spine {
-      display: none;
-    }
-
-    .bible-right-page {
-      display: block;
-      min-height: 15.5rem;
-      border-radius: 1rem 1rem 0 0;
-    }
-
-    .bible-left-page {
-      min-height: 24rem;
-      border-radius: 0 0 1rem 1rem;
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent 44%),
-        linear-gradient(145deg, #fbf1d8, #e9d1a0);
-    }
-
-    .bible-left-page h2 {
-      font-size: clamp(2.4rem, 13vw, 4rem);
     }
 
     .bible-reader-section {
@@ -3695,105 +3146,14 @@ const hymnCards = [
 </style>
 
 <style>
-  :global(html:has(.bible-app[data-bible-view="home"])),
-  :global(body:has(.bible-app[data-bible-view="home"])) {
-    background: #050505;
-  }
-
   .bible-app[data-bible-view="home"] > .bible-account-bar,
-  :global(body:has(.bible-app[data-bible-view="home"]) > #mj-account) {
+  :global(body:has(.bible-app[data-bible-view="home"]) > #mj-account),
+  .bible-app > [hidden] {
     display: none;
   }
 
   .bible-app {
     padding: 0;
-  }
-
-  .bible-app > [hidden],
-  .bible-book-controls[hidden] {
-    display: none;
-  }
-
-  .bible-stage {
-    display: grid;
-    grid-template-columns: 224px minmax(0, 1000px);
-    justify-content: center;
-    align-content: center;
-    align-items: stretch;
-    gap: 28px;
-    max-width: none;
-    min-height: 100svh;
-    margin: 0;
-    padding: 32px 28px;
-    background: #050505;
-  }
-
-  .bible-stage::before {
-    content: none;
-  }
-
-  .bible-top-nav {
-    position: relative;
-    top: 0;
-    width: 100%;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-  }
-
-  .bible-nav-scroll {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    height: 100%;
-    padding: 12px;
-    background: #100d08;
-  }
-
-  .bible-nav-scroll button {
-    justify-content: flex-start;
-    min-height: 54px;
-    padding: 12px 18px;
-    white-space: normal;
-  }
-
-  .bible-book-shell {
-    width: min(100%, 1000px);
-    min-width: 0;
-    margin: 0;
-  }
-
-  .bible-book {
-    height: 100%;
-    min-height: clamp(528px, 58vh, 600px);
-  }
-
-  .bible-left-page {
-    justify-content: flex-start;
-    gap: 20px;
-    padding: clamp(24px, 2.1vw, 32px);
-  }
-
-  .bible-left-page h2 {
-    margin: 0;
-    font-size: clamp(36px, 3.4vw, 52px);
-    line-height: 1.25;
-  }
-
-  .bible-left-page .bible-feature-intro {
-    margin-top: 20px;
-    color: #302416;
-    font-size: clamp(18px, 1.45vw, 21px);
-    font-weight: 600;
-    line-height: 1.8;
-  }
-
-  .bible-page-action {
-    margin-top: auto;
-    padding: 12px 24px;
   }
 
   .bible-feature-back {
@@ -3808,65 +3168,669 @@ const hymnCards = [
     text-decoration: none;
   }
 
-  .bible-app[data-bible-view="home"] .bible-account-feedback {
+</style>
+
+<style is:global>
+  .bible-home {
+    color-scheme: dark;
+    font-synthesis: weight style;
+    isolation: isolate;
+    position: relative;
+    --home-gold: #dbbc86;
+    --home-cream: #efe1c6;
+    --home-ink: #392918;
+    --home-serif: "Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
+    --home-sans: "PingFang SC","Microsoft YaHei",sans-serif;
+    --home-nav: clamp(140px,14vw,210px);
+    --home-gap: clamp(16px,2.6vw,44px);
+  }
+
+  .bible-home * {
+    box-sizing: border-box;
+  }
+
+  .bible-home {
+    margin: 0;
+    min-height: 100svh;
+    color: var(--home-cream);
+    background-color: #191511;
+    background-image: radial-gradient(ellipse at -8% -15%,#63452d 0,transparent 46%),radial-gradient(ellipse at 82% 39%,#36291c 0,transparent 45%),linear-gradient(115deg,#201a15,#151210 74%);
+    font-family: var(--home-serif);
+  }
+
+  .bible-home::before,.bible-home .paper:before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+    background: var(--bible-home-grain);
+    opacity: .095;
+    mix-blend-mode: soft-light;
+  }
+
+  .bible-home::before {
+    position: fixed;
+    z-index: -0;
+  }
+
+  .bible-home a,.bible-home button {
+    color: inherit;
+  }
+
+  .bible-home button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .bible-home a {
+    text-decoration: none;
+  }
+
+  .bible-home button:focus-visible,.bible-home a:focus-visible {
+    outline: 3px solid #b17532;
+    outline-offset: 3px;
+  }
+
+  .bible-home .bible-home-wrap {
+    position: relative;
+    width: min(87vw,1480px);
+    margin: auto;
+    padding: 0 0 20px;
+  }
+
+  .bible-home .mast {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    height: clamp(54px,7vh,80px);
+  }
+
+  .bible-home .mark {
+    display: inline-block;
+    position: relative;
+    width: 45px;
+    color: #f6d497;
+    font: italic 49px/.95 Georgia,serif;
+    text-align: center;
+  }
+
+  .bible-home .star {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 12px;
+    height: 14px;
+    background: currentColor;
+    clip-path: polygon(50% 0,62% 38%,100% 50%,62% 60%,50% 100%,39% 62%,0 50%,38% 40%);
+  }
+
+  .bible-home .rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg,#a68b59,#6d593d 70%,#967c54);
+  }
+
+  .bible-home .about {
+    font-size: 15px;
+    letter-spacing: .12em;
+    white-space: nowrap;
+    padding: 8px 0;
+  }
+
+  .bible-home .about:hover {
+    color: #ffda97;
+  }
+
+  .bible-home .about span {
+    margin-left: 7px;
+    color: var(--home-gold);
+  }
+
+  .bible-home .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(12px,2.2vh,31px) 0 clamp(20px,3.1vh,37px);
+  }
+
+  .bible-home h1 {
+    font-weight: 600;
+    letter-spacing: .09em;
+    font-size: clamp(43px,4.3vw,75px);
+    line-height: 1.18;
+    margin: 0 0 11px;
+    text-shadow: 0 2px 16px #493522;
+  }
+
+  .bible-home .verse {
+    font-size: clamp(13px,1.15vw,19px);
+    line-height: 1.6;
+    margin: 0;
+    color: #d6c6a9;
+  }
+
+  .bible-home .verse cite {
+    font-size: .77em;
+    font-style: normal;
+    white-space: nowrap;
+    color: #c4ab80;
+    margin-left: .8em;
+  }
+
+  .bible-home .lamp {
+    display: block;
+    width: clamp(195px,20.8vw,340px);
+    height: clamp(84px,12vh,150px);
+    object-fit: contain;
+    mix-blend-mode: lighten;
+    mask-image: radial-gradient(ellipse closest-side at center,#000 78%,transparent 149%);
+  }
+
+  .bible-home .bible-home-stage {
+    display: grid;
+    grid-template-columns: var(--home-nav) minmax(0,1fr);
+    gap: var(--home-gap);
+    align-items: center;
+  }
+
+  .bible-home nav {
+    border-left: 1px solid #816944;
+    padding-left: clamp(9px,1.2vw,21px);
+    display: grid;
+    gap: clamp(2px,.75vh,10px);
+  }
+
+  .bible-home nav button {
+    display: flex;
+    align-items: center;
+    gap: .75em;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: 3px 24px 24px 3px;
+    color: #ded0b8;
+    padding: clamp(7px,1.1vh,15px) 9px;
+    font-size: clamp(15px,1.22vw,21px);
+    letter-spacing: .03em;
+    white-space: nowrap;
+  }
+
+  .bible-home nav button small {
+    font: italic 12px Georgia,serif;
+    color: #b69a6c;
+  }
+
+  .bible-home nav button:hover {
+    background: #ffffff0c;
+  }
+
+  .bible-home nav button[aria-current] {
+    background: linear-gradient(95deg,#efd7a8,#dcb474);
+    color: #322316;
+    font-weight: bold;
+  }
+
+  .bible-home nav button[aria-current] small {
+    color: #6e4e2c;
+  }
+
+  .bible-home .bible-home-cover {
+    position: relative;
+    isolation: isolate;
+    margin: 4px 0 0;
+    border-radius: 4% 3% 2% 2% / 6% 6% 3% 3%;
+    background: linear-gradient(0deg,#3c2416,#8d653d 4%,#49311d 8%,#9a7850 88%,#473021);
+    padding: 3px clamp(9px,1.3vw,22px) 9px;
+    box-shadow: 0 23px 32px -13px #080604,0 5px 6px #080604b0;
+  }
+
+  .bible-home .bible-home-cover:before {
+    content: "";
+    position: absolute;
+    inset: 2px 3px 5px;
+    border-radius: inherit;
+    background: repeating-linear-gradient(90deg,#af926a 0 1px,#d2b58d 1px 3px,#8f7456 3.5px 4.5px);
+    box-shadow: inset 0 -3px 2px #80613e;
+    z-index: -1;
+  }
+
+  .bible-home .bible-home-book {
+    height: clamp(395px,min(39vw,56vh),660px);
+    position: relative;
+    perspective: 1800px;
+    touch-action: pan-y;
+    cursor: ew-resize;
+  }
+
+  .bible-home .base {
+    position: absolute;
+    inset-block: 0;
+    width: 50%;
+  }
+
+  .bible-home .left {
+    left: 0;
+  }
+
+  .bible-home .right {
+    right: 0;
+  }
+
+  .bible-home .surface {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .bible-home .paper {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(22px,2.65vw,52px);
+    padding-right: clamp(25px,3.3vw,65px);
+    color: var(--home-ink);
+    border-radius: 3% 2% 2% 2% / 5% 1% 1% 3%;
+    background: radial-gradient(ellipse at 15% 5%,#fff6df,transparent 55%),linear-gradient(90deg,#f0dfbe,#f6ead1 53%,#e8d7b8 89%,#ccb998 98%,#aa9176);
+  }
+
+  .bible-home .paper:before {
+    opacity: .075;
+    mix-blend-mode: multiply;
+  }
+
+  .bible-home .paper>* {
+    position: relative;
+  }
+
+  .bible-home .folio {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #875f32;
+    font: bold 10px Georgia,serif;
+    letter-spacing: .22em;
+  }
+
+  .bible-home .folio:after {
+    content: "";
+    width: 48px;
+    height: 1px;
+    background: #b49365;
+  }
+
+  .bible-home .paper h2 {
+    font-family: var(--home-serif);
+    font-size: clamp(36px,3.5vw,63px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: .06em;
+    margin: clamp(18px,2.7vh,34px) 0 clamp(12px,1.8vh,23px);
+  }
+
+  .bible-home .lead {
+    font-weight: 600;
+    font-size: clamp(16px,1.37vw,23px);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .bible-home .summary {
+    font-size: clamp(14px,1.06vw,18px);
+    line-height: 1.85;
+    color: #67523a;
+    margin: clamp(8px,1.4vh,19px) 0 12px;
+  }
+
+  .bible-home .paperfooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+  }
+
+  .bible-home .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    background: #302419;
+    color: #fff0cf;
+    border-radius: 30px;
+    padding: 10px 19px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .bible-home .cta:hover {
+    background: #57402a;
+  }
+
+  .bible-home .pageno {
+    font: italic 13px Georgia,serif;
+    color: #8b7351;
+  }
+
+  .bible-home .plate {
+    background: #332518;
+    border-radius: 1% 3% 2% 1% / 1% 4% 3% 1%;
+  }
+
+  .bible-home .plate img,.bible-home .thumb img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center 48%;
+  }
+
+  .bible-home .plate:after {
+    position: absolute;
+    content: "";
+    inset: 0;
+    box-shadow: inset 14px 0 19px -12px #150e0b,inset 0 0 0 1px #efd6aa66;
+    pointer-events: none;
+  }
+
+  .bible-home .tag {
+    position: absolute;
+    right: 20px;
+    bottom: 16px;
+    border: 1px solid #dec48a85;
+    color: #ffebbf;
+    background: #291b10cb;
+    padding: 4px 10px;
+    font: 12px/1.4 var(--home-sans);
+    border-radius: 15px;
+  }
+
+  .bible-home .ribbon {
+    position: absolute;
+    pointer-events: none;
+    top: 98%;
+    left: calc(50% - 3px);
+    width: 12px;
+    height: 28px;
+    transform: skewX(-15deg);
+    transform-origin: top;
+    background: repeating-linear-gradient(90deg,#592528 0 1px,#863c3d 1px 2px,#6e3032 2px 3px);
+    clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+    z-index: 2;
+  }
+
+  .bible-home .turn {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform-style: preserve-3d;
+    z-index: 4;
+  }
+
+  .bible-home .strip {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+  }
+
+  .bible-home .side {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .bible-home .side.back {
+    transform: rotateY(180deg);
+  }
+
+  .bible-home .side:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #423020;
+    opacity: var(--shade,0);
+  }
+
+  .bible-home .clip {
+    position: absolute;
+    top: 0;
+    height: 100%;
+  }
+
+  .bible-home .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin: 24px 0 0 calc(var(--home-nav) + var(--home-gap));
+    font: 14px Georgia,serif;
+    color: #d3bc95;
+  }
+
+  .bible-home .controls:before,.bible-home .controls:after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg,transparent,#826841);
+  }
+
+  .bible-home .controls:after {
+    transform: scaleX(-1);
+  }
+
+  .bible-home .controls button {
+    border: 1px solid #796342;
+    background: #211b15;
+    color: #eed3a6;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    font: 20px/1 Georgia,serif;
+  }
+
+  .bible-home .controls button:hover:enabled {
+    background: #493620;
+  }
+
+  .bible-home .controls button:disabled {
+    opacity: .3;
+    cursor: default;
+  }
+
+  .bible-home .count {
+    min-width: 52px;
+    text-align: center;
+    letter-spacing: .09em;
+  }
+
+
+  .bible-home .thumb {
     display: none;
   }
 
-  @media (max-width: 1050px) {
-    .bible-stage {
-      grid-template-columns: 190px minmax(0, 1fr);
-      gap: 18px;
-      padding-inline: 18px;
+  @media (max-width:960px) and (min-width:701px) {
+    .bible-home .bible-home-wrap {
+      width: 93vw;
+    }
+    .bible-home .bible-home-stage {
+      --home-nav: 125px;
+      --home-gap: 14px;
+    }
+    .bible-home .paper {
+      padding: 23px 20px;
+    }
+    .bible-home .paper h2 {
+      font-size: 34px;
+    }
+    .bible-home .controls {
+      margin-left: 139px;
     }
   }
 
-  @media (max-width: 760px) {
-    .bible-stage {
-      grid-template-columns: minmax(0, 1fr);
-      align-content: start;
-      gap: 20px;
-      min-height: 100svh;
-      padding: 16px 14px 32px;
+  @media (max-width:700px) {
+    .bible-home .bible-home-wrap {
+      width: 91vw;
+      padding-bottom: 24px;
     }
-
-    .bible-top-nav {
-      position: static;
+    .bible-home .mast {
+      height: 53px;
+      gap: 18px;
     }
-
-    .bible-nav-scroll {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      height: auto;
-      padding: 8px;
+    .bible-home .mark {
+      font-size: 39px;
+      width: 33px;
     }
-
-    .bible-nav-scroll button {
-      min-width: 0;
-      min-height: 46px;
-      padding: 10px 12px;
+    .bible-home .star {
+      width: 9px;
+      height: 11px;
     }
-
-    .bible-book {
-      height: auto;
+    .bible-home .about {
+      font-size: 13px;
+    }
+    .bible-home .hero {
+      padding: 16px 0 17px;
+    }
+    .bible-home .hero>div {
+      z-index: 1;
+    }
+    .bible-home .hero h1 {
+      font-size: 40px;
+    }
+    .bible-home .verse {
+      font-size: 12px;
+      max-width: 24em;
+    }
+    .bible-home .verse cite {
+      display: block;
+      margin-left: 0;
+    }
+    .bible-home .lamp {
+      position: absolute;
+      right: 0;
+      top: 8px;
+      opacity: .64;
+      width: 90px;
+      height: 67px;
+    }
+    .bible-home .bible-home-stage {
+      display: block;
+    }
+    .bible-home nav {
+      display: flex;
+      overflow: auto;
+      gap: 5px;
+      border: 0;
+      padding: 0 0 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #69553b transparent;
+    }
+    .bible-home nav button {
+      font-size: 14px;
+      border-radius: 18px;
+      padding: 7px 11px;
+      flex-shrink: 0;
+    }
+    .bible-home nav small {
+      display: none;
+    }
+    .bible-home .bible-home-cover {
+      margin-top: 5px;
+      padding: 3px 6px 7px;
+    }
+    .bible-home .bible-home-book {
+      height: clamp(465px,62svh,580px);
+      overflow: hidden;
+      cursor: ew-resize;
+    }
+    .bible-home .base.left {
+      width: 100%;
+    }
+    .bible-home .base.right {
+      display: none;
+    }
+    .bible-home .paper {
+      padding: 0 20px 20px;
+      border-radius: 5px;
+      background: linear-gradient(105deg,#f6e9ce,#efdec0);
+    }
+    .bible-home .thumb {
+      display: block;
+      margin: 0 -20px 16px;
+      flex: 0 0 41%;
       min-height: 0;
+      overflow: hidden;
     }
-
-    .bible-right-page {
-      min-height: 210px;
+    .bible-home .thumb img {
+      object-position: center 43%;
     }
-
-    .bible-left-page {
-      gap: 20px;
-      padding: 26px;
+    .bible-home .folio {
+      font-size: 9px;
     }
-
-    .bible-left-page .bible-feature-intro {
-      margin-top: 0;
+    .bible-home .paper h2 {
+      font-size: 31px;
+      margin: 8px 0;
     }
+    .bible-home .lead {
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .bible-home .summary {
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 7px 0 11px;
+    }
+    .bible-home .cta {
+      font-size: 13px;
+      padding: 8px 14px;
+    }
+    .bible-home .controls {
+      margin: 18px 0 0;
+    }
+    .bible-home .ribbon {
+      left: 80%;
+    }
+  }
 
-    .bible-page-action {
-      margin-top: 8px;
+  @media (max-width:355px) {
+    .bible-home .bible-home-book {
+      height: 520px;
+      cursor: ew-resize;
+    }
+    .bible-home .lamp {
+      opacity: .35;
+    }
+  }
+
+  .bible-home .bible-home-stage button,
+.bible-home .controls button {
+    font-family: inherit;
+  }
+
+  .bible-home .bible-home-stage nav button {
+    font-size: clamp(15px, 1.22vw, 21px);
+  }
+
+  .bible-home .controls button {
+    font: 20px/1 Georgia, serif;
+  }
+
+  .bible-home .paper a:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .bible-home .bible-home-book.is-turning {
+    cursor: progress;
+  }
+
+  @media (max-width: 700px) {
+    .bible-home .bible-home-stage nav button {
+      font-size: 14px;
+    }
+    .bible-home .bible-home-book {
+      cursor: auto;
     }
   }
 </style>
