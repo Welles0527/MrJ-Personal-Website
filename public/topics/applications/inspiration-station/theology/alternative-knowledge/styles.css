@@ -1,3 +1,5 @@
+@import "../../../../../bible-navigation.css";
+
 :root {
   color-scheme: dark;
   --ink: #130d09;
@@ -1610,11 +1612,18 @@ h1 {
 .board-tabs { display: flex; flex-direction: column; width: 100%; border-radius: 20px; }
 .board-tab, .board-link { width: 100%; justify-content: flex-start; min-height: 52px; padding: 12px 16px; }
 body > main, body > footer { margin-left: 240px; }
+.embedded-board iframe {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  background: #080806;
+}
 .numbers-board { padding: clamp(24px, 5vw, 72px); max-width: 1400px; }
 .numbers-board h1 { font-size: clamp(38px, 5vw, 72px); margin: 12px 0 20px; }
 .numbers-intro { max-width: 700px; color: var(--paper); font-size: 18px; }
 .number-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 36px 0 24px; }
-.number-picker button { min-height: 72px; font: 600 30px Georgia, serif; }
+.number-picker button { min-height: 52px; font: 600 24px Georgia, serif; }
 .number-picker button, .number-categories button {
   cursor: pointer; border: 1px solid var(--line); border-radius: 14px;
   color: var(--paper); background: var(--surface);
@@ -1630,12 +1639,16 @@ body > main, body > footer { margin-left: 240px; }
 .number-card h2 { font-size: 23px; margin: 10px 0; }
 .number-card blockquote { margin: 20px 0; color: var(--cream); font: 18px/1.9 "Noto Serif SC", "SimSun", serif; }
 .number-card a { display: inline-block; color: var(--gold); padding: 8px 0; text-underline-offset: 5px; }
+@media (min-width: 1160px) {
+  .number-picker { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .site-header { position: relative; width: 100%; height: auto; padding: 18px; gap: 14px; }
   .header-leading { flex-direction: row; align-items: center; gap: 10px; margin: 0; }
   .board-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board-tab, .board-link { padding: 10px 12px; min-height: 46px; }
   body > main, body > footer { margin-left: 0; }
+  .embedded-board iframe { height: max(480px, 78dvh); }
   .number-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .number-passages { grid-template-columns: 1fr; }
   .number-card { padding: 22px; }

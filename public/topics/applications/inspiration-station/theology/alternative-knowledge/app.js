@@ -383,7 +383,7 @@ function renderScriptureGuide(item) {
 }
 
 function openDialog(item, type) {
-  const typeName = type === "mountains" ? "圣经名山" : "圣经献祭";
+  const typeName = type === "mountains" ? "圣经名山" : "旧约献祭";
   const dialogImage = document.querySelector("#dialog-image");
   dialogImage.src = item.image;
   dialogImage.alt = `${item.name}主题插图`;
@@ -401,22 +401,53 @@ function openDialog(item, type) {
   dialog.scrollTop = 0;
 }
 
-function activateBoard(target) {
+function loadEmbeddedBoard(board) {
+  const frame = board.querySelector("[data-board-src]");
+  if (!frame || frame.hasAttribute("src")) return;
+  const prepareFrame = () => {
+    const child = frame.contentDocument;
+    if (!child?.head || child.location.href === "about:blank") return;
+    frame.removeEventListener("load", prepareFrame);
+    const style = child.createElement("style");
+    // The atlas provides the outer navigation. Keep controls that act on the embedded content.
+    style.textContent = board.dataset.board === "festivals"
+      ? `
+        #mj-account, .site-header .brand, .info-card .back-link { display: none !important; }
+        .site-header { grid-template-columns: minmax(0, 1fr) auto; }
+        .header-actions { grid-column: 2; }
+        @media (max-width: 820px) {
+          .primary-nav { grid-column: 1 / -1; }
+        }`
+      : `
+        #mj-account, body > .bottom-nav, .age-rankings-toolbar, .age-rankings-tabs { display: none !important; }
+        .age-rankings-page { padding: clamp(20px, 4vw, 52px) clamp(12px, 3vw, 36px) 36px; }
+        .age-rankings-header { padding-top: 0; }
+      `;
+    child.head.append(style);
+  };
+  frame.addEventListener("load", prepareFrame);
+  frame.src = frame.dataset.boardSrc;
+}
+
+function activateBoard(target, scroll = true) {
+  const activeTab = boardTabs.find((tab) => tab.dataset.boardTarget === target);
   boardTabs.forEach((tab) => {
-    const active = tab.dataset.boardTarget === target;
+    const active = tab === activeTab;
     tab.classList.toggle("is-active", active);
-    tab.setAttribute("aria-selected", String(active));
+    tab.setAttribute("aria-pressed", String(active));
   });
 
   boards.forEach((board) => {
     const active = board.dataset.board === target;
     board.hidden = !active;
     board.classList.toggle("is-active", active);
+    if (active) loadEmbeddedBoard(board);
   });
 
-  document.title = `${{ mountains: "圣经名山", offerings: "圣经献祭", numbers: "数字圣经" }[target]} · 另类圣经`;
+  const label = activeTab.lastChild.textContent.trim();
+  document.title = `${label} · 另类知识`;
   if (target === "numbers") loadNumberPassages();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (scroll) window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 boardTabs.forEach((tab) => {
@@ -429,8 +460,8 @@ boardTabs.forEach((tab) => {
 
 boards.forEach((board) => {
   const type = board.dataset.board;
-  if (type === "numbers") return;
   const grid = board.querySelector(".story-grid");
+  if (!grid) return;
   const filters = [...board.querySelectorAll(".filter-chip")];
   const viewButtons = [...board.querySelectorAll(".view-switch button")];
 
@@ -507,7 +538,8 @@ const numberPassages = [
   [70, "群体与呼召", "七十位长老", "num", "民数记", 11, 16],
   [70, "时间与等候", "七十年的应许", "jer", "耶利米书", 29, 10]
 ];
-let selectedNumber = 7;
+const numbers = [...new Set(numberPassages.map((entry) => entry[0]))].sort((a, b) => a - b);
+let selectedNumber = numbers[0];
 let selectedCategory = "全部";
 let numberBible;
 let numberLoading = false;
@@ -518,7 +550,7 @@ const numberRetry = document.querySelector("#number-retry");
 
 function renderNumberPassages() {
   numberPicker.replaceChildren();
-  [...new Set(numberPassages.map((entry) => entry[0]))].forEach((number) => {
+  numbers.forEach((number) => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = String(number);
@@ -558,7 +590,7 @@ function renderNumberPassages() {
     const text = document.createElement("blockquote");
     text.textContent = numberBible ? numberBible.chapters[`${book}-${chapter}`][verse - 1] : "经文加载中…";
     const link = document.createElement("a");
-    link.href = `../?book=${book}&chapter=${chapter}&verse=${verse}`;
+    link.href = `../?book=${book}&chapter=${chapter}&verse=${verse}#bible-reader`;
     link.textContent = `${name} ${chapter}:${verse} · 阅读上下文 ↗`;
     card.append(label, heading, text, link);
     container.append(card);
@@ -587,9 +619,11 @@ async function loadNumberPassages() {
 }
 numberRetry.addEventListener("click", loadNumberPassages);
 renderNumberPassages();
-function restoreBoard() {
+function restoreBoard(scroll = true) {
   const target = location.hash.slice(1);
-  activateBoard(["numbers", "mountains", "offerings"].includes(target) ? target : "mountains");
+  if (target === "main-content" && scroll) return;
+  const tab = boardTabs.find((item) => item.dataset.boardTarget === target);
+  activateBoard(tab ? target : "numbers", scroll);
 }
-window.addEventListener("hashchange", restoreBoard);
-if (location.hash) restoreBoard();
+window.addEventListener("hashchange", () => restoreBoard());
+restoreBoard(false);

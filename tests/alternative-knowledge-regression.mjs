@@ -51,12 +51,12 @@ const statisticsSource = await readFile(
 
 const requiredContent = [
   '圣经名山',
-  '圣经献祭',
+  '旧约献祭',
   '五种献祭，一表看懂差异',
   'age-rankings?view=lifespan',
   'age-rankings?view=accession',
-  'bible-text-statistics/',
-  '圣经文字',
+  'data-board-target="numbers" aria-controls="numbers-board" aria-pressed="true"',
+  'data-board-src="./biblical-festivals/index.html"',
   'offering-system/',
   '献祭体系'
 ];
@@ -67,6 +67,7 @@ requiredContent.forEach((content) => {
 
 assert.ok(!html.includes('ADDRESS RESERVED'), '另类圣经被占位页覆盖');
 assert.ok(!html.includes('等待内容接入'), '另类圣经仍显示等待内容接入');
+assert.ok(!html.includes('bible-text-statistics/'), '另类知识仍有圣经文字入口');
 assert.ok(offeringSystemPage.includes('THE TORAH OF OFFERINGS'), '献祭体系页面缺少主视觉标题');
 assert.ok(offeringSystemPage.includes('fetch("./content.md")'), '献祭体系页面未载入附件正文');
 assert.ok(offeringSystemContent.includes('# 一、最核心的献祭章节'), '献祭体系缺少核心章节总览');

@@ -8,7 +8,7 @@
       content="以名山、献祭、节期、寿命与登基年龄为线索，对照圣经中具有相同属性的信息。"
     />
     <title>另类知识 · 圣经知识图谱</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=inline-boards" />
   <script src="/officialwebsite/account-entry.js" defer></script>
 </head>
   <body>
@@ -19,15 +19,15 @@
         <a
           class="back-to-bible"
           href="/officialwebsite/topics/applications/inspiration-station/theology/"
-          aria-label="返回微读圣经主页"
+          aria-label="返回圣经主页"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19 12H5M11 6l-6 6 6 6" />
           </svg>
-          <span>返回微读圣经</span>
+          <span>返回圣经主页</span>
         </a>
 
-        <a class="brand" href="#" aria-label="圣经知识图谱首页">
+        <a class="brand" href="#numbers" aria-label="圣经知识图谱首页">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 48 48" role="img">
               <path d="M8 10.5h13c4 0 7 2.2 7 6.2v22.8c0-4-3-6.2-7-6.2H8z" />
@@ -43,38 +43,29 @@
       </div>
 
       <nav class="board-tabs" aria-label="知识看板切换">
-        <a class="board-link" href="/officialwebsite/topics/applications/inspiration-station/theology/bible-text-statistics/">
-          <span>01</span> 圣经文字
-        </a>
-        <button class="board-tab" type="button" data-board-target="numbers" aria-selected="false">
-          <span>02</span> 数字圣经
+        <button class="board-tab is-active" type="button" data-board-target="numbers" aria-controls="numbers-board" aria-pressed="true">
+          <span>01</span> 数字圣经
         </button>
-        <button class="board-tab is-active" type="button" data-board-target="mountains" aria-selected="true">
-          <span>03</span> 圣经名山
+        <button class="board-tab" type="button" data-board-target="mountains" aria-controls="mountains-board" aria-pressed="false">
+          <span>02</span> 圣经名山
         </button>
-        <button class="board-tab" type="button" data-board-target="offerings" aria-selected="false">
-          <span>04</span> 圣经献祭
+        <button class="board-tab" type="button" data-board-target="offerings" aria-controls="offerings-board" aria-pressed="false">
+          <span>03</span> 旧约献祭
         </button>
-        <a
-          class="board-link"
-          href="/officialwebsite/topics/applications/inspiration-station/theology/age-rankings?view=lifespan"
-        >
-          <span>05</span> 寿命排行
-        </a>
-        <a
-          class="board-link"
-          href="/officialwebsite/topics/applications/inspiration-station/theology/age-rankings?view=accession"
-        >
-          <span>06</span> 登基排行
-        </a>
-        <a class="board-link" href="./biblical-festivals/">
-          <span>07</span> 圣经节期
-        </a>
+        <button class="board-tab" type="button" data-board-target="lifespan" aria-controls="lifespan-board" aria-pressed="false">
+          <span>04</span> 寿命排行
+        </button>
+        <button class="board-tab" type="button" data-board-target="accession" aria-controls="accession-board" aria-pressed="false">
+          <span>05</span> 登基排行
+        </button>
+        <button class="board-tab" type="button" data-board-target="festivals" aria-controls="festivals-board" aria-pressed="false">
+          <span>06</span> 圣经节期
+        </button>
       </nav>
     </header>
 
     <main id="main-content">
-      <section class="board numbers-board" id="numbers-board" data-board="numbers" hidden>
+      <section class="board numbers-board is-active" id="numbers-board" data-board="numbers">
         <p class="eyebrow">NUMBERS IN SCRIPTURE · 数字里的圣经故事</p>
         <h1>数字圣经</h1>
         <p class="numbers-intro">从七日的节奏，到十二支派与十二使徒。选一个数字，沿着分类与经文，看看它出现在怎样的故事里。</p>
@@ -85,7 +76,7 @@
         <div id="number-passages" class="number-passages"></div>
         <aside class="context-note"><div><strong>读数字，也读上下文</strong><p>这里收录的是代表性经文，不是全经出现次数排行。分类描述经文中的实际用途；同一个数字在不同语境中不一定具有相同的象征意义。经文采用本站和合本（公开领域简体），点击出处可进入阅读器查看上下文。</p></div></aside>
       </section>
-      <section class="board is-active" id="mountains-board" data-board="mountains">
+      <section class="board" id="mountains-board" data-board="mountains" hidden>
         <div class="hero hero--mountains">
           <img
             class="hero-image"
@@ -160,7 +151,7 @@
           <div class="hero-shade"></div>
           <div class="hero-content">
             <p class="eyebrow">OFFERINGS & WORSHIP · 献祭与敬拜</p>
-            <h1>圣经献祭</h1>
+            <h1>旧约献祭</h1>
             <p class="hero-lead">从祭物、礼仪与目的，看赎罪、感恩、相交和奉献的整全脉络。</p>
             <div class="hero-actions">
               <button class="primary-action" type="button" data-scroll-to="offering-explorer">
@@ -281,11 +272,11 @@
             </div>
             <ol>
               <li><span>01</span><strong>按手</strong><small>认同与代替</small></li>
-              <li><span>02</span><strong>宰杀</strong><small>由献祭者执行</small></li>
-              <li><span>03</span><strong>处理血</strong><small>洒、抹或倒</small></li>
-              <li><span>04</span><strong>焚烧</strong><small>全部或指定部分</small></li>
-              <li><span>05</span><strong>摇祭／举祭</strong><small>呈献指定部分</small></li>
-              <li><span>06</span><strong>分享筵席</strong><small>平安祭的相交</small></li>
+              <li><span>01</span><strong>宰杀</strong><small>由献祭者执行</small></li>
+              <li><span>02</span><strong>处理血</strong><small>洒、抹或倒</small></li>
+              <li><span>03</span><strong>焚烧</strong><small>全部或指定部分</small></li>
+              <li><span>04</span><strong>摇祭／举祭</strong><small>呈献指定部分</small></li>
+              <li><span>05</span><strong>分享筵席</strong><small>平安祭的相交</small></li>
             </ol>
           </section>
 
@@ -297,6 +288,15 @@
             </div>
           </aside>
         </div>
+      </section>
+      <section class="board embedded-board" id="lifespan-board" data-board="lifespan" hidden>
+        <iframe title="寿命排行" data-board-src="../age-rankings?view=lifespan"></iframe>
+      </section>
+      <section class="board embedded-board" id="accession-board" data-board="accession" hidden>
+        <iframe title="登基排行" data-board-src="../age-rankings?view=accession"></iframe>
+      </section>
+      <section class="board embedded-board" id="festivals-board" data-board="festivals" hidden>
+        <iframe title="圣经节期" data-board-src="./biblical-festivals/index.html"></iframe>
       </section>
     </main>
 
@@ -340,6 +340,6 @@
       </div>
     </dialog>
 
-    <script src="./app.js"></script>
+    <script src="./app.js?v=inline-boards"></script>
   </body>
 </html>
