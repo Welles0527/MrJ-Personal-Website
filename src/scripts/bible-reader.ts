@@ -122,6 +122,7 @@ type TranslationPayload = {
 };
 
 type BookReadingStatus = 'reading' | 'read' | 'none';
+type ReadingTheme = 'light' | 'dark' | 'warm';
 
 const STORAGE_KEY = 'mywebsite.bible-reader.v1';
 const DAILY_PRAYER_KEY = 'mywebsite.bible-daily-prayer.v1';
@@ -156,18 +157,19 @@ const writeLocalState = (state: ReaderState, storageKey = STORAGE_KEY) => {
 };
 
 
-const readReadingTheme = () => {
+const readReadingTheme = (): ReadingTheme => {
   try {
     const savedTheme = window.localStorage.getItem(READING_THEME_KEY);
-    return savedTheme ? savedTheme === 'dark' : true;
+    if (savedTheme === 'light' || savedTheme === 'warm') return savedTheme;
   } catch {
-    return true;
+    // Use the default theme if browser storage is unavailable.
   }
+  return 'dark';
 };
 
-const writeReadingTheme = (isDark: boolean) => {
+const writeReadingTheme = (theme: ReadingTheme) => {
   try {
-    window.localStorage.setItem(READING_THEME_KEY, isDark ? 'dark' : 'light');
+    window.localStorage.setItem(READING_THEME_KEY, theme);
     return true;
   } catch {
     return false;
@@ -281,7 +283,7 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
   const prayerReference = get<HTMLElement>('[data-prayer-reference]');
   const prayerCount = get<HTMLElement>('[data-prayer-count]');
   const readingProgress = root.querySelector<HTMLElement>('[data-reading-progress]');
-  const readingThemeToggle = root.querySelector<HTMLButtonElement>('[data-action="toggle-reading-theme"]');
+  const readingThemeSelect = get<HTMLSelectElement>('[data-reading-theme-select]');
   const translationPopover = get<HTMLElement>('[data-bible-translation-popover]');
   const translationReference = get<HTMLElement>('[data-bible-translation-reference]');
   const translationText = get<HTMLElement>('[data-bible-translation-text]');
@@ -313,7 +315,6 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
   let readVerses = new Set<string>();
   let bookStatuses: Record<string, BookReadingStatus> = {};
   let stateStorageKey = STORAGE_KEY;
-  let isDarkReading = readReadingTheme();
   let speechRate = readSpeechRate();
   let speechVoice = readSpeechVoice();
   let heyGenSpeechAvailable = false;
@@ -722,19 +723,10 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     hideTranslationPopover();
   };
 
-  const renderReadingTheme = () => {
-    root.classList.toggle('is-dark-reader', isDarkReading);
-    if (!readingThemeToggle) return;
-    readingThemeToggle.textContent = isDarkReading ? '浅色阅读' : '深色阅读';
-    readingThemeToggle.setAttribute('aria-pressed', String(isDarkReading));
-    readingThemeToggle.title = isDarkReading ? '切换浅色阅读模式' : '切换深色阅读模式';
-  };
-
-  const toggleReadingTheme = () => {
-    isDarkReading = !isDarkReading;
-    const saved = writeReadingTheme(isDarkReading);
-    renderReadingTheme();
-    notify(saved ? `${isDarkReading ? '深色' : '浅色'}阅读模式已启用。` : '阅读模式已切换，但当前浏览器无法长期保存。');
+  const renderReadingTheme = (theme: ReadingTheme) => {
+    root.dataset.readingTheme = theme;
+    root.classList.toggle('is-dark-reader', theme !== 'light');
+    readingThemeSelect.value = theme;
   };
 
   const renderBooks = () => {
@@ -2476,7 +2468,6 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     if (trigger.dataset.action === 'toggle-reader-notes') toggleReaderNotes();
     if (trigger.dataset.action === 'export-bookmarks') exportBookmarks();
     if (trigger.dataset.action === 'export-notes') exportNotes();
-    if (trigger.dataset.action === 'toggle-reading-theme') toggleReadingTheme();
     if (trigger.dataset.action === 'refresh-prayer') refreshPrayer();
     if (trigger.dataset.action === 'toggle-bookmark-book' && trigger.dataset.bookKey) {
       const key = trigger.dataset.bookKey;
@@ -2571,6 +2562,12 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
   });
 
   searchInput.addEventListener('input', runSearch);
+  readingThemeSelect.addEventListener('change', () => {
+    const theme = readingThemeSelect.value;
+    if (theme !== 'light' && theme !== 'dark' && theme !== 'warm') return;
+    renderReadingTheme(theme);
+    if (!writeReadingTheme(theme)) notify('阅读主题已切换，但当前浏览器无法长期保存。');
+  });
   speechVoiceSelect.addEventListener('change', () => {
     const nextVoice = speechVoiceSelect.value === 'shuxian' ? 'shuxian' : 'guoliang';
     if (nextVoice === speechVoice) return;
@@ -2627,7 +2624,7 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
   });
 
   indexReadingProgress();
-  renderReadingTheme();
+  renderReadingTheme(readReadingTheme());
   renderPrayer(readPrayerIndex());
   renderAll(Number(params.get('verse') || '') || undefined, { updateLastRead: false });
   void loadFullBibleText();

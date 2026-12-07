@@ -345,7 +345,10 @@ const hymnCards = [
 ---
 
 <link rel="stylesheet" href={`${basePath}bible-navigation.css`} />
-<section class="bible-app" data-bible-app data-bible-view="home">
+<section class="bible-app" data-bible-app data-bible-view="home" style={`
+  --bible-reader-paper: url("${basePath}images/bible-theology/reader-blue-paper.webp");
+  --bible-reader-warm-grain: url("${basePath}images/bible-theology/reader-warm-grain.webp");
+`}>
   <header class="bible-account-bar" aria-label="账号与返回">
     <div class="bible-account-controls">
       <button type="button" data-action="cloud-login">账号登录</button>
@@ -468,7 +471,14 @@ const hymnCards = [
               <span class="bible-login-account" data-login-account hidden></span>
               <span class="bible-reading-sync-status" data-reading-sync-status aria-live="polite"></span>
             </div>
-            <button type="button" class="bible-theme-toggle" data-action="toggle-reading-theme" aria-pressed="false">深色阅读</button>
+            <label class="bible-reading-theme">
+              <span>阅读主题</span>
+              <select data-reading-theme-select>
+                <option value="light">浅色阅读</option>
+                <option value="dark">深蓝阅读</option>
+                <option value="warm">暖棕阅读</option>
+              </select>
+            </label>
             <div class="bible-speech-actions" aria-label="章节朗读控制">
               <select class="bible-speech-voice" data-speech-voice aria-label="朗读音色" title="朗读音色" hidden>
                 <option value="guoliang">男声 Guoliang</option>
@@ -1165,6 +1175,15 @@ const hymnCards = [
 
   .bible-reading-actions [hidden] {
     display: none;
+  }
+
+  .bible-reading-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    white-space: nowrap;
   }
 
   .bible-speech-actions {
@@ -1977,8 +1996,73 @@ const hymnCards = [
     outline-offset: 2px;
   }
 
+  .bible-app.is-dark-reader[data-bible-view="reader"] {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse 64rem 36rem at center top, #203746, transparent 90%),
+      #0a1721;
+  }
+
+  .bible-app[data-reading-theme="dark"][data-bible-view="reader"]::before,
+  .bible-app[data-reading-theme="dark"][data-bible-view="reader"]::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 0;
+    width: clamp(7rem, 18vw, 16rem);
+    aspect-ratio: 1;
+    pointer-events: none;
+    background-image: linear-gradient(rgba(7, 16, 24, 0.25), rgba(7, 16, 24, 0.42)), var(--bible-reader-paper);
+    background-repeat: no-repeat;
+  }
+
+  .bible-app[data-reading-theme="dark"][data-bible-view="reader"]::before {
+    inset-inline-start: 0;
+    background-position: left top;
+    background-size: 100% 100%, 205% auto;
+    mask-image: radial-gradient(ellipse 108% 108% at left top, #000 56%, transparent 90%);
+  }
+
+  .bible-app[data-reading-theme="dark"][data-bible-view="reader"]::after {
+    inset-inline-end: 0;
+    background-position: right top;
+    background-size: 100% 100%, 245% auto;
+    mask-image: radial-gradient(ellipse 108% 108% at right top, #000 56%, transparent 90%);
+  }
+
+  .bible-app.is-dark-reader[data-bible-view="reader"] > .bible-account-bar {
+    background: var(--reader-account-surface, rgba(8, 17, 25, 0.62));
+  }
+
+  .bible-app[data-reading-theme="warm"][data-bible-view="reader"] {
+    --reader-account-surface: rgba(23, 12, 7, 0.66);
+    --reader-panel-surface: linear-gradient(145deg, rgba(26, 15, 10, 0.88), rgba(25, 14, 8, 0.74));
+    --reader-header-surface: rgba(24, 13, 8, 0.28);
+    --reader-text-surface: rgba(20, 10, 6, 0.25);
+    --reader-verse-surface: rgba(34, 18, 11, 0.85);
+    --reader-scroll-track: #25170e;
+    background: radial-gradient(ellipse 62rem 40rem at center 8rem, #30190d, transparent), #170d08;
+  }
+
+  .bible-app[data-reading-theme="warm"][data-bible-view="reader"]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 0;
+    inset-inline: 0;
+    margin-inline: auto;
+    width: min(100%, 58rem);
+    aspect-ratio: 46 / 19;
+    pointer-events: none;
+    background:
+      linear-gradient(145deg, rgba(14, 6, 3, 0.62), rgba(17, 7, 3, 0.46)),
+      var(--bible-reader-warm-grain) center / cover no-repeat;
+    mask-image: radial-gradient(ellipse 57% 74% at 50% 30%, #000 46%, transparent 88%);
+  }
+
   .bible-app.is-dark-reader .bible-reader-section {
-    background: #050505;
+    background: transparent;
     color: #fff4d8;
   }
 
@@ -1986,7 +2070,7 @@ const hymnCards = [
   .bible-app.is-dark-reader .bible-reading-pane,
   .bible-app.is-dark-reader .bible-notes-panel {
     border-color: rgba(216, 179, 95, 0.24);
-    background: #12100c;
+    background: var(--reader-panel-surface, linear-gradient(145deg, rgba(12, 23, 32, 0.93), rgba(10, 21, 31, 0.81)));
     box-shadow: 0 18px 32px rgba(0, 0, 0, 0.28);
   }
 
@@ -2024,11 +2108,14 @@ const hymnCards = [
   }
 
   .bible-app.is-dark-reader .bible-segmented button.is-active,
-  .bible-app.is-dark-reader .bible-view-toggle button.is-active,
-  .bible-app.is-dark-reader .bible-theme-toggle {
+  .bible-app.is-dark-reader .bible-view-toggle button.is-active {
     border-color: #d8b35f;
     background: #d8b35f;
     color: #1e160b;
+  }
+
+  .bible-app.is-dark-reader [data-reading-theme-select] {
+    color-scheme: dark;
   }
 
   .bible-app.is-dark-reader .bible-book-list button,
@@ -2081,13 +2168,18 @@ const hymnCards = [
   .bible-app.is-dark-reader .bible-reading-header,
   .bible-app.is-dark-reader .bible-chapter-strip {
     border-color: rgba(216, 179, 95, 0.18);
-    background: #0e0c08;
+    background: var(--reader-header-surface, rgba(7, 17, 27, 0.28));
   }
 
   .bible-app.is-dark-reader .bible-result-list,
   .bible-app.is-dark-reader .bible-verses {
     border-color: rgba(216, 179, 95, 0.14);
-    background: #0b0906;
+    background: var(--reader-text-surface, rgba(6, 15, 22, 0.25));
+  }
+
+  .bible-app.is-dark-reader .bible-chapter-strip,
+  .bible-app.is-dark-reader .bible-verses {
+    scrollbar-color: #766343 var(--reader-scroll-track, #111e28);
   }
 
   .bible-app.is-dark-reader .bible-result-list button {
@@ -2097,7 +2189,7 @@ const hymnCards = [
 
   .bible-app.is-dark-reader .bible-verse {
     border-color: rgba(216, 179, 95, 0.16);
-    background: #151109;
+    background: var(--reader-verse-surface, rgba(13, 23, 32, 0.84));
   }
 
   .bible-app.is-dark-reader .bible-verse-text {
