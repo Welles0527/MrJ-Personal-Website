@@ -7,7 +7,7 @@ import { loadCloudTodos, upsertCloudTodo, watchCloudTodos, type CloudTodo } from
 const boardPath = '/super-calendar/';
 const path = location.pathname.toLowerCase();
 if (path.endsWith(boardPath + 'daily-board.html') || path.endsWith(boardPath + encodeURIComponent('每日看板').toLowerCase() + '.html')) {
-  Object.assign(window, { MagicJDailyBoardAccount: {
+  Object.assign(window, { StockTrackingSharedAuth: { getCloudDb, getCloudSession }, MagicJDailyBoardAccount: {
     session: getCloudSession,
     layouts: () => getCloudDb().collection('officialWebsiteDailyBoardLayouts'),
     todos: {

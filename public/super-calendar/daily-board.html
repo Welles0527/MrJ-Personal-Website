@@ -647,7 +647,7 @@ function openBoardAppearance(theme, sample = false) {
   location.assign(url.href);
 }
 </script>
-<meta name="calendar-version" content="09992971ac5fd1df215c98be"><script src="../snooker-calendar/score-cache.js?v=8e840e612239d42e"></script><script src="../calendar-updates.js?v=b156a82b55845419" defer></script></head>
+<meta name="calendar-version" content="3cbbdbe84b5e900eb760d44f"><script src="../snooker-calendar/score-cache.js?v=a4e63351c581886a"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script></head>
 <body class="daily-board-page"><div id="app"></div><dialog id="detail" aria-label="查看详情"></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1134,7 +1134,7 @@ function linkCalendarPages(root) {
     return time >= '14:57' ? '收盘集合竞价' : '交易时段';
   }
 
-  function renderMarketLists(codes, stocks, hasSnapshot, date) {
+  function renderMarketLists(codes, stocks, hasSnapshot, date, watchNote) {
     const feed = window.InvestmentCalendar;
     const stockName = code => {
       const name = stocks.get(code)?.name;
@@ -1152,7 +1152,7 @@ function linkCalendarPages(root) {
     list.hidden = !codes.length;
     if (codes.length > 5) list.tabIndex=0; else list.removeAttribute('tabindex');
     updatePart('watchlist', rows);
-    note.textContent = !codes.length ? '暂无自选股' : stamp ? '含'+Number(stamp[2])+'月'+Number(stamp[3])+'日快照' : '';
+    note.textContent = watchNote || (!codes.length ? '暂无自选股' : stamp ? '含'+Number(stamp[2])+'月'+Number(stamp[3])+'日快照' : '');
     note.hidden = !note.textContent;
 
     const events = feed?.eventsOn?.(date) || [];
@@ -1161,13 +1161,44 @@ function linkCalendarPages(root) {
     updatePart('investment', links);
   }
 
-  function renderMarket(refresh = false) {
+  let cloudWatchlist;
+  function readMarketWatchlist(account, refresh) {
+    if (!account.signedIn) {
+      cloudWatchlist = undefined;
+      return { codes: defaults };
+    }
+    if (cloudWatchlist?.key !== account.key ||
+        (refresh && cloudWatchlist.status !== 'loading')) {
+      cloudWatchlist = { key: account.key, status: 'waiting', codes: [] };
+    }
+    const request = cloudWatchlist;
+    const adapter = window.StockTrackingPreferenceCloud;
+    if (request.status === 'waiting' && adapter && window.StockTrackingSharedAuth) {
+      request.status = 'loading';
+      adapter.load(account.key).then(snapshot => {
+        if (cloudWatchlist !== request || window.StockTrackingAccountStorage?.getAccount()?.key !== request.key) return;
+        request.codes = snapshot.watchlist?.codes ?? [];
+        request.status = 'ready';
+        if (active()) renderMarket();
+      }).catch(() => {
+        if (cloudWatchlist !== request || window.StockTrackingAccountStorage?.getAccount()?.key !== request.key) return;
+        request.status = 'error';
+        if (active()) renderMarket();
+      });
+    }
+    const note = request.status === 'error' ? '自选股同步失败，请重试' :
+      request.status === 'ready' ? '' : '正在读取账号自选股…';
+    return { codes: request.codes, note };
+  }
+
+  function renderMarket(refresh = false, refreshWatchlist = false) {
     const node = board()?.querySelector('#db-stock');
     if (!node) return;
     const storage = window.StockTrackingAccountStorage;
-    const account = storage?.getAccount()?.key || 'guest';
-    const codes = (storage?.loadWatchlist(defaults) || defaults).filter(code => /^\d{6}$/.test(code));
-    const date = currentDay(), scope = `${account}|${date}`;
+    const account = storage?.getAccount() || { key: 'guest', signedIn: false };
+    const { codes: watchCodes, note } = readMarketWatchlist(account, refreshWatchlist);
+    const codes = watchCodes.filter(code => /^\d{6}$/.test(code));
+    const date = currentDay(), scope = `${account.key}|${date}`;
     if (accountKey !== scope) { marketData.clear(); selected = 'index'; accountKey = scope; }
     if (selected !== 'index' && !codes.includes(selected)) selected = 'index';
     watchlist = codes;
@@ -1187,7 +1218,7 @@ function linkCalendarPages(root) {
     const quotes = quotePages[Math.max(0, Math.floor(codes.indexOf(selected)/200))];
     const selectedCode = selected === 'index' ? '000001' : selected;
     const chart = getMarketData(`chart|${selected}`, `chart&code=${selectedCode}&period=minute${selected === 'index' ? '&index=1' : ''}`, refresh);
-    renderMarketLists(codes, stocks, hasSnapshot, date);
+    renderMarketLists(codes, stocks, hasSnapshot, date, note);
     const options = '<option value="index">大盘 · 上证指数</option>' + (codes.length
       ? `<optgroup label="我的自选股">${codes.map(code => `<option value="${code}">${esc(stocks.get(code)?.name && stocks.get(code).name !== code ? stocks.get(code).name + ' · ' : '')}${code}</option>`).join('')}</optgroup>`
       : '<option disabled>暂无自选股</option>');
@@ -1590,7 +1621,7 @@ function linkCalendarPages(root) {
           try { localStorage.setItem('super-calendar-verse-drawn', drawnOn); } catch {}
           updatePart('verse', verseMarkup(drawnOn));
           break;
-        case 'market-retry': renderMarket(true); window.InvestmentCalendar?.refresh(true); break;
+        case 'market-retry': renderMarket(true, true); window.InvestmentCalendar?.refresh(true); break;
 
         case 'scores-retry': scoreDay = ''; loadScores(currentDay()); break;
         case 'weather-retry':
@@ -1675,6 +1706,12 @@ function linkCalendarPages(root) {
     if (event.key === 'super-calendar-verse-drawn') drawnOn = event.newValue || '';
     mount();
   });
+  for (const event of ['magicj-account-ready', 'stock-preference-cloud-ready', 'site-auth-change', 'focus', 'online']) {
+    window.addEventListener(event, () => {
+      if (event === 'site-auth-change') cloudWatchlist = undefined;
+      if (active()) renderMarket(false, event === 'focus' || event === 'online');
+    });
+  }
   for (const event of ['investment-calendar-update','stock-preferences-cloud-change']) {
     window.addEventListener(event, () => { if (active()) renderMarket(); });
   }
@@ -2117,7 +2154,7 @@ body.summary-page .summary-annual .calendar-holiday.has-summary-events::after{di
   window.CalendarHolidays = { get, decorate, color };
 })();
 </script>
-<script src="../snooker-calendar/cloud-live-scores.js?v=f171267a7337f0c3"></script>
+<script src="../snooker-calendar/cloud-live-scores.js?v=cbed3715a04df78c"></script>
 <script>window.DailyBoard.mount();
 if (hosted && !amberSample) {
   const investmentFeed=document.createElement('script');
