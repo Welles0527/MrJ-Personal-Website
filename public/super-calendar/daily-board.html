@@ -647,7 +647,7 @@ function openBoardAppearance(theme, sample = false) {
   location.assign(url.href);
 }
 </script>
-<meta name="calendar-version" content="3cbbdbe84b5e900eb760d44f"><script src="../snooker-calendar/score-cache.js?v=a4e63351c581886a"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script></head>
+<meta name="calendar-version" content="e62510ccaeb3c50614ee0452"><script src="../snooker-calendar/score-cache.js?v=a4e63351c581886a"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script></head>
 <body class="daily-board-page"><div id="app"></div><dialog id="detail" aria-label="查看详情"></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1175,13 +1175,19 @@ function linkCalendarPages(root) {
     const adapter = window.StockTrackingPreferenceCloud;
     if (request.status === 'waiting' && adapter && window.StockTrackingSharedAuth) {
       request.status = 'loading';
-      adapter.load(account.key).then(snapshot => {
-        if (cloudWatchlist !== request || window.StockTrackingAccountStorage?.getAccount()?.key !== request.key) return;
+      const stillCurrent = () => cloudWatchlist === request &&
+        window.StockTrackingAccountStorage?.getAccount()?.key === request.key;
+      Promise.resolve().then(() => adapter.load(account.key)).catch(async error => {
+        await new Promise(resolve => setTimeout(resolve, 750));
+        if (!stillCurrent()) throw error;
+        return adapter.load(account.key);
+      }).then(snapshot => {
+        if (!stillCurrent()) return;
         request.codes = snapshot.watchlist?.codes ?? [];
         request.status = 'ready';
         if (active()) renderMarket();
       }).catch(() => {
-        if (cloudWatchlist !== request || window.StockTrackingAccountStorage?.getAccount()?.key !== request.key) return;
+        if (!stillCurrent()) return;
         request.status = 'error';
         if (active()) renderMarket();
       });
