@@ -584,10 +584,12 @@ body.daily-board-page #mj-account { display:none; }
 .market .db-market-series .plot { margin-top:7px; }
 .db-watchlist:not([hidden]) { display:flex; flex-direction:column; min-width:0; min-height:0; container:stock-list / size; text-align:end; }
 #db-market .db-watchlist ul { list-style:none; margin:0; padding:0; min-height:0; overflow:auto; scrollbar-width:thin; }
-.db-watchlist li {
+.db-watchlist li button {
+  width:100%; border:0; background:none; color:inherit; font:inherit; cursor:pointer;
   display:flex; justify-content:flex-end; align-items:baseline; column-gap:clamp(12px,8cqi,22px);
   padding-block:clamp(6px,2.8cqb,9px); padding-inline-end:clamp(4px,3cqi,9px); line-height:1.25;
 }
+.db-watchlist button:is(:hover,:focus-visible,[aria-pressed="true"]) {background:color-mix(in srgb,currentColor 12%,transparent);}
 .db-watchlist li + li { border-block-start:1px solid color-mix(in srgb,currentColor 12%,transparent); }
 .db-watchlist li span { min-width:0; font-size:13px; overflow-wrap:anywhere; }
 .db-watchlist li b { font:400 13px/1.25 system-ui,sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; }
@@ -622,7 +624,7 @@ body.daily-board-page #mj-account { display:none; }
   #db-market .db-market-divider { display:none; }
   .db-watchlist { container-type:inline-size; margin-block-start:8px; padding-block-start:8px; border-block-start:1px solid color-mix(in srgb,currentColor 24%,transparent); }
   #db-market .db-watchlist ul { max-block-size:12em; }
-  .db-watchlist li { padding-block:6px; }
+  .db-watchlist li button { padding-block:6px; }
 }
 .db-topbar .actions { min-width:0; justify-content:flex-end; }
 .db-topbar .actions #settings { flex:none; }
@@ -647,7 +649,7 @@ function openBoardAppearance(theme, sample = false) {
   location.assign(url.href);
 }
 </script>
-<meta name="calendar-version" content="e62510ccaeb3c50614ee0452"><script src="../snooker-calendar/score-cache.js?v=a4e63351c581886a"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script></head>
+<meta name="calendar-version" content="03fe2bdb932c620b0f8904ea"><script src="../snooker-calendar/score-cache.js?v=a4e63351c581886a"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script></head>
 <body class="daily-board-page"><div id="app"></div><dialog id="detail" aria-label="查看详情"></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1145,13 +1147,15 @@ function linkCalendarPages(root) {
       const valid = Number.isFinite(change);
       const tone = !valid || change === 0 ? 'flat' : change > 0 ? 'up' : 'down';
       const percent = valid ? (change > 0 ? '+' : change < 0 ? '−' : '') + watchlistChangeFormat.format(Math.abs(change)) + '%' : '—';
-      return '<li data-watch-code="'+code+'"><span title="'+code+'">'+esc(stockName(code))+'</span><b class="'+tone+'"'+(valid?'':' aria-label="暂无报价"')+'>'+percent+'</b></li>';
+      return '<li data-watch-code="'+code+'"><button type="button" data-market-stock="'+code+'" aria-pressed="'+(selected===code)+'"><span title="'+code+'">'+esc(stockName(code))+'</span><b class="'+tone+'"'+(valid?'':' aria-label="暂无报价"')+'>'+percent+'</b></button></li>';
     }).join('');
     const stamp = hasSnapshot && /^(\d{4})(\d{2})(\d{2})/.exec(fileData.market.quotes?.index?.time || '');
     const side = board().querySelector('.db-watchlist'), list = side.querySelector('ul'), note = side.querySelector('[data-watch-note]');
     list.hidden = !codes.length;
     if (codes.length > 5) list.tabIndex=0; else list.removeAttribute('tabindex');
+    const focused = list.contains(document.activeElement) ? document.activeElement.dataset.marketStock : '';
     updatePart('watchlist', rows);
+    if (focused) list.querySelector('[data-market-stock="'+focused+'"]')?.focus({preventScroll:true});
     note.textContent = watchNote || (!codes.length ? '暂无自选股' : stamp ? '含'+Number(stamp[2])+'月'+Number(stamp[3])+'日快照' : '');
     note.hidden = !note.textContent;
 
@@ -1598,6 +1602,12 @@ function linkCalendarPages(root) {
     root.addEventListener('click', event => {
       const button = event.target.closest('button');
       if (!button) return;
+      const code = button.dataset.marketStock;
+      if (code && watchlist.includes(code)) {
+        selected = selected === code ? 'index' : code;
+        renderMarket();
+        return;
+      }
       const jump = button.dataset.jump || button.dataset.summaryTo;
       if (jump) {
         const target = root.querySelector('#db-' + jump);
