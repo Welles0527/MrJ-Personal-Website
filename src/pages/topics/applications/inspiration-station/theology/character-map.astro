@@ -4,5 +4,8 @@ import BibleCharacterMap from '../../../../../components/BibleCharacterMapV2';
 ---
 
 <BaseLayout title="圣经人物图谱｜微读圣经" activeTheme="applications" bare>
+  <a class="character-back" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/topics/applications/inspiration-station/theology/`}>← 返回圣经主页</a>
   <BibleCharacterMap client:only="react" />
 </BaseLayout>
+
+<style>.character-back{position:fixed;left:16px;bottom:18px;z-index:1000;background:#211b0e;color:#f4d68a;border:1px solid #8c6c29;border-radius:8px;padding:12px;text-decoration:none;}</style>

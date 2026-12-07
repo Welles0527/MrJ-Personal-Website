@@ -1,0 +1,280 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import BibleGuideNav from '../../../../../components/BibleGuideNav.astro';
+import guideData from '../../../../../data/bible-guide-chapters.json';
+
+const statuses = {
+  named: '经文具名',
+  disputed: '有争议',
+  unknown: '作者未明',
+  collection: '多人汇编',
+};
+type Attribution = readonly [status: keyof typeof statuses, author: string, note: string];
+
+const pentateuch = ['disputed', '摩西', '现存书卷包含不同时期的叙事与律法材料。'] as const;
+const attributions: Record<string, Attribution> = {
+  genesis: pentateuch,
+  exodus: pentateuch,
+  leviticus: pentateuch,
+  numbers: pentateuch,
+  deuteronomy: ['disputed', '摩西', '以摩西的讲论为主体，卷末记载其去世。'],
+  joshua: ['disputed', '约书亚', '24:26 记载约书亚写下立约的话。整卷的编者未署名。'],
+  judges: ['disputed', '撒母耳', '书中汇集各士师的事迹，作者未署名。'],
+  ruth: ['disputed', '撒母耳', '书中没有署名，以大卫家谱收尾。'],
+  'first-samuel': ['disputed', '未署名', '书中记载撒母耳去世及其后的事。'],
+  'second-samuel': ['disputed', '未署名', '本卷与《撒母耳记上》原为一书，保存了关于大卫王朝的多种叙事。'],
+  'first-kings': ['disputed', '耶利米', '书中引用较早的王室史料，编者未署名。'],
+  'second-kings': ['disputed', '耶利米', '与《列王纪上》原为一书，叙事延伸至被掳时期，最终编者未署名。'],
+  'first-chronicles': ['disputed', '以斯拉', '书中没有交代历代志编者的姓名。'],
+  'second-chronicles': ['disputed', '以斯拉', '与《历代志上》原为一书，编者选取并重述了较早的历史材料。'],
+  ezra: ['disputed', '以斯拉', '包含第一人称记述、公文及叙事。整卷编者未署名。'],
+  nehemiah: ['disputed', '尼希米', '开头称「尼希米的言语」，卷内还包含名单、祷文和叙事。'],
+  esther: ['unknown', '未署名', '以斯帖和末底改是故事中的人物。经文没有交代整卷作者。'],
+  job: ['unknown', '未署名', '约伯是叙事中的主要人物，书中没有说明执笔者。'],
+  psalms: ['collection', '大卫、亚萨、可拉后裔等', '部分诗篇题署列出这些名字，也有诗篇未署名。'],
+  proverbs: ['collection', '所罗门、亚古珥、利慕伊勒及其他智者', '不同段落有不同题署，也记有希西家臣仆抄录的部分。'],
+  ecclesiastes: ['disputed', '所罗门', '卷首称传道者为「大卫的儿子」，没有直接写出所罗门的名字。'],
+  'song-of-songs': ['disputed', '所罗门', '卷首题署提到所罗门，题署的含义有不同解释。'],
+  isaiah: ['disputed', '以赛亚', '卷首具名。书中也包含反映被掳及归回时期的材料。'],
+  jeremiah: ['named', '先知耶利米，书记巴录参与记录', '耶利米书 36 章记载巴录听取口述并写下预言。现存书卷也含叙事和后续整理。'],
+  lamentations: ['disputed', '耶利米', '全书收录耶路撒冷陷落后的五首哀歌，正文没有署名。'],
+  ezekiel: ['named', '先知以西结', '经文具名并以第一人称记述异象。全卷的整理过程与先知身份是不同问题。'],
+  daniel: ['disputed', '但以理', '前半为人物叙事，后半含但以理第一人称异象。'],
+  hosea: ['named', '先知何西阿', '书首具名，书中保存了何西阿的预言与相关叙事。'],
+  joel: ['named', '先知约珥', '书首称「毗土珥的儿子约珥」。关于其活动年代的证据有限。'],
+  amos: ['named', '先知阿摩司', '书首将言语归给提哥亚的阿摩司。书中也有关于他的叙事。'],
+  obadiah: ['named', '先知俄巴底亚', '书首称「俄巴底亚得了耶和华的默示」，其生平和年代不详。'],
+  jonah: ['unknown', '未署名，叙事围绕先知约拿', '正文以第三人称讲述约拿的故事，没有说明执笔者。'],
+  micah: ['named', '先知弥迦', '书首具名为摩利沙人弥迦。现存书卷可能经过整理。'],
+  nahum: ['named', '先知那鸿', '卷首署名伊勒歌斯人那鸿，内容是关于尼尼微的默示。'],
+  habakkuk: ['named', '先知哈巴谷', '书首具名，卷末另有归于哈巴谷的祷告。'],
+  zephaniah: ['named', '先知西番雅', '书首具名，列出他的家谱，并将事工置于约西亚在位时期。'],
+  haggai: ['named', '先知哈该', '记录按日期排列的信息，叙事提及神借哈该传话。'],
+  zechariah: ['disputed', '撒迦利亚', '1–8 章明确记载撒迦利亚的事工。9–14 章没有另列作者。'],
+  malachi: ['disputed', '玛拉基，或匿名先知', '「玛拉基」可理解为人名，也可理解为「我的使者」。'],
+  matthew: ['disputed', '马太', '福音书正文没有署名。'],
+  mark: ['disputed', '马可', '福音书正文没有署名。'],
+  luke: ['disputed', '路加', '序言题献给提阿非罗，正文没有署名。'],
+  john: ['disputed', '约翰', '21:24 提及「耶稣所爱的门徒」的见证，未写明该门徒的姓名。'],
+  acts: ['disputed', '路加', '序言回指写给提阿非罗的前书，作者没有署名。'],
+  romans: ['named', '保罗，德丢代笔', '保罗在 1:1 具名，德丢在 16:22 说明自己执笔写信。'],
+  'first-corinthians': ['named', '保罗，与所提尼一同致信', '1:1 具名，是通常公认出自保罗的书信之一。'],
+  'second-corinthians': ['named', '保罗，与提摩太一同致信', '1:1 具名。保罗的作者身份与现存书信是否汇合多个片段是两个问题。'],
+  galatians: ['named', '保罗', '1:1 具名，6:11 提及亲笔所写的字。'],
+  ephesians: ['disputed', '保罗', '1:1 署名保罗，词汇和句式是执笔者讨论的依据之一。'],
+  philippians: ['named', '保罗，与提摩太一同致信', '1:1 将两人并列，通常视为保罗的书信。'],
+  colossians: ['disputed', '书信署名保罗，并列提摩太', '词汇与思想风格使学者对保罗本人或其同工执笔有不同判断。'],
+  'first-thessalonians': ['named', '保罗、西拉、提摩太', '1:1 列三人为发信人，通常归入公认的保罗书信。'],
+  'second-thessalonians': ['disputed', '署名保罗、西拉、提摩太', '与前书的相似之处及对末日的表述，使两卷是否同一作者成为讨论。'],
+  'first-timothy': ['disputed', '书信署名保罗', '与《提摩太后书》《提多书》合称教牧书信，执笔者与成书年代有不同看法。'],
+  'second-timothy': ['disputed', '书信署名保罗', '以保罗写给提摩太的口吻行文。它与其他教牧书信是否同一作者也有讨论。'],
+  titus: ['disputed', '书信署名保罗', '讨论主要涉及词汇风格、教会组织，以及这些材料与保罗生平的关系。'],
+  philemon: ['named', '保罗，与提摩太一同致信', '开头列出保罗与提摩太，19 节提到保罗亲笔承诺。'],
+  hebrews: ['unknown', '未署名', '正文没有署名，执笔者身份未确定。'],
+  james: ['disputed', '雅各', '1:1 署名雅各，未标明他的家世或使徒身份。'],
+  'first-peter': ['disputed', '书信署名使徒彼得', '5:12 提到西拉的参与。彼得亲自写作或由他人代写等看法并存。'],
+  'second-peter': ['disputed', '书信署名西门·彼得', '与《彼得前书》的文风差异、与《犹大书》的关系，是作者争论的重点。'],
+  'first-john': ['disputed', '约翰', '正文未署名，与《约翰福音》使用相近的用语。'],
+  'second-john': ['disputed', '长老', '1:1 自称「作长老的」，未署姓名。'],
+  'third-john': ['disputed', '长老', '1:1 自称「作长老的」，收信人为该犹。'],
+  jude: ['disputed', '犹大', '1:1 自称雅各的兄弟。'],
+  revelation: ['disputed', '拔摩岛的约翰', '1:9 署名约翰并说明他在拔摩岛。经文未称他为使徒约翰。'],
+};
+
+const testaments = [
+  { id: 'old-authors', name: '旧约', books: guideData.books.slice(0, 39) },
+  { id: 'new-authors', name: '新约', books: guideData.books.slice(39) },
+];
+---
+
+<BaseLayout title="圣经作者｜微读圣经" activeTheme="applications" bare>
+  <BibleGuideNav />
+  <div class="authors-page">
+    <div class="authors-content">
+      <header class="authors-heading">
+        <p class="authors-eyebrow">BIBLE ATLAS · 圣经导读</p>
+        <h1>圣经作者</h1>
+        <p>按书卷查看作者与署名。「有争议」栏所列姓名为常见说法，仍待考证。</p>
+        <nav class="authors-jump" aria-label="跳到旧约或新约">
+          {testaments.map(({ id, name, books }) => <a href={`#${id}`}>{name}<small>{books.length} 卷</small></a>)}
+        </nav>
+      </header>
+
+      <div class="authors-filters" role="group" aria-label="按作者状态筛选">
+        {Object.entries(statuses).map(([status, label]) => (
+          <button class="author-status" type="button" data-status={status} data-author-filter
+            aria-pressed="false" aria-controls="old-authors new-authors">{label}</button>
+        ))}
+      </div>
+      <p class="authors-result" data-author-result role="status">显示全部 66 卷</p>
+
+      {testaments.map(({ id, name, books }) => (
+        <section class="authors-section" id={id} aria-labelledby={`${id}-title`}>
+          <header><h2 id={`${id}-title`}>{name}</h2><span data-author-count>{books.length} 卷</span></header>
+          <ul class="authors-list" role="list">
+            {books.map((book) => {
+              const [status, author, note] = attributions[book.slug];
+              return (
+                <li class="author-row" data-author-book={book.slug} data-status={status}>
+                  <h3>{book.title}</h3>
+                  <strong class="author-credit">{author}</strong>
+                  <span class="author-status" data-status={status}>{statuses[status]}</span>
+                  <p>{note}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <p class="authors-empty" data-author-empty hidden>这个类别暂无书卷。</p>
+        </section>
+      ))}
+
+      <footer class="authors-sources">
+        <h2>参考资料</h2>
+        <p>「经文具名」指正文提及的发言者或写信人。执笔和后续整理可能由不同的人完成。</p>
+        <ul>
+          <li><a href="https://oyc.yale.edu/religious-studies/rlst-145">耶鲁开放课程 · 旧约导论</a></li>
+          <li><a href="https://press.princeton.edu/books/hardcover/9780691233178/who-really-wrote-the-bible">普林斯顿大学出版社 · Who Really Wrote the Bible</a></li>
+          <li><a href="https://oyc.yale.edu/religious-studies/rlst-152/lecture-17">耶鲁开放课程 · 保罗书信的作者</a></li>
+          <li><a href="https://bible.usccb.org/bible/gospelsintroduction/0">美国天主教主教团 · 福音书导论</a></li>
+          <li><a href="https://bible.usccb.org/bible/historicalintroduction/0">美国天主教主教团 · 历史书导论</a></li>
+          <li><a href="https://online.yale.edu/courses/hebrews">耶鲁公开课程 · 希伯来书</a></li>
+        </ul>
+      </footer>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-author-filter]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('.authors-section')].map((section) => ({
+    list: section.querySelector<HTMLUListElement>('.authors-list')!,
+    rows: [...section.querySelectorAll<HTMLElement>('[data-author-book]')],
+    count: section.querySelector<HTMLElement>('[data-author-count]')!,
+    empty: section.querySelector<HTMLElement>('[data-author-empty]')!,
+  }));
+  const result = document.querySelector<HTMLElement>('[data-author-result]');
+  let selected: HTMLButtonElement | null = null;
+
+  filters.forEach((filter) => filter.addEventListener('click', () => {
+    selected = selected === filter ? null : filter;
+    filters.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
+
+    let total = 0;
+    for (const { list, rows, count, empty } of sections) {
+      let visible = 0;
+      rows.forEach((row) => {
+        row.hidden = selected !== null && row.dataset.status !== selected.dataset.status;
+        if (!row.hidden) visible += 1;
+      });
+      list.hidden = visible === 0;
+      empty.hidden = visible > 0;
+      count.textContent = `${visible} 卷`;
+      total += visible;
+    }
+    if (result) result.textContent = selected ? `${selected.textContent?.trim()} · 共 ${total} 卷` : `显示全部 ${total} 卷`;
+  }));
+</script>
+
+<style>
+  :global(body:has(.authors-page)) {
+    background: #080704;
+  }
+
+  :global(body:has(.authors-page) .main-content) { padding: 0; }
+  :global(body:has(.authors-page) .bottom-nav) { display: none; }
+
+  .authors-page {
+    min-height: 100svh;
+    padding: 42px clamp(16px, 3vw, 40px) 48px;
+    background: radial-gradient(ellipse at 8% 0, #24190c, transparent 580px), #080704;
+    color: #f4e5bd;
+    font-family: var(--bible-guide-font);
+  }
+
+  .authors-content { max-width: 1160px; margin-inline: auto; }
+  .authors-heading { padding-bottom: 22px; border-bottom: 1px solid #725125; }
+  .authors-eyebrow { margin: 0; color: #e1ac57; font-size: 12px; letter-spacing: .12em; }
+  .authors-heading h1 { margin: 7px 0 10px; font-size: clamp(32px, 4.2vw, 52px); line-height: 1.16; }
+  .authors-heading p:last-of-type { margin: 0; color: #d3c3a3; font-size: 16px; }
+  .authors-jump { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+  .authors-jump a {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid #86622d;
+    border-radius: 999px;
+    background: #221709;
+    color: #f8db93;
+    text-decoration: none;
+  }
+  .authors-jump a:hover { background: #3b290d; }
+  .authors-jump small { color: #d9be8c; font-size: 12px; }
+  .authors-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .authors-filters button { min-height: 42px; padding: 7px 13px; cursor: pointer; }
+  .authors-filters button:hover { border-color: var(--status-ink); }
+  .authors-filters button[aria-pressed="true"] {
+    border-color: var(--status-ink);
+    box-shadow: inset 0 0 0 1px var(--status-border);
+  }
+  .authors-filters button:focus-visible { outline: 2px solid var(--status-ink); outline-offset: 2px; }
+  .authors-result, .authors-empty { margin: 8px 0 0; color: #cfbd9b; font-size: 13px; }
+  .author-status {
+    display: inline-block;
+    width: fit-content;
+    border: 1px solid var(--status-border);
+    border-radius: 999px;
+    padding: 3px 8px;
+    color: var(--status-ink);
+    background: var(--status-bg);
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  [data-status="named"] { --status-ink: #bce4cd; --status-bg: #153125; --status-border: #4e8067; }
+  [data-status="disputed"] { --status-ink: #ffd2b6; --status-bg: #402218; --status-border: #a26343; }
+  [data-status="unknown"] { --status-ink: #d0deff; --status-bg: #242d47; --status-border: #677ea8; }
+  [data-status="collection"] { --status-ink: #fae0a4; --status-bg: #3b2c13; --status-border: #9d7b42; }
+  .authors-section { margin-top: 26px; scroll-margin-top: 16px; }
+  .authors-section > header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .authors-section h2 { margin: 0; font-size: 25px; }
+  .authors-section header span { color: #d8bd83; font-size: 14px; }
+  .authors-list {
+    margin: 0;
+    border: 1px solid #674924;
+    border-radius: 12px;
+    padding: 0;
+    list-style: none;
+    overflow: hidden;
+  }
+  .author-row {
+    display: grid;
+    grid-template-columns: minmax(105px, .8fr) minmax(120px, 1fr) 80px minmax(0, 2fr);
+    align-items: start;
+    gap: 8px 18px;
+    border-inline-start: 3px solid var(--status-border);
+    padding: 11px 15px;
+    background: #151009;
+  }
+  .author-row:nth-child(even) { background: #19130c; }
+  .author-row + .author-row { border-top: 1px solid #45331e; }
+  .author-row[hidden] { display: none; }
+  .author-row h3 { margin: 0; font-size: 17px; }
+  .author-row p { margin: 0; color: #dbcdb1; font-size: 14px; line-height: 1.6; }
+  .author-credit { font-size: 15px; line-height: 1.5; }
+  .authors-sources { margin-top: 30px; color: #c9ba9d; font-size: 14px; }
+  .authors-sources h2 { color: #f4e5bd; font-size: 19px; }
+  .authors-sources ul { display: grid; gap: 6px; padding-inline-start: 20px; }
+  .authors-sources a { color: #efd196; text-underline-offset: 3px; }
+
+  @media (max-width: 700px) {
+    .authors-page { padding-block: 24px 36px; }
+    .authors-filters { gap: 6px; }
+    .authors-filters button { padding-inline: 9px; }
+    .author-row { grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr) 66px; gap: 7px; padding: 10px 12px; }
+    .author-row h3 { font-size: 15px; }
+    .author-credit { font-size: 14px; }
+    .author-row p { grid-column: 1 / -1; }
+  }
+</style>

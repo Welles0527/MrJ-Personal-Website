@@ -1,12 +1,14 @@
 ---
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/topics/applications/inspiration-station/theology/`;
 const isOverview = Astro.url.pathname.includes('bible-text-statistics');
+const isAuthors = Astro.url.pathname.includes('bible-authors');
 const theme = isOverview ? 'statistics' : 'structure';
-const items = [['圣经结构', 'bible-guide/'], ['圣经文字', 'bible-text-statistics/'], ['开始阅读', '#bible-reader']];
+const items = [['圣经结构', 'bible-guide/'], ['圣经文字', 'bible-text-statistics/'], ['圣经作者', 'bible-authors/'], ['开始阅读', '#bible-reader']];
+const returnsToStructure = isOverview || isAuthors;
 ---
 <link rel="stylesheet" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/bible-navigation.css`} />
 <aside class="guide-sidebar" data-theme={theme}>
-  <a class="guide-return" href={isOverview ? base + 'bible-guide/' : base}>← {isOverview ? '返回圣经结构' : '返回圣经主页'}</a>
+  <a class="guide-return" href={returnsToStructure ? base + 'bible-guide/' : base}>← {returnsToStructure ? '返回圣经结构' : '返回圣经主页'}</a>
   <h2>圣经导读</h2>
   <nav aria-label="圣经导读">
     {items.map(([label, path], index) => (
@@ -164,8 +166,36 @@ const items = [['圣经结构', 'bible-guide/'], ['圣经文字', 'bible-text-st
       padding: 10px;
     }
 
+    .guide-sidebar nav a {
+      gap: 5px;
+      padding-inline: 8px;
+      font-size: 14px;
+    }
+
     :global(body:has(.guide-sidebar)) {
       padding-left: 0;
     }
+  }
+
+  @media (max-width: 500px) {
+    .guide-sidebar nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .guide-sidebar nav a {
+      justify-content: center;
+      gap: 4px;
+      padding-inline: 3px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .guide-sidebar nav span { font-size: 10px; }
+  }
+
+  @media (max-width: 365px) {
+    .guide-sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

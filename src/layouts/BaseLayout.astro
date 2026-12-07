@@ -13,7 +13,13 @@ interface Props {
 
 const { title = '学问笔记', activeTheme, bare = false, faviconHref, faviconType } = Astro.props;
 const basePath = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const resolvedFaviconHref = faviconHref ?? `${basePath}favicon.png?v=20260813-circle`;
+const pathname = Astro.url.pathname;
+const pagePath = pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname.replace(/^\//, '');
+const biblePath = 'topics/applications/inspiration-station/theology';
+const isBiblePage = pagePath === biblePath || pagePath.startsWith(`${biblePath}/`);
+const resolvedFaviconHref = faviconHref ?? (isBiblePage
+  ? `${basePath}icons/bible-orange.png?v=20261012-reference`
+  : `${basePath}favicon.png?v=20260813-circle`);
 const resolvedFaviconType = faviconType ?? 'image/png';
 ---
 

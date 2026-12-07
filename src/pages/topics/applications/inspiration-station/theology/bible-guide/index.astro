@@ -285,9 +285,19 @@ const subcollections = [
     </section>
 
     <div class="guide-filters">
-      <nav class="guide-tabs" aria-label="旧约与新约">
-        <button type="button" data-testament-filter="old" class="is-active">旧约</button>
-        <button type="button" data-testament-filter="new">新约</button>
+      <nav class="guide-tabs guide-testaments" aria-label="旧约与新约">
+        {[
+          { id: 'old', label: '旧约', count: 39 },
+          { id: 'new', label: '新约', count: 27 },
+        ].map(({ id, label, count }) => (
+          <button type="button" class:list={['guide-testament', { 'is-active': id === 'old' }]} data-testament-filter={id}
+            aria-controls="guide-categories" aria-pressed={id === 'old'}>
+            <span class:list={['guide-cover', `guide-cover--${id}`]} aria-hidden="true">
+              <img src={`${basePath}images/bible-theology/testament-covers.png`} alt="" width="1154" height="830" />
+            </span>
+            <span class="guide-testament-label">{label}<small>{count} 卷</small></span>
+          </button>
+        ))}
       </nav>
       <nav class="guide-tabs" id="guide-categories" aria-label="圣经书卷分类">
         {[{title:'摩西五经',target:'pentateuch'}, ...overviewCards].map((card,index) => <button type="button" data-category={card.target} data-covenant={index < 5 ? 'old' : 'new'} hidden={index >= 5} class={index === 0 ? 'is-active' : ''}>{card.title}</button>)}
@@ -316,25 +326,10 @@ const subcollections = [
           ))}
         </div>
       </section>
-
-
-    </main>
-
-    <section class="guide-banner" id="guide-about" aria-label="圣经整体信息">
-      <div class="guide-banner-cta">
-        <img src={`${pentateuchImageBase}deuteronomy.webp`} alt="摩西在应许之地前教导以色列人" loading="lazy" />
-        <div>
-          <h2>探索圣经的整体信息与上帝的救赎计划</h2>
-          <p>从创世到启示录，一段关于上帝与人同行的故事。</p>
-        </div>
+      <div class="guide-reading-action">
         <a class="guide-banner-link" href={`${theologyHref}#bible-reader`}>开始阅读圣经 →</a>
       </div>
-      <blockquote>
-        <span aria-hidden="true">“</span>
-        <p>圣经都是神所默示的，于教训、督责、使人归正、教导人学义，都是有益的，叫属神的人得以完全，预备行各样的善事。</p>
-        <cite>— 提摩太后书 3:16–17</cite>
-      </blockquote>
-    </section>
+    </main>
 
     <dialog class="guide-chapter-dialog" data-chapter-dialog aria-labelledby="chapter-dialog-title">
       <div class="guide-chapter-shell">
@@ -1198,45 +1193,8 @@ const subcollections = [
     font-style: normal;
   }
 
-  .guide-banner {
-    display: grid;
-    width: min(1820px, calc(100vw - 104px));
-    min-height: 118px;
-    grid-template-columns: 55% 45%;
-    margin: 26px auto 18px;
-    overflow: hidden;
-    border: 1px solid var(--border-gold);
-    border-radius: 14px;
-    background: linear-gradient(90deg, rgba(31, 21, 9, 0.94), rgba(15, 12, 8, 0.97));
-  }
-
-  .guide-banner-cta {
-    display: grid;
-    grid-template-columns: 145px 1fr auto;
-    align-items: center;
-    gap: 17px;
-    padding: 10px 42px 10px 15px;
-  }
-
-  .guide-banner-cta img {
-    width: 140px;
-    height: 92px;
-    object-fit: cover;
-    opacity: 0.72;
-    filter: saturate(0.72) brightness(0.72) contrast(1.08);
-  }
-
-  .guide-banner-cta h2 {
-    margin: 0;
-    color: #ebce81;
-    font-size: 22px;
-    font-weight: 600;
-  }
-
-  .guide-banner-cta p {
-    margin: 8px 0 0;
-    color: #c1b08e;
-    font-size: 14px;
+  .guide-reading-action {
+    margin-block: 20px 24px;
   }
 
   .guide-banner-link {
@@ -1252,39 +1210,6 @@ const subcollections = [
     font: inherit;
     text-decoration: none;
     white-space: nowrap;
-  }
-
-  .guide-banner blockquote {
-    position: relative;
-    display: grid;
-    align-content: center;
-    margin: 0;
-    border-left: 1px solid rgba(175, 122, 29, 0.34);
-    padding: 17px 36px 13px 85px;
-  }
-
-  .guide-banner blockquote > span {
-    position: absolute;
-    top: 13px;
-    left: 52px;
-    color: #b77d20;
-    font-family: Georgia, serif;
-    font-size: 53px;
-    line-height: 1;
-  }
-
-  .guide-banner blockquote p {
-    margin: 0;
-    color: #c8b99a;
-    font-size: 14px;
-    line-height: 1.55;
-  }
-
-  .guide-banner cite {
-    margin-top: 6px;
-    color: #8d7e65;
-    font-size: 12px;
-    font-style: normal;
   }
 
   .guide-chapter-dialog {
@@ -1552,8 +1477,7 @@ const subcollections = [
       font-size: 16px;
     }
 
-    .guide-content,
-    .guide-banner {
+    .guide-content {
       width: min(1360px, calc(100vw - 60px));
     }
 
@@ -1599,18 +1523,6 @@ const subcollections = [
       font-size: 16px;
     }
 
-    .guide-banner {
-      margin-top: 20px;
-    }
-
-    .guide-banner-cta {
-      grid-template-columns: 105px 1fr auto;
-      padding-right: 22px;
-    }
-
-    .guide-banner-cta img {
-      width: 104px;
-    }
   }
 
   @media (max-width: 1050px) {
@@ -1647,14 +1559,6 @@ const subcollections = [
       grid-template-columns: 64px 1fr;
     }
 
-    .guide-banner {
-      grid-template-columns: 1fr;
-    }
-
-    .guide-banner blockquote {
-      border-top: 1px solid rgba(175, 122, 29, 0.34);
-      border-left: 0;
-    }
   }
 
   @media (max-width: 720px) {
@@ -1741,8 +1645,7 @@ const subcollections = [
       font-size: 15px;
     }
 
-    .guide-content,
-    .guide-banner {
+    .guide-content {
       width: calc(100vw - 24px);
     }
 
@@ -1809,33 +1712,6 @@ const subcollections = [
     .guide-overview-grid .guide-overview-thumb {
       width: 58px;
       height: 58px;
-    }
-
-    .guide-banner-cta {
-      grid-template-columns: 74px 1fr;
-      padding: 15px;
-    }
-
-    .guide-banner-cta img {
-      width: 72px;
-      height: 75px;
-    }
-
-    .guide-banner-cta h2 {
-      font-size: 18px;
-      line-height: 1.5;
-    }
-
-    .guide-banner-link {
-      grid-column: 1 / -1;
-    }
-
-    .guide-banner blockquote {
-      padding: 27px 22px 22px 55px;
-    }
-
-    .guide-banner blockquote > span {
-      left: 20px;
     }
 
     .guide-chapter-dialog {
@@ -1936,19 +1812,52 @@ const subcollections = [
   .guide-header { height: 72px; padding-inline: max(var(--guide-gutter), calc((100% - 1920px) / 2)); }
   .guide-filters,
   .guide-content,
-  .guide-banner,
   .guide-hero-copy { width: min(1920px, calc(100% - var(--guide-gutter) * 2)); max-width: none; margin-inline: auto; }
   .guide-hero { height: 220px; }
   .guide-hero-copy { padding-top: 38px; }
   .guide-hero h1 { font-size: clamp(38px, 3vw, 54px); }
   .guide-hero p { font-size: 18px; line-height: 1.65; }
   .hero-rule { margin-top: 14px; }
-  .guide-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-block: 24px 18px; }
+  .guide-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-block: 24px 18px; }
   .guide-tabs { display: flex; flex-wrap: wrap; width: auto; gap: 8px; margin: 0; }
   .guide-tabs [hidden] { display: none; }
   .guide-tabs button { height: 44px; padding: 0 18px; font-size: 17px; }
-  .guide-tabs[aria-label="旧约与新约"] { padding-right: 24px; border-right: 1px solid var(--border-gold); }
-  .guide-tabs[aria-label="旧约与新约"] button { min-width: 90px; }
+  .guide-testaments { display: grid; grid-template-columns: repeat(2, minmax(0, 176px)); gap: 10px; }
+  .guide-testaments .guide-testament {
+    min-width: 0;
+    height: 96px;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 9px 16px;
+    border-radius: 14px;
+    text-align: left;
+  }
+  .guide-testaments .guide-testament:focus-visible {
+    outline: 2px solid #ffd67f;
+    outline-offset: 3px;
+  }
+  .guide-testaments .guide-testament-label { font-size: 23px; }
+  .guide-testament-label small {
+    display: block;
+    margin-top: 8px;
+    color: #e0c99e;
+    font-size: 14px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .guide-cover { position: relative; flex: 0 0 auto; display: block; width: 48px; }
+  .guide-cover img { position: absolute; display: block; max-width: none; height: auto; }
+  /* Each cover is independently clipped from the supplied artwork. */
+  .guide-cover--old {
+    aspect-ratio: 358 / 546;
+    clip-path: polygon(0 4%, 4% 3%, 87% 0, 88% 2%, 90% 3.6%, 98% 5.5%, 100% 9%, 100% 94%, 98% 96%, 11% 100%, 4% 99%, 0 96%);
+  }
+  .guide-cover--old img { width: 322.35%; left: -33.52%; top: -29.3%; }
+  .guide-cover--new {
+    aspect-ratio: 370 / 565;
+    clip-path: polygon(0 5%, 8% 4%, 92% 0, 93% 3%, 99% 4%, 100% 5%, 100% 96%, 91% 100%, 1% 96%, 0 94%);
+  }
+  .guide-cover--new img { width: 311.89%; left: -151.35%; top: -27.79%; }
   .guide-content { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .guide-collection-status { margin-bottom: 10px; }
   .guide-book-list { gap: 10px; }
@@ -1960,12 +1869,6 @@ const subcollections = [
   .guide-book-copy p { margin: 5px 0 3px; font-size: 18px; line-height: 1.5; }
   .guide-book-copy small { font-size: 14px; }
   .guide-book-card > .guide-book-detail { padding-inline: 24px; font-size: 16px; }
-  .guide-banner { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); margin-block: 20px 24px; }
-  .guide-banner-cta { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 16px; padding: 16px; }
-  .guide-banner-cta img { width: 96px; height: 80px; }
-  .guide-banner-cta h2 { font-size: 20px; line-height: 1.45; }
-  .guide-banner blockquote { padding: 18px 24px 18px 52px; }
-  .guide-banner blockquote > span { left: 18px; }
 
   @media (min-width: 901px) {
     .guide-page { zoom: 0.75; }
@@ -1974,9 +1877,6 @@ const subcollections = [
   @media (max-width: 900px) {
     .guide-page { --guide-gutter: 24px; }
     .guide-filters { gap: 12px; margin-block: 18px; }
-    .guide-tabs[aria-label="旧约与新约"] { padding-right: 0; border-right: 0; }
-    .guide-banner { grid-template-columns: minmax(0, 1fr); }
-    .guide-banner blockquote { border-left: 0; border-top: 1px solid var(--border-gold); }
   }
 
   @media (max-width: 720px) {
@@ -1992,10 +1892,15 @@ const subcollections = [
     .guide-hero h1 { font-size: 30px; line-height: 1.3; letter-spacing: 0.02em; }
     .guide-hero p { margin-top: 12px; font-size: 14px; line-height: 1.7; }
     .hero-rule { margin-top: 12px; }
-    .guide-filters { display: grid; gap: 12px; margin-block: 16px; }
+    .guide-filters { margin-block: 16px; }
     .guide-tabs { gap: 7px; }
     .guide-tabs button { height: 36px; padding: 0 14px; font-size: 14px; }
-    .guide-tabs[aria-label="旧约与新约"] button { min-width: 84px; }
+    .guide-testaments .guide-testament { height: 78px; padding: 8px 12px; gap: 10px; }
+    .guide-testaments .guide-testament-label { font-size: 18px; }
+    .guide-testament-label small { margin-top: 6px; font-size: 12px; }
+    .guide-cover { width: 38px; }
+    #guide-categories { flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: thin; padding-block: 4px; }
+    #guide-categories button { flex: 0 0 auto; padding-inline: 6px; font-size: 13px; white-space: nowrap; }
     .guide-book-card { min-height: 158px; grid-template-columns: 30% minmax(0, 1fr); }
     .guide-book-card > img { max-width: 30%; }
     .guide-book-card::after { left: 24%; width: 11%; }
@@ -2006,13 +1911,6 @@ const subcollections = [
     .guide-book-copy p { font-size: 14px; line-height: 1.6; }
     .guide-book-copy small { font-size: 11px; }
     .guide-book-card > .guide-book-detail { padding: 4px 12px 12px 16px; text-align: left; font-size: 13px; }
-    .guide-banner-cta { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 14px; }
-    .guide-banner-cta img { width: 72px; height: 72px; }
-    .guide-banner-cta h2 { font-size: 17px; }
-    .guide-banner-cta p { font-size: 12px; }
-    .guide-banner-link { grid-column: 1 / -1; min-height: 42px; padding: 8px 14px; }
-    .guide-banner blockquote { padding: 16px 18px 16px 44px; }
-    .guide-banner blockquote > span { left: 14px; }
-    .guide-banner blockquote p { font-size: 13px; }
+    .guide-banner-link { min-height: 42px; padding: 8px 14px; }
   }
 </style>

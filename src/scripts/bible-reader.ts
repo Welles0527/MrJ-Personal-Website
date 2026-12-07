@@ -353,7 +353,7 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
   let activeNativeUtterance: SpeechSynthesisUtterance | null = null;
   let pendingNativeSpeech: (() => void) | null = null;
   let activeSpeechController: AbortController | null = null;
-  let activeHeyGenReading: { sample: ChapterSample; startIndex: number } | null = null;
+  let activeReading: { sample: ChapterSample; startIndex: number } | null = null;
   let speechRequestToken = 0;
   let speechState: 'idle' | 'playing' | 'paused' = 'idle';
   const isSpeechPaused = () => speechState === 'paused';
@@ -1550,12 +1550,17 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     notify('已换一篇祷告。');
   };
 
-  const updateSpeechVoiceVisibility = () => {
-    speechVoiceSelect.hidden = !heyGenSpeechAvailable && !recordedBibleChapters[chapterKey(currentBook, currentChapter)];
+  const renderSpeechVoices = () => {
+    const recordings = recordedBibleChapters[chapterKey(currentBook, currentChapter)];
+    const [male, female] = speechVoiceSelect.options;
+    male.textContent = heyGenSpeechAvailable || recordings?.guoliang ? '男声 Guoliang' : '男声（云扬）';
+    female.disabled = !heyGenSpeechAvailable && !recordings?.shuxian;
+    female.hidden = female.disabled;
+    speechVoiceSelect.value = female.disabled ? 'guoliang' : speechVoice;
   };
 
   const renderAll = (targetVerse?: number, options: RenderOptions = {}) => {
-    updateSpeechVoiceVisibility();
+    renderSpeechVoices();
     selectedTestament = currentBookInfo().testament;
     renderBooks();
     renderChapters();
@@ -1710,7 +1715,7 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     speechRequestToken += 1;
     activeSpeechController?.abort();
     activeSpeechController = null;
-    activeHeyGenReading = null;
+    activeReading = null;
     releaseActiveAudio();
     if (activeNativeUtterance || pendingNativeSpeech) {
       if (activeNativeUtterance) {
@@ -1762,9 +1767,20 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     }
   };
 
-  const speechEndpoint = () => {
-    const isLocal = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
-    return isLocal ? 'http://127.0.0.1:9000/api/bible-tts' : '/api/bible-translation';
+  const localSpeechEndpoint = 'http://127.0.0.1:9000/api/bible-tts';
+  const hostedSpeechEndpoint = 'https://www.magicj.cn/api/bible-translation';
+  const isLocalPreview = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+  let speechEndpoint = isLocalPreview ? localSpeechEndpoint : '/api/bible-translation';
+
+  const fetchSpeech = async (path: string, options: RequestInit) => {
+    const endpoint = speechEndpoint;
+    try {
+      return await fetch(endpoint + path, options);
+    } catch (error) {
+      if (endpoint !== localSpeechEndpoint || options.signal?.aborted) throw error;
+      speechEndpoint = hostedSpeechEndpoint;
+      return fetch(speechEndpoint + path, options);
+    }
   };
 
   const splitSpeechText = (text: string, maxLength = 42) => {
@@ -1825,7 +1841,7 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
       const controller = new AbortController();
       activeSpeechController = controller;
       try {
-        const response = await fetch(speechEndpoint(), {
+        const response = await fetchSpeech('', {
           method: 'POST',
           headers: { Accept: 'audio/mpeg', 'Content-Type': 'application/json' },
           body,
@@ -1960,17 +1976,18 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
       return;
     }
     let source: SpeechSource;
-    const recording = recordedBibleChapters[chapterKey(book, chapter)]?.[speechVoice];
+    const voice = speechVoiceSelect.value === 'shuxian' ? 'shuxian' : 'guoliang';
+    const recording = recordedBibleChapters[chapterKey(book, chapter)]?.[voice];
     if (recording && recording.verseStarts[startIndex] !== undefined) {
       source = { recording: { url: recording.url, startTime: recording.verseStarts[startIndex] } };
     } else if (heyGenSpeechAvailable) {
-      source = { book, chapter, startVerse: startIndex + 1, voice: speechVoice };
+      source = { book, chapter, startVerse: startIndex + 1, voice };
     } else {
       const title = bookBySlug(book)?.title ?? sample.title;
       const startCue = startIndex > 0 ? `从第${startIndex + 1}节开始。` : '';
       source = { segments: splitSpeechText(`${title}，第${chapter}章。${startCue}${verses.slice(startIndex).join('')}`) };
     }
-    if (!('segments' in source)) activeHeyGenReading = { sample, startIndex };
+    activeReading = { sample, startIndex };
     setSpeechState(initialState);
     void playSpeechSegment(source, 0, requestToken);
   };
@@ -2577,7 +2594,7 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     } catch {
       // The selection is still applied for this visit.
     }
-    if (activeHeyGenReading) speak(activeHeyGenReading.sample, activeHeyGenReading.startIndex, isSpeechPaused() ? 'paused' : 'playing');
+    if (activeReading) speak(activeReading.sample, activeReading.startIndex, isSpeechPaused() ? 'paused' : 'playing');
   });
   speechRateSelect.addEventListener('change', () => {
     const nextRate = Number(speechRateSelect.value);
@@ -2628,12 +2645,12 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
   renderPrayer(readPrayerIndex());
   renderAll(Number(params.get('verse') || '') || undefined, { updateLastRead: false });
   void loadFullBibleText();
-  void fetch(`${speechEndpoint()}/health?tts=1`, { cache: 'no-store' })
+  void fetchSpeech('/health?tts=1', { cache: 'no-store' })
     .then(async (response) => {
       if (!response.ok) return;
       const health = await response.json();
       heyGenSpeechAvailable = health.heyGenTtsAvailable === true;
-      updateSpeechVoiceVisibility();
+      renderSpeechVoices();
     })
     .catch(() => {
       // The existing reading service remains available when the check fails.
