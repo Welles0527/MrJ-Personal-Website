@@ -649,7 +649,7 @@ function openBoardAppearance(theme, sample = false) {
   location.assign(url.href);
 }
 </script>
-<meta name="calendar-version" content="03fe2bdb932c620b0f8904ea"><script src="../snooker-calendar/score-cache.js?v=a4e63351c581886a"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script></head>
+<meta name="calendar-version" content="4b2f0dab5d04dc1fe687f7bf"><script src="../snooker-calendar/score-cache.js?v=a4e63351c581886a"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script></head>
 <body class="daily-board-page"><div id="app"></div><dialog id="detail" aria-label="查看详情"></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -811,7 +811,10 @@ const AmberBoard = (() => {
       return `<div><button class="row" type="button" data-cue-detail>${sportIcon('snooker')}<span class="db-event-copy"><span>${esc(item.name)}</span></span></button>${fixtures}</div>`;
     }).join('') : `<button class="row" type="button" data-cue-detail>${sportIcon('snooker')}<span class="db-event-copy"><span>今日暂无收藏比赛</span></span></button>`;
     const game=games[0];
-    const football=game?`<button class="row" type="button" data-daily-football="${esc(game.id)}">${sportIcon('football')}<span class="db-event-copy${game.start>date?' db-upcoming':''}"><time>${esc((game.start===date?'':shortDate(game.start)+' ')+(game.time||'待定'))}</time><span>${esc(game.venue==='A'?game.opponent+' vs 巴萨':'巴萨 vs '+game.opponent)}</span></span></button>`:`<div class="row">${sportIcon('football')}<span>足球 · 暂无赛程</span></div>`;
+    const finished=Array.isArray(game?.score);
+    const status=game && (finished?'已结束':game.time||(game.start===date?'赛况待更新':'开球时间待定'));
+    const teams=game && (game.venue==='A'?[game.opponent,'巴萨']:['巴萨',game.opponent]);
+    const football=game?`<button class="row" type="button" data-daily-football="${esc(game.id)}">${sportIcon('football')}<span class="db-event-copy${game.start>date?' db-upcoming':''}"><time>${esc((game.start===date?'':shortDate(game.start)+' ')+status)}</time><span>${esc(teams.join(finished?' '+game.score.join('–')+' ':' vs '))}</span></span></button>`:`<div class="row">${sportIcon('football')}<span>足球 · 暂无赛程</span></div>`;
     return '<h2><a href="#sports">今日赛事</a></h2>'+cueRow+football;
   }
 
@@ -882,15 +885,20 @@ function ensureTravelWeather(date) {
     .finally(() => {if (weatherCache.get(key)===entry) window.DailyBoard.mount();});
 }
 
+let latestFootballUpdate=Date.parse(fileData.footballUpdatedAt);
 async function refreshPublicCalendars() {
   if (!navigator.onLine) return;
   const sources = [
     [siteOrigin + '/officialwebsite/super-calendar/codex-reset.json', value => {
       if (Number.isFinite(value.probability48h) && value.probability48h>=0 && value.probability48h<=100 && Date.parse(value.sourceUpdatedAt)>=Date.parse(codexSnapshot.sourceUpdatedAt)) codexSnapshot = {probability48h:value.probability48h,sourceUpdatedAt:value.sourceUpdatedAt};
     }],
-    [siteOrigin + '/officialwebsite/super-calendar/football-latest.json', value => {
-      if (value.season==='2026-2027' && Date.parse(value.updatedAt)>=Date.parse(fileData.footballUpdatedAt) && Array.isArray(value.matches) && value.matches.length >= 10 && value.matches.every(m=>m && footballCompetitions[m.competition] && /^\d{4}-\d{2}-\d{2}$/.test(m.start) && typeof m.opponent==='string' && (m.score==null || (Array.isArray(m.score) && m.score.length===2 && m.score.every(Number.isInteger))))) footballMatches.splice(0,footballMatches.length,...value.matches);
-    }]
+    ...[siteOrigin + '/officialwebsite/super-calendar/football-latest.json',
+        'https://magicj-web-d5g9yvowj6862f7a2-1439083941.ap-shanghai.app.tcloudbase.com/api/football-snapshot'].map(url => [url, value => {
+      if (value.season==='2026-2027' && Date.parse(value.updatedAt)>=latestFootballUpdate && Array.isArray(value.matches) && value.matches.length >= 10 && value.matches.every(m=>m && footballCompetitions[m.competition] && /^\d{4}-\d{2}-\d{2}$/.test(m.start) && typeof m.opponent==='string' && (m.score==null || (Array.isArray(m.score) && m.score.length===2 && m.score.every(Number.isInteger))))) {
+        latestFootballUpdate=Date.parse(value.updatedAt);
+        footballMatches.splice(0,footballMatches.length,...value.matches);
+      }
+    }])
   ];
   await Promise.allSettled(sources.map(async ([url,apply]) => {
     const response = await publicRequest(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
@@ -2177,7 +2185,11 @@ if (hosted && !amberSample) {
   investmentFeed.src='./investment-calendar.js?v=20261123-board-market';
   document.head.append(investmentFeed);
 }
-if (!amberSample) refreshPublicCalendars();
+if (!amberSample) {
+  refreshPublicCalendars();
+  setInterval(()=>{if (!document.hidden) refreshPublicCalendars();}, 15*60*1000);
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) refreshPublicCalendars();});
+}
 window.addEventListener("online",()=>{if (amberSample) return; weatherCache.clear();window.DailyBoard.mount();document.querySelector("[data-daily-action=market-retry]")?.click();refreshPublicCalendars();});</script>
 
 <script id="daily-board-layout-editor">
