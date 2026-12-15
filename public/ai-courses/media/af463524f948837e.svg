@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+ <defs>
+  <linearGradient id="side" x1="0" y1=".1" x2=".7" y2="1">
+   <stop stop-color="#ffe1a0"/><stop offset=".4" stop-color="#f8a345"/><stop offset=".83" stop-color="#994513"/><stop offset="1" stop-color="#ffab4b"/>
+  </linearGradient>
+  <linearGradient id="face" x1="0" y1="0" x2=".45" y2="1">
+   <stop stop-color="#fff9e9"/><stop offset=".42" stop-color="#ffe4b6"/><stop offset="1" stop-color="#ef9d4f"/>
+  </linearGradient>
+  <linearGradient id="rim" x1=".5" y1="0" x2=".5" y2="1">
+   <stop stop-color="#fffdf3"/><stop offset=".55" stop-color="#fff0c7"/><stop offset="1" stop-color="#ffd586"/>
+  </linearGradient>
+  <linearGradient id="p" x1=".5" y1="0" x2=".5" y2="1">
+   <stop stop-color="#ae4a0b"/><stop offset="1" stop-color="#8f3408"/>
+  </linearGradient>
+  <path id="ticket" d="M14 37Q14 29 23 29H97Q106 29 106 37V47Q106 50 103 51C94 55 94 64 103 68Q106 69 106 72V80Q106 89 98 89H22Q14 89 14 80V72Q14 69 17 68C26 64 26 55 17 51Q14 50 14 47Z"/>
+  <path id="yuan" d="M36 44L48 57L60 44M37 58H59M37 67H59M48 57V76" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+ </defs>
+ <g transform="rotate(-14 60 60)">
+   <use href="#ticket" transform="translate(0 6)" fill="url(#side)" stroke="#b45a26" stroke-width="2"/>
+   <use href="#ticket" fill="url(#face)" stroke="url(#rim)" stroke-width="3"/>
+   <path d="M77 31V86" stroke="#bc651b" stroke-linecap="round" stroke-width="3" stroke-dasharray="4 7" opacity=".8"/>
+   <path d="M80 32V87" stroke="#fff3c6" stroke-linecap="round" stroke-width="2" stroke-dasharray="4 7" opacity=".64"/>
+   <use href="#yuan" stroke="#fff9d4" transform="translate(0 2)"/>
+   <use href="#yuan" stroke="url(#p)"/>
+   <path d="M90 43V75" stroke="#ba621f" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+ </g>
+ <path d="M28 14Q30 25 39 26Q30 28 28 39Q26 28 16 26Q26 23 28 14Z" fill="#ffe797" stroke="#fff4be"/>
+ <path d="M95 83Q97 94 107 96Q97 98 95 108Q93 98 83 96Q93 94 95 83Z" fill="#ffbc41" stroke="#ffefae"/>
+</svg>
