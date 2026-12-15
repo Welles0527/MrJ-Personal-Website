@@ -1088,7 +1088,7 @@ const loginKey = 'opc-wechat-session'
 let user = null, token = '', challenge, expiryTimer, profileTimer
 
 async function send(message) {
-  const transport = await import('./opc-cloud.js')
+  const transport = await import('./opc-cloud.js?v=20261216')
   const response = await transport.send(message)
   if (!response.ok) {
     if (response.reason === 'signedOut' && message.token && message.token === token) signOut(false)
