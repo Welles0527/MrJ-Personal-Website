@@ -56,6 +56,61 @@ test('random draws connect only published opponents, even when next-round number
   }
 });
 
+test('redraws follow winners through every round despite stale fixture references', () => {
+  const opening = firstRound(4).map(match => ({ ...match, status: 'ended', homeScore: 0, awayScore: 1 }));
+  const later = [
+    { number: 5, round: 'Semi Finals', home: 'Player 6', away: 'Player 2', homeFrom: 1, awayFrom: 2,
+      status: 'ended', homeScore: 1, awayScore: 0 },
+    { number: 6, round: 'Semi Finals', home: 'Player 8', away: 'Player 4', homeFrom: 3, awayFrom: 4,
+      status: 'ended', walkoverWinner: 'Player 4' },
+    { number: 7, round: 'Final', home: 'Player 4', away: 'Player 6', homeFrom: 5, awayFrom: 6, status: 'upcoming' },
+  ];
+  for (const name of ['British Open', 'Shoot Out', 'Masters']) {
+    const layout = draw.layout(record([...opening, ...later], name));
+    assert.deepEqual(layout.slots.map(group => group.map(match => match.number)), [[4, 2, 3, 1], [6, 5], [7]]);
+    assert.equal(layout.links.length, 6);
+  }
+});
+
+test('an unconfirmed entrant cannot advance a defeated player or hide the published match', () => {
+  const matches = firstRound(2).map(match => ({ ...match, status: 'ended', homeScore: 0, awayScore: 1 }));
+  matches.push({ number: 3, round: 'Final', home: 'Player 1', away: 'Player 4', homeFrom: 1, awayFrom: 2 });
+  const layout = draw.layout(record(matches));
+  assert.deepEqual(layout.slots[0].map(match => match.number), [1, 2]);
+  assert.deepEqual(layout.links, [{ round: 0, slot: 0, side: 1 }]);
+});
+
+test('fixed draws fill known winners in future slots without changing the feed or advancing a live leader', () => {
+  const opening = firstRound(4);
+  Object.assign(opening[2], { status: 'ended', homeScore: 2, awayScore: 4 });
+  Object.assign(opening[3], { status: 'live', homeScore: 3, awayScore: 1 });
+  const data = record([...opening, { number: 5, round: 'Semi Finals', home: 'Winner of Match 1', away: 'Winner of Match 2' }]);
+  const before = JSON.stringify(data), layout = draw.layout(data);
+  assert.equal(layout.slots[1][1].home, 'Player 6');
+  assert.equal(layout.slots[1][1].away, 'Winner of Match 4');
+  assert.equal(JSON.stringify(data), before);
+});
+
+test('semifinal winner labels refer to the two published semifinals of this event', () => {
+  const data = record([
+    { number: 23, round: 'Semi Final', home: 'C', away: 'D', status: 'upcoming' },
+    { number: 22, round: 'Semi Final', home: 'A', away: 'B', status: 'ended', homeScore: 2, awayScore: 4 },
+    { number: 24, round: 'Final', home: 'Winner Semi One', away: 'Winner Semi Two', status: 'upcoming' },
+  ]);
+  const layout = draw.layout(data);
+  assert.equal(layout.links.length, 2);
+  assert.equal(layout.slots[1][0].home, 'B');
+  assert.equal(layout.slots[1][0].away, 'Winner Semi Two');
+});
+
+test('redraws do not assign unknown entrants from old fixture numbers', () => {
+  const data = record([...firstRound(2), { number: 3, round: 'Final', home: 'To be decided', away: 'To be decided',
+    homeFrom: 1, awayFrom: 2, status: 'upcoming' }], 'Shoot Out');
+  const layout = draw.layout(data);
+  assert.equal(layout.links.length, 0);
+  assert.deepEqual(layout.slots[0].map(match => match.number), [1, 2]);
+});
+
 test('fixed trees require confirmed progression and accept explicit winner references', () => {
   const data = record([...firstRound(8), { number: 9, round: 'Round 2', home: 'Winner of Match 1',
     away: 'Winner of Match 2', homeFrom: 1, awayFrom: 2, status: 'upcoming' }]);

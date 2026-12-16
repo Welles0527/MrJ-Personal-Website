@@ -41,25 +41,40 @@ try {
         const info = window.CueDrawModel.inspect(data);
         state.nav = 'favorites'; state.favorites = new Set([id]); state.expandedEvent = id;
         state.types.add(event.type); state.regions.add(event.region); state.statuses = new Set(['upcoming', 'live', 'ended']);
-        delete state.matchBracketByEvent[id]; render();
+        if (info.hasGroups) state.matchBracketByEvent[id] = true;
+        else delete state.matchBracketByEvent[id];
+        render();
         const getPanel = () => document.querySelector(`[data-inline-event-id="${id}"]`) || document.querySelector('.inline-bracket');
         const graph = getPanel();
         graph?.closest('details')?.setAttribute('open', '');
         const chartIds = new Set([...graph?.querySelectorAll('[data-live-match]') || []].map(node => node.dataset.liveMatch).filter(Boolean));
-        const chartMissing = info.state === 'ready' && !info.hasGroups ? info.matches.filter(match => !chartIds.has(match.id)).map(match => match.id) : [];
+        const chartMissing = info.state === 'ready' ? info.matches.filter(match => !chartIds.has(match.id)).map(match => match.id) : [];
         const hasChart = Boolean(graph?.querySelector('.bracket-stage'));
+        const advancementErrors = [];
+        const columns = [...graph?.querySelectorAll('.bracket-round') || []].map(column => [...column.querySelectorAll('.bracket-match')]);
+        for (let round = 1; round < columns.length; round++) columns[round].forEach((parent, slot) => {
+          parent.querySelectorAll('.bracket-player > span').forEach((entrant, side) => {
+            const child = columns[round - 1][slot * 2 + side];
+            const advanced = child?.querySelector('.bracket-player.won > span') ||
+              (child?.textContent.includes('首轮轮空') && child.querySelector('span'));
+            if (advanced && advanced.textContent !== entrant.textContent) {
+              advancementErrors.push([child.dataset.liveMatch, advanced.textContent, parent.dataset.liveMatch, entrant.textContent]);
+            }
+          });
+        });
         state.matchBracketByEvent[id] = false; render();
         const panel = getPanel(); panel?.closest('details')?.setAttribute('open', '');
         const ids = [...panel?.querySelectorAll('[data-live-match]') || []].map(node => node.dataset.liveMatch).filter(Boolean);
         const found = new Set(ids);
         return { id, name: event.name, official: data.matches.length, state: info.state, hasChart,
-          chartMissing, list: found.size, missing: data.matches.filter(match => !found.has(match.id)).map(match => match.id),
+          chartMissing, advancementErrors, list: found.size, missing: data.matches.filter(match => !found.has(match.id)).map(match => match.id),
           hidden: status(event) === 'ended' ? [...panel?.querySelectorAll('[data-live-match]') || []].filter(node => node.dataset.liveMatch && node.offsetParent === null).map(node => node.dataset.liveMatch) : [],
           notices: ids.filter(id => id.startsWith('confirmed-walkover:')).length,
           duplicates: ids.length - found.size, overflow: document.documentElement.scrollWidth > innerWidth };
       }, item.id);
       assert.equal(result.missingRecord, undefined, `${width}px ${item.id}: official snapshot missing`);
       assert.deepEqual(result.chartMissing, [], `${width}px ${item.id}: published knockout matches missing from chart`);
+      assert.deepEqual(result.advancementErrors, [], `${width}px ${item.id}: winner does not match next-round entrant`);
       if (result.missing.length) console.log(JSON.stringify(await page.evaluate(() => ({ panel: document.querySelector('.inline-bracket')?.outerHTML.slice(0,1200), rows: [...document.querySelectorAll('.match-fixture,.knockout-match')].slice(0,2).map(node=>node.outerHTML.slice(0,450)) }))));
       assert.equal(result.missing.length, 0, `${width}px ${item.id}: ${result.missing.length} official matches missing from full list`);
       assert.equal(result.duplicates, 0, `${width}px ${item.id}: duplicate official matches`);

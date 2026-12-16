@@ -14,9 +14,20 @@
   const mainMatches = record => (record?.matches || []).filter(match =>
     !qualifying(`${match.round || ''} ${match.stage || ''}`) && !grouped(match.round) && isRound(match.round));
   const powerOfTwo = number => number >= 1 && Number.isInteger(Math.log2(number));
+  function reference(match, side, previous) {
+    const semi = match[side]?.match(/^Winner Semi (One|Two)$/i);
+    if (semi) return previous.length === 2 && previous.every(m => /semi/i.test(m.round))
+      ? previous[semi[1].toLowerCase() === 'one' ? 0 : 1].number : null;
+    const named = Number(match[side]?.match(/^Winner of Match\s+(\d+)$/i)?.[1]);
+    const from = Number(match[`${side}From`]);
+    if (named && from && named !== from) return null;
+    return named || from || null;
+  }
   const winner = match => match.walkoverWinner || (match.status === 'ended' && match.homeScore != null &&
     match.awayScore != null && match.homeScore !== match.awayScore ?
       Number(match.homeScore) > Number(match.awayScore) ? match.home : match.away : null);
+  const pending = name => !name || /^(?:Winner of Match \d+|Winner Semi (?:One|Two)|To be decided|TBD)$/i.test(name);
+
   function inspect(record) {
     const matches = mainMatches(record);
     const groupMatches = (record?.matches || []).filter(match => grouped(match.round));
@@ -34,19 +45,20 @@
   function layout(record) {
     const info = inspect(record);
     if (info.state !== 'ready') return null;
+    // WST can retain the original fixture numbers after a redraw. A named
+    // entrant must follow their actual win, even if the old number still exists.
+    function feeder(group, parent, side) {
+      const entrant = parent[side], from = reference(parent, side, group);
+      if (!pending(entrant)) {
+        const advanced = group.find(match => winner(match) === entrant);
+        if (advanced) return advanced;
+        const playing = group.find(match => match.status !== 'ended' && [match.home, match.away].includes(entrant));
+        if (playing || info.mode === 'redraw') return playing;
+      } else if (info.mode === 'redraw' && !/^Winner /i.test(entrant)) return;
+      return group.find(match => match.number === from && (pending(entrant) || !winner(match)));
+    }
     let rounds = [...new Set(info.matches.map(match => match.round))].sort((a, b) => roundOrder(a) - roundOrder(b));
     let groups = rounds.map(round => info.matches.filter(match => match.round === round).sort((a, b) => a.number - b.number));
-    const semis = groups.find(group => /semi[ -]?final/i.test(group[0].round));
-    const semiWinners = new Map();
-    if (semis?.length === 2) {
-      semiWinners.set('Winner Semi One', semis[0].number);
-      semiWinners.set('Winner Semi Two', semis[1].number);
-    }
-    const reference = (match, side) => Number(match[`${side}From`]) ||
-      Number(match[side]?.match(/^Winner of Match\s+(\d+)$/i)?.[1]) ||
-      semiWinners.get(match[side]) || null;
-    const feeds = (child, parent, side) => reference(parent, side) ? reference(parent, side) === child.number :
-      winner(child) ? winner(child) === parent[side] : child.status !== 'ended' && [child.home, child.away].includes(parent[side]);
     const first = groups[0], size = first.length, base = first[0].number;
     const firstRound = Number(rounds[0].match(/^Round (\d+)$/i)?.[1]);
     const depth = Math.log2(size);
@@ -61,9 +73,9 @@
         const index = indexOf(match.round), slot = match.number - firstNumber(index);
         if (!Number.isInteger(index) || index < 0 || index > depth || slot < 0 || slot >= size / 2 ** index) return false;
         if (index === 0) return true;
-        const previous = info.matches.filter(child => indexOf(child.round) === index - 1 &&
-          [firstNumber(index - 1) + slot * 2, firstNumber(index - 1) + slot * 2 + 1].includes(child.number));
-        return previous.length === 2 && ['home', 'away'].every(side => previous.some(child => feeds(child, match, side)));
+        const previous = groups.find(group => indexOf(group[0].round) === index - 1);
+        return previous && ['home', 'away'].every((side, offset) =>
+          feeder(previous, match, side)?.number === firstNumber(index - 1) + slot * 2 + offset);
       });
     let count, slots;
     if (numbered) {
@@ -86,9 +98,9 @@
           if (!parent) return;
           ['home', 'away'].forEach((side, offset) => {
             if (index * 2 + offset >= aligned.length) return;
-            const found = available.findIndex(child => feeds(child, parent, side));
+            const found = available.indexOf(feeder(groups[round], parent, side));
             aligned[index * 2 + offset] = found >= 0 ? available.splice(found, 1)[0] :
-              parent[side] ? { missing: true, entrant: parent[side], reference: reference(parent, side) } : null;
+              parent[side] ? { missing: true, entrant: parent[side], reference: reference(parent, side, groups[round]) } : null;
           });
         });
         const firstRoundByes = /^Round 1$/i.test(rounds[round]) && groups[round].length >= 2 && powerOfTwo(groups[round].length) &&
@@ -98,15 +110,21 @@
           if (match?.missing && !match.reference) aligned[index] = { directEntry: true, entrant: match.entrant };
         });
         slots[round] = aligned.map(match => match || available.shift() || null);
+        // Retain unmatched published fixtures without drawing a false link.
+        if (available.length) slots[round] = slots[round].map(match => match?.missing && available.length ? available.shift() : match);
       }
     }
     const links = [];
     for (let round = 0; round < slots.length - 1; round++) slots[round + 1].forEach((parent, slot) => {
       if (!parent) return;
       for (let side = 0; side < 2; side++) {
-        const child = slots[round][slot * 2 + side];
-        if (child && !child.missing && (child.directEntry ? [parent.home, parent.away].includes(child.entrant) :
-          numbered || ['home', 'away'].some(name => feeds(child, parent, name)))) links.push({ round, slot, side });
+        const child = slots[round][slot * 2 + side], name = side ? 'away' : 'home';
+        if (!child || child.missing) continue;
+        if (!numbered && (child.directEntry ? child.entrant !== parent[name] : feeder(groups[round], parent, name)?.number !== child.number)) continue;
+        links.push({ round, slot, side });
+        if (pending(parent[name]) && winner(child)) {
+          slots[round + 1][slot] = { ...slots[round + 1][slot], [name]: winner(child) };
+        }
       }
     });
     return { ...info, rounds, groups, slots, count, links, completeTree: Boolean(numbered),

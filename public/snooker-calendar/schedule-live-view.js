@@ -229,7 +229,7 @@
     });
     template.content.querySelectorAll('.bracket-match:not(.bracket-missing)').forEach(match => {
       const players = [...match.querySelectorAll(':scope > .bracket-player')];
-      if (players.length === 2 && players[1].classList.contains('won')) match.insertBefore(players[1], players[0]);
+      // The two incoming branches determine row order. Highlight the winner in place.
       if (players.some(player => player.classList.contains('won'))) match.classList.add('has-winner');
     });
     template.content.querySelectorAll('.inline-bracket-match,.knockout-match').forEach(match => {
