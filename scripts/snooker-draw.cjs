@@ -14,15 +14,9 @@
   const mainMatches = record => (record?.matches || []).filter(match =>
     !qualifying(`${match.round || ''} ${match.stage || ''}`) && !grouped(match.round) && isRound(match.round));
   const powerOfTwo = number => number >= 1 && Number.isInteger(Math.log2(number));
-  const reference = (match, side) => Number(match[`${side}From`]) ||
-    Number(match[side]?.match(/^Winner of Match\s+(\d+)$/i)?.[1]) ||
-    ({ 'Winner Semi One': 13, 'Winner Semi Two': 14 }[match[side]]) || null;
   const winner = match => match.walkoverWinner || (match.status === 'ended' && match.homeScore != null &&
     match.awayScore != null && match.homeScore !== match.awayScore ?
       Number(match.homeScore) > Number(match.awayScore) ? match.home : match.away : null);
-  const feeds = (child, parent, side) => reference(parent, side) ? reference(parent, side) === child.number :
-    winner(child) ? winner(child) === parent[side] : child.status !== 'ended' && [child.home, child.away].includes(parent[side]);
-
   function inspect(record) {
     const matches = mainMatches(record);
     const groupMatches = (record?.matches || []).filter(match => grouped(match.round));
@@ -42,6 +36,17 @@
     if (info.state !== 'ready') return null;
     let rounds = [...new Set(info.matches.map(match => match.round))].sort((a, b) => roundOrder(a) - roundOrder(b));
     let groups = rounds.map(round => info.matches.filter(match => match.round === round).sort((a, b) => a.number - b.number));
+    const semis = groups.find(group => /semi[ -]?final/i.test(group[0].round));
+    const semiWinners = new Map();
+    if (semis?.length === 2) {
+      semiWinners.set('Winner Semi One', semis[0].number);
+      semiWinners.set('Winner Semi Two', semis[1].number);
+    }
+    const reference = (match, side) => Number(match[`${side}From`]) ||
+      Number(match[side]?.match(/^Winner of Match\s+(\d+)$/i)?.[1]) ||
+      semiWinners.get(match[side]) || null;
+    const feeds = (child, parent, side) => reference(parent, side) ? reference(parent, side) === child.number :
+      winner(child) ? winner(child) === parent[side] : child.status !== 'ended' && [child.home, child.away].includes(parent[side]);
     const first = groups[0], size = first.length, base = first[0].number;
     const firstRound = Number(rounds[0].match(/^Round (\d+)$/i)?.[1]);
     const depth = Math.log2(size);
