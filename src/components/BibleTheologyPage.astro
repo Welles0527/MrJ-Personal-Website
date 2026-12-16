@@ -1,5 +1,7 @@
 ---
 import { createBibleGroupAlbums } from '../data/bible-group-albums';
+import { attributions, statuses } from '../data/bible-authors';
+import guideData from '../data/bible-guide-chapters.json';
 
 const basePath = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const characterMapHref = `${basePath}topics/applications/inspiration-station/theology/character-map`;
@@ -129,11 +131,17 @@ const bookGroups = [
   }
 ];
 
+// The reader and the guide use different slugs for the same books.
+const authorsByTitle = new Map(guideData.books.map(({ title, slug }) => {
+  const [status, name] = attributions[slug];
+  return [title, { name, status, label: statuses[status] }];
+}));
 const bibleBooks = bookGroups.flatMap((group) => group.books.map(([slug, title, shortName, chapters]) => ({
   slug,
   title,
   shortName,
   chapters,
+  author: authorsByTitle.get(String(title)),
   testament: group.label
 })));
 
@@ -463,7 +471,10 @@ const hymnCards = [
         <header class="bible-reading-header">
           <button class="bible-mobile-directory" type="button" data-action="toggle-directory">目录</button>
           <div class="bible-reading-heading">
-            <p data-current-version>和合本 · 阅读器</p>
+            <p class="bible-author">
+              <span data-current-author></span>
+              <span data-author-status></span>
+            </p>
             <h2 data-current-title>创世记 1</h2>
           </div>
           <div class="bible-reading-actions">
@@ -1151,6 +1162,33 @@ const hymnCards = [
   .bible-reading-heading {
     flex-shrink: 0;
   }
+
+  .bible-reading-heading .bible-author {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.18rem 0.4rem;
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+
+  [data-current-author]:empty,
+  [data-author-status]:empty {
+    display: none;
+  }
+
+  [data-author-status] {
+    padding: 0.06rem 0.4rem;
+    border: 1px solid;
+    border-radius: 1rem;
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+
+  [data-author-status="named"] { color: #bce4cd; background: #153125; border-color: #4e8067; }
+  [data-author-status="disputed"] { color: #ffd2b6; background: #402218; border-color: #a26343; }
+  [data-author-status="unknown"] { color: #d0deff; background: #242d47; border-color: #677ea8; }
+  [data-author-status="collection"] { color: #fae0a4; background: #3b2c13; border-color: #9d7b42; }
 
   .bible-reading-actions {
     display: flex;

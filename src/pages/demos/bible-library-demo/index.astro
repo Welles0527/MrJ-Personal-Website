@@ -1,0 +1,128 @@
+---
+import guide from '../../../data/bible-guide-chapters.json';
+import { attributions, statuses } from '../../../data/bible-authors';
+
+const root = import.meta.env.BASE_URL.replace(/\/$/, '');
+const reader = `${root}/topics/applications/inspiration-station/theology/`;
+const artwork = `${root}/images/bible-guide`;
+const bookIds = [
+  'gen','exo','lev','num','deu','jos','jdg','rut','1sa','2sa','1ki','2ki','1ch','2ch','ezr','neh','est',
+  'job','psa','pro','ecc','sng','isa','jer','lam','ezk','dan','hos','jol','amo','oba','jon','mic','nam',
+  'hab','zep','hag','zec','mal','mat','mrk','luk','jhn','act','rom','1co','2co','gal','eph','php','col',
+  '1th','2th','1ti','2ti','tit','phm','heb','jas','1pe','2pe','1jn','2jn','3jn','jud','rev'
+];
+const sections = [
+  { name: '摩西五经', folder: 'pentateuch', cover: 'pentateuch/exodus', categories: ['摩西五经'] },
+  { name: '历史书', folder: 'history', cover: 'history/judges', categories: ['历史书'] },
+  { name: '诗歌智慧书', folder: 'wisdom', cover: 'wisdom/psalms', categories: ['诗歌智慧书'] },
+  { name: '先知书', folder: 'prophets', cover: 'prophets/jeremiah', categories: ['大先知书', '小先知书'] },
+  { name: '福音书与使徒行传', folder: 'gospels', cover: 'gospels/john', categories: ['福音书', '教会历史'] },
+  { name: '保罗书信', folder: 'epistles', cover: 'epistles/romans', categories: ['保罗书信'] },
+  { name: '普通书信', folder: 'epistles', cover: 'epistles/first-peter', categories: ['普通书信'] },
+  { name: '启示录', folder: 'epistles', cover: 'epistles/revelation', categories: ['启示文学'] }
+].map(section => ({
+  ...section,
+  books: guide.books.filter(book => section.categories.includes(book.category))
+}));
+const tabs = [
+  { key: 'all', label: '全部资料', icon: 'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z' },
+  { key: 'bookmark', label: '经文收藏', icon: 'M6 3h12v18l-6-4-6 4z' },
+  { key: 'note', label: '我的笔记', icon: 'M12 5H4v16h16v-8M9 15l1-4 10-10 3 3-10 10z' }
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="查看微读圣经中的个人收藏与笔记，按经卷、章、节查找经文。" />
+    <title>经文收藏与笔记 · 微读圣经</title>
+    <link rel="icon" type="image/png" href={`${root}/icons/bible-orange.png`} />
+    <link rel="stylesheet" href={`${root}/demos/bible-library-demo/styles.css`} />
+  </head>
+  <body>
+    <a class="skip-link" href="#library-results">跳到经文</a>
+    <header class="toolbar">
+      <a class="back-link" href={reader}><span aria-hidden="true">←</span> 返回圣经主页</a>
+      <nav class="view-tabs" aria-label="资料类型">
+        {tabs.map(({key, label, icon}) => (
+          <button type="button" aria-pressed={key === 'all' ? 'true' : 'false'} data-type={key}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+            {label}<span data-tab-count={key}></span>
+          </button>
+        ))}
+      </nav>
+      <div class="account-slot" data-account></div>
+    </header>
+    <main>
+      <div class="masthead">
+        <div class="title-block">
+          <p lang="en">MY BIBLE LIBRARY</p>
+          <h1>经文收藏与笔记</h1>
+        </div>
+        <div class="scroll">
+          <div class="ribbon-text" role="status" data-source>正在读取收藏与笔记…</div>
+        </div>
+      </div>
+      <section id="library-results" aria-label="经文资料" tabindex="-1">
+        <div class="filters" hidden data-filters>
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m16 16 5 5" /></svg>
+            <input type="search" aria-label="搜索经文或笔记" placeholder="搜索经文或笔记" data-search />
+          </label>
+          <select aria-label="经卷" data-book></select>
+          <select aria-label="章节" data-chapter></select>
+          <select aria-label="节" data-verse></select>
+          <button type="button" data-reset>重置筛选</button>
+          <button type="button" data-export>导出 CSV</button>
+        </div>
+        <div data-library hidden>
+          <p class="result-count" aria-live="polite" data-result-count></p>
+          <div class="book-summary" data-summary aria-label="按经卷汇总"></div>
+          <div id="book-pages" data-record-list tabindex="-1"></div>
+        </div>
+        <div class="shelves" data-shelves aria-label="选择经卷开始阅读">
+          {['旧约', '新约'].map(testament => (
+            <section class="collection">
+              <h2><span>{testament}全书</span></h2>
+              <div class="card-grid">
+                {sections.filter(group => group.books[0].testament === testament).map(group => (
+                  <button class="plate" type="button" data-group={group.name} aria-haspopup="dialog">
+                    <img src={`${artwork}/${group.cover}.webp`} alt="" />
+                    <span class="caption">{group.name}<small>{group.books.length} 卷</small></span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+        <footer>
+          <a href={`${reader}#bible-reader`}>打开微读圣经 <span aria-hidden="true">→</span></a>
+        </footer>
+      </section>
+    </main>
+    <dialog class="paper-dialog" data-books aria-labelledby="shelf-title">
+      <form method="dialog"><button type="submit" aria-label="关闭">×</button></form>
+      <h2 id="shelf-title"></h2>
+      {sections.map(group => (
+        <div class="book-links" data-section={group.name} hidden>
+          {group.books.map(book => (
+            <a href={`${reader}?book=${bookIds[book.order - 1]}&chapter=1#bible-reader`}
+              data-code={bookIds[book.order - 1]} data-testament={book.testament}
+              data-author={attributions[book.slug][1]} data-status={statuses[attributions[book.slug][0]]}
+              data-cover={`${artwork}/${group.folder}/${book.slug}.webp`}>{book.title}</a>
+          ))}
+        </div>
+      ))}
+    </dialog>
+    <dialog class="paper-dialog" data-detail aria-labelledby="reference">
+      <form method="dialog"><button type="submit" aria-label="关闭">×</button></form>
+      <h2 id="reference"></h2>
+      <blockquote></blockquote>
+      <p class="note"></p>
+      <a class="read-link">阅读本章 →</a>
+    </dialog>
+    <div class="toast" role="status" data-toast hidden></div>
+    <script src="../../../scripts/bible-library.js"></script>
+  </body>
+</html>

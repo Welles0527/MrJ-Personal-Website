@@ -10,6 +10,7 @@ type BibleBook = {
   title: string;
   shortName: string;
   chapters: number;
+  author?: { name: string; status: string; label: string };
   testament: '旧约' | '新约';
 };
 
@@ -240,6 +241,8 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
   const searchResults = get<HTMLElement>('[data-search-results]');
   const mobileSearchResults = root.querySelector<HTMLElement>('[data-mobile-search-results]');
   const currentTitle = get<HTMLElement>('[data-current-title]');
+  const currentAuthor = get<HTMLElement>('[data-current-author]');
+  const authorStatus = get<HTMLElement>('[data-author-status]');
   const lastRead = get<HTMLElement>('[data-last-read]');
   const bookmarkList = get<HTMLElement>('[data-bookmark-list]');
   const bookmarkSectionList = root.querySelector<HTMLElement>('[data-bookmark-section-list]');
@@ -1173,6 +1176,10 @@ export function mountBibleReader(root: HTMLElement, data: BibleData) {
     const updateLastRead = options.updateLastRead ?? true;
     const book = currentBookInfo();
     currentTitle.textContent = `${book.title} ${currentChapter}`;
+    const { author } = book;
+    currentAuthor.textContent = author && author.status !== 'unknown' ? `作者 · ${author.name}` : '';
+    authorStatus.dataset.authorStatus = author?.status ?? 'unknown';
+    authorStatus.textContent = author?.label ?? '作者未明';
     if (loadedCloudOwner === session?.uid || params.has('book')) updateUrl(targetVerse);
 
     if (!sample) {
