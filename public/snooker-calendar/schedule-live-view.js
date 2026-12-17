@@ -9,15 +9,12 @@
   state.matchPlayerByEvent ||= Object.create(null);
   const todayInBeijing = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai',
     year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const matchFilters = date => {
-    const dayLabel = !date ? '全部日期' : date === todayInBeijing() ? '今日' : '当日';
-    return [
-      { id: 'all', label: `${dayLabel}赛事` },
-      { id: 'live', label: '进行中' },
-      { id: 'upcoming', label: '即将开始' },
-      { id: 'ended', label: '已结束' },
-    ];
-  };
+  const matchFilters = [
+    { id: 'all', label: '全部' },
+    { id: 'unfinished', label: '未结束' },
+    { id: 'ended', label: '已结束' },
+  ];
+  const unfinished = status => ['live', 'suspended', 'upcoming', 'postponed'].includes(status);
   const matchDateRange = (start, end) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '') || !/^\d{4}-\d{2}-\d{2}$/.test(end || '')) return [];
     const first = Date.parse(`${start}T00:00:00Z`);
@@ -40,7 +37,8 @@
 
   const applyMatchFilter = (panel, selected, query = '', date = '', playerName = '') => {
     const matches = [...panel.querySelectorAll('.knockout-match,.match-fixture')];
-    const revealFilteredDay = Boolean(selected === 'upcoming' || query || playerName || (date && date !== todayInBeijing()));
+    const revealFilteredDay = Boolean(selected !== 'all' || query || playerName || !date || date !== todayInBeijing());
+    const counts = { all: 0, unfinished: 0, ended: 0 };
     matches.forEach(match => {
       const earlier = match.closest('.earlier-matches');
       if (earlier && date === todayInBeijing() && selected === 'all' && !query && !playerName) {
@@ -49,14 +47,22 @@
       }
       const rawStatus = match.dataset.matchStatus;
       const statusMatches = selected === 'all' || (selected === 'ended' && rawStatus === 'ended') ||
-        (selected === 'live' && ['live', 'suspended'].includes(rawStatus)) ||
-        (selected === 'upcoming' && rawStatus === 'upcoming');
+        (selected === 'unfinished' && unfinished(rawStatus));
       const matchNames = normalizeQuery(match.dataset.matchSearch);
       const nameMatches = !query || matchNames.includes(normalizeQuery(query));
       const playerAliases = [playerName, playerMeta[playerName]?.[0]].filter(Boolean);
       const playerMatches = !playerName || playerAliases.some(name => matchNames.includes(normalizeQuery(name)));
       const dateMatches = !date || match.dataset.matchDate === date;
-      match.classList.toggle('match-filter-hidden', !(statusMatches && nameMatches && playerMatches && dateMatches));
+      const included = nameMatches && playerMatches && dateMatches;
+      if (included) {
+        counts.all++;
+        if (rawStatus === 'ended') counts.ended++;
+        if (unfinished(rawStatus)) counts.unfinished++;
+      }
+      match.classList.toggle('match-filter-hidden', !(statusMatches && included));
+    });
+    panel.querySelectorAll('[data-match-filter]').forEach(button => {
+      button.querySelector('b').textContent = counts[button.dataset.matchFilter];
     });
     panel.querySelectorAll('.knockout-round,.inline-bracket-round').forEach(round => {
       const roundMatches = [...round.querySelectorAll('.knockout-match,.match-fixture')];
@@ -66,7 +72,7 @@
     panel.querySelectorAll('.later-matches').forEach(section => {
       const rows = [...section.querySelectorAll('.knockout-match,.match-fixture')];
       const found = rows.some(match => !match.classList.contains('match-filter-hidden'));
-      section.classList.toggle('match-filter-hidden', !['all', 'upcoming'].includes(selected) || (date && !found));
+      section.classList.toggle('match-filter-hidden', !['all', 'unfinished'].includes(selected) || (date && !found));
       if (revealFilteredDay) {
         section.open = found;
         if (found) section.dataset.matchFilterAutoOpened = 'true';
@@ -102,23 +108,6 @@
       !match.closest('.later-matches.match-filter-hidden,.earlier-matches.match-filter-hidden') &&
       (!match.closest('details') || match.closest('details').open));
     panel.querySelector('.match-filter-empty')?.classList.toggle('match-filter-hidden', visible);
-  };
-  const updateMatchFilterButtons = (panel, selectedDate) => {
-    const filters = matchFilters(selectedDate);
-    const dateMatches = [...panel.querySelectorAll('.knockout-match,.match-fixture')]
-      .filter(match => !selectedDate || match.dataset.matchDate === selectedDate);
-    const counts = {
-      all: dateMatches.length,
-      ended: dateMatches.filter(match => match.dataset.matchStatus === 'ended').length,
-      live: dateMatches.filter(match => ['live', 'suspended'].includes(match.dataset.matchStatus)).length,
-      upcoming: dateMatches.filter(match => match.dataset.matchStatus === 'upcoming').length,
-    };
-    panel.querySelectorAll('[data-match-filter]').forEach(button => {
-      const filter = filters.find(item => item.id === button.dataset.matchFilter);
-      if (filter) button.childNodes[0].textContent = filter.label;
-      const count = button.querySelector('b');
-      if (count) count.textContent = counts[button.dataset.matchFilter] ?? 0;
-    });
   };
   const normalizeName = value => String(value || '')
     .replace(/[’‘]/g, "'")
@@ -298,28 +287,19 @@
     const content = template.content.querySelector('.knockout-chart,.inline-bracket-rounds');
     const panel = template.content.querySelector('.inline-bracket');
     const allMatches = panel ? [...panel.querySelectorAll('.knockout-match,.match-fixture')] : [];
-    const matches = allMatches.filter(match => !match.closest('.earlier-matches'));
-    if (content && matches.some(match => match.dataset.matchFilterStatus)) {
+    if (content && allMatches.some(match => match.dataset.matchFilterStatus)) {
       const selected = state.matchFilterByEvent[eventId] || 'all';
       const query = state.matchSearchByEvent[eventId] || '';
       const selectedPlayer = state.matchPlayerByEvent[eventId] || '';
       const matchDates = [...new Set(allMatches.map(match => match.dataset.matchDate).filter(Boolean))].sort();
       const calendarDates = event.type === 'qualifier' ? [] : matchDateRange(event.start, event.end);
-      const availableDates = calendarDates.length ? calendarDates : matchDates;
+      const availableDates = [...new Set([...calendarDates, ...matchDates])].sort();
       const today = todayInBeijing();
       const savedDate = state.matchDateByEvent[eventId];
       const defaultAllDates = panel.hasAttribute('data-default-all-dates') && (!state.championsMatchDateSelected || savedDate === '');
-      const selectedDate = defaultAllDates || (selectedPlayer && !savedDate) ? '' : availableDates.includes(savedDate) ? savedDate :
+      const selectedDate = savedDate === '' || (defaultAllDates && !savedDate) || (selectedPlayer && !savedDate) ? '' : availableDates.includes(savedDate) ? savedDate :
         availableDates.includes(today) ? today : availableDates[0] || today;
       state.matchDateByEvent[eventId] = selectedDate;
-      const datedMatches = allMatches.filter(match => !selectedDate || match.dataset.matchDate === selectedDate);
-      const counts = {
-        all: datedMatches.length,
-        ended: datedMatches.filter(match => match.dataset.matchStatus === 'ended').length,
-        live: datedMatches.filter(match => ['live', 'suspended'].includes(match.dataset.matchStatus)).length,
-        upcoming: datedMatches.filter(match => match.dataset.matchStatus === 'upcoming').length,
-      };
-      const filters = matchFilters(selectedDate);
       const calendar = document.createElement('div');
       calendar.className = 'match-date-calendar';
       calendar.setAttribute('role', 'group');
@@ -372,8 +352,8 @@
       bar.className = 'match-status-filters';
       bar.setAttribute('role', 'group');
       bar.setAttribute('aria-label', '比赛状态筛选');
-      bar.innerHTML = `<span>筛选</span>${filters.map(filter =>
-        `<button type="button" data-match-filter="${filter.id}" aria-pressed="${selected === filter.id}">${filter.label}<b>${counts[filter.id]}</b></button>`).join('')}`;
+      bar.innerHTML = `<span>筛选</span>${matchFilters.map(filter =>
+        `<button type="button" data-match-filter="${filter.id}" aria-pressed="${selected === filter.id}">${filter.label}<b></b></button>`).join('')}`;
       rankedPlayerFilters.querySelector('.match-player-menu').prepend(searchFilters);
       controls.append(bar, rankedPlayerFilters);
       const empty = document.createElement('p');
@@ -423,13 +403,14 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       const id = drawButton.dataset.matchBracket;
+      if (state.matchViewByEvent) state.matchViewByEvent[id] = 'matches';
       const favoritesOpen = state.nav === 'favorites' && drawButton.closest('details')?.open;
       state.matchBracketByEvent[id] = !drawButton.closest('.inline-bracket')?.querySelector('.bracket-stage');
       render();
       if (favoritesOpen) document.querySelector('.details-list')?.closest('details')?.setAttribute('open', '');
       return;
     }
-    document.querySelectorAll('.match-player-filters[open]').forEach(picker => {
+    document.querySelectorAll('.match-player-filters[open],.schedule-date-picker[open]').forEach(picker => {
       if (!picker.contains(target)) picker.open = false;
     });
     const navigation = target?.closest('[data-nav="schedule"]');
@@ -483,7 +464,8 @@
         });
         panel.querySelectorAll('[data-match-filter]').forEach(button =>
           button.setAttribute('aria-pressed', String(button.dataset.matchFilter === 'all')));
-        updateMatchFilterButtons(panel, selectedDate);
+        const picker = dateButton.closest('.schedule-date-picker');
+        if (picker) picker.open = false;
         applyMatchFilter(panel, 'all', state.matchSearchByEvent[eventId] || '', selectedDate,
           state.matchPlayerByEvent[eventId] || '');
       }
@@ -508,7 +490,7 @@
           picker.querySelector('summary').textContent = selectedPlayer ? playerMeta[selectedPlayer]?.[0] || selectedPlayer : '选择球员';
           picker.querySelectorAll('.match-player-option,.match-player-group').forEach(item => item.hidden = false);
         }
-        const search = panel.querySelector('[data-match-search]');
+        const search = panel.querySelector('input[data-match-search]');
         if (search) search.value = '';
         panel.querySelectorAll('[data-match-player]').forEach(button =>
           button.setAttribute('aria-pressed', String(button.dataset.matchPlayer === selectedPlayer)));
@@ -519,7 +501,6 @@
         });
         panel.querySelectorAll('[data-match-filter]').forEach(button =>
           button.setAttribute('aria-pressed', String(button.dataset.matchFilter === 'all')));
-        updateMatchFilterButtons(panel, '');
         applyMatchFilter(panel, 'all', '', '', selectedPlayer);
       }
       return;
@@ -569,7 +550,7 @@
 
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    document.querySelectorAll('.match-player-filters[open]').forEach(picker => {
+    document.querySelectorAll('.match-player-filters[open],.schedule-date-picker[open]').forEach(picker => {
       picker.open = false;
       picker.querySelector('summary').focus();
     });
@@ -582,7 +563,7 @@
     const eventId = panel?.dataset.inlineEventId;
     if (!panel || !eventId) return;
     state.matchSearchByEvent[eventId] = input.value;
-    const picker = input.closest('.match-player-filters');
+    const picker = panel.querySelector('.match-player-filters');
     if (picker) {
       state.matchPlayerByEvent[eventId] = '';
       picker.querySelector('summary').textContent = input.value ? '搜索球员' : '选择球员';

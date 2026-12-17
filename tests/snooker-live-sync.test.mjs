@@ -256,3 +256,48 @@ test('live score persists when the calendar and auxiliary sources are unavailabl
   assert.equal(saved.events.uk.matches[0].homeScore, 5);
   assert.ok(saved.failures.source);
 });
+
+test('completed matches keep their first result confirmation across both cloud refresh paths', async () => {
+  const uuid = '0927fcad-18aa-4b62-bea9-2fdf915d15f5';
+  const official = payload([
+    match('archive', 'Completed'),
+    match('first', 'Live', { fixtureNumber: 2 }),
+    match('second', 'Scheduled', { fixtureNumber: 3 }),
+  ]);
+  official.data.id = uuid;
+  let saved;
+  const db = { createCollection: async () => {}, collection: () => ({ doc: () => ({
+    get: async () => ({ data: saved ? [{ snapshot: saved }] : [] }), set: async value => { saved = value.snapshot; }
+  }) }) };
+  const fetchImpl = async input => {
+    const url = String(input);
+    if (url.endsWith('/snooker-calendar/index.html')) return { ok: true,
+      text: async () => "add('shenzhen','深圳公开赛','Shenzhen Open','09-28','10-04','ranking');" };
+    if (url.includes('rankings.') || url.includes('/147s/')) return { ok: false, status: 503 };
+    return { ok: true, json: async () => url.endsWith(uuid) ? official : { data: [{ ...entry, id: uuid }] } };
+  };
+  const poll = async minutes => {
+    await cloudSync.refreshSnookerScores(db, { now: new Date(+now + minutes * 60000), fetchImpl });
+    assert.ok(saved.events.shenzhen, JSON.stringify(saved.failures));
+    return Object.fromEntries(saved.events.shenzhen.matches.map(row => [row.id, row]));
+  };
+  const [, first, second] = official.data.attributes.matches;
+  assert.equal((await poll(0)).archive.resultConfirmedAt, undefined);
+  first.status = 'Completed';
+  const initial = await poll(5);
+  assert.equal(initial.first.resultConfirmedAt, '2026-09-28T09:05:00.000Z');
+  second.status = 'Completed';
+  second.endDateTime = '2026-09-28 09:07:22';
+  const next = await poll(10);
+  assert.equal(next.first.resultConfirmedAt, initial.first.resultConfirmedAt);
+  assert.equal(next.second.endedAt, '2026-09-28T09:07:22.000Z');
+  assert.equal(next.second.resultConfirmedAt, '2026-09-28T09:10:00.000Z');
+  assert.equal(next.archive.resultConfirmedAt, undefined);
+  first.status = 'Live';
+  assert.equal((await poll(15)).first.resultConfirmedAt, undefined);
+  first.status = 'Completed';
+  // On the following UTC day, refresh by tournament discovery, not the fast path.
+  const rechecked = await poll(24 * 60);
+  assert.equal(rechecked.first.resultConfirmedAt, '2026-09-29T09:00:00.000Z');
+  assert.equal(rechecked.second.resultConfirmedAt, next.second.resultConfirmedAt);
+});

@@ -93,6 +93,8 @@ const normalizeTournament = (id, tournament, fetchedAt) => {
       }
       const startsAt = match.startDateTime ? `${match.startDateTime.replace(" ", "T")}Z` : null;
       if (startsAt && !Number.isFinite(Date.parse(startsAt))) throw new Error("Invalid WST start time");
+      const end = match.status === 'Completed' && (match.endDateTime || match.endedAt || match.completedAt);
+      const endedAt = typeof end === 'string' && Date.parse(end.replace(' ', 'T').replace(/(T[\d:.]+)$/, '$1Z'));
       return {
         id: match.matchID,
         round: match.round,
@@ -102,6 +104,8 @@ const normalizeTournament = (id, tournament, fetchedAt) => {
         homeScore: scores[0],
         awayScore: scores[1],
         startsAt,
+        ...(Number.isFinite(endedAt) && (!startsAt || endedAt >= Date.parse(startsAt))
+          ? { endedAt: new Date(endedAt).toISOString() } : {}),
         status: statusMap[match.status],
         sourceStatus: match.status,
         sourceDetail: match.statusMeta || null,
@@ -147,6 +151,24 @@ const requestText = async (url, fetchImpl) => {
 };
 
 const emptySnapshot = () => ({ version: 1, intervalMs: INTERVAL_MS, events: {}, failures: {} });
+
+// WST usually supplies only a start time. Record a transition once, never
+// assign the first import time to a whole archive of completed matches.
+function trackResults(previous, next) {
+  if (!previous || previous.source !== next.source) return next;
+  const before = new Map(previous.matches.map(match => [match.id, match]));
+  for (const match of next.matches) {
+    const old = before.get(match.id);
+    if (!old || match.status !== 'ended' || old.home !== match.home || old.away !== match.away) continue;
+    if (old.status === 'ended') {
+      if (old.endedAt && !match.endedAt) match.endedAt = old.endedAt;
+      if (old.resultConfirmedAt) match.resultConfirmedAt = old.resultConfirmedAt;
+    } else if (['live', 'suspended', 'upcoming'].includes(old.status)) {
+      match.resultConfirmedAt = next.fetchedAt;
+    }
+  }
+  return next;
+}
 
 async function readSnookerSnapshot(db) {
   try {
@@ -196,7 +218,7 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
       const result = normalizeTournament(id, payload, fetchedAt);
       const regression = drawTools.regression(event, result);
       if (regression || !result.matches.length) throw new Error(regression || 'Official fixtures missing');
-      next.events[id] = result;
+      next.events[id] = trackResults(event, result);
       refreshed.add(id);
     } catch (error) {
       next.failures[id] = { checkedAt: fetchedAt, message: error.message };
@@ -249,7 +271,7 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
         if (!result.matches.length && previousEvent?.matches.length) throw new Error('WST 尚未返回原有场次，保留上次记录并重试');
         const regression = drawTools.regression(previousEvent, result);
         if (regression) throw new Error(regression);
-        next.events[event.id] = result;
+        next.events[event.id] = trackResults(previousEvent, result);
         delete next.failures[event.id];
       } catch (error) {
         next.failures[event.id] = { checkedAt: fetchedAt, message: error.message };

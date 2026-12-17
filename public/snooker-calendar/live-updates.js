@@ -8,6 +8,33 @@
   let usingFallback = true;
   let rankingSnapshot = null;
   let rankingFailed = false;
+  // A tab can see a result directly from WST before the next cloud poll.
+  // Only time changes witnessed while the tab is open, never the initial load.
+  const observedResults = new Map();
+  function observeResults(next) {
+    if (!lastPayload) return;
+    const observedAt = Date.now();
+    for (const [id, event] of Object.entries(next.events)) {
+      const previous = snapshot?.events?.[id];
+      if (!previous || previous === event || previous.source !== event.source) continue;
+      const before = new Map(previous.matches.map(match => [match.id, match]));
+      for (const match of event.matches) {
+        const old = before.get(match.id);
+        if (!old || match.status !== 'ended' || old.home !== match.home || old.away !== match.away) {
+          observedResults.delete(match.id);
+        } else if (['live', 'suspended', 'upcoming'].includes(old.status) && !match.resultConfirmedAt && !match.endedAt) {
+          observedResults.set(match.id, observedAt);
+        }
+      }
+    }
+  }
+  function resultTime(match) {
+    if (match.status !== 'ended') return '';
+    const end = Date.parse(match.endedAt) || Date.parse(match.completedAt);
+    const confirmed = Math.min(Date.parse(match.resultConfirmedAt) || Infinity, observedResults.get(match.id) || Infinity);
+    if (Number.isFinite(end)) return `data-match-end="${end}"`;
+    return Number.isFinite(confirmed) ? `data-match-confirmed="${confirmed}"` : '';
+  }
   function applyRankings(data) {
     if (!data?.rankings?.players?.length) return;
     if (rankingSnapshot && data.rankings.fetchedAt < rankingSnapshot.fetchedAt) return;
@@ -342,15 +369,70 @@
     }
     return { ...data, matches };
   };
+  const showDraw = (id, info) => state.matchBracketByEvent[id] ?? (state.nav !== 'schedule' && !info.hasGroups);
+  const drawFilters = new Map();
+  function filterDraw(id, layout) {
+    const { rounds, slots, links, count } = layout;
+    const times = new Map();
+    for (const match of slots.flat()) {
+      if (match?.id && !match.drawPlaceholder && Number.isFinite(Date.parse(match.startsAt))) {
+        times.set(match, new Date(Date.parse(match.startsAt) + 8 * 3600000).toISOString().slice(0, 16));
+      }
+    }
+    const dates = [...new Set([...times.values()].map(value => value.slice(0, 10)))].sort();
+    const saved = drawFilters.get(id) || {};
+    const day = dates.includes(saved.day) ? saved.day : '';
+    const clocks = [...new Set([...times.values()].filter(value => value.startsWith(day)).map(value => value.slice(11)))].sort();
+    const clock = clocks.includes(saved.clock) ? saved.clock : '';
+    const options = (key, values, selected, reset) => ['', ...values].map(value =>
+      `<button type="button" data-draw-filter="${key}" value="${value}" aria-pressed="${value === selected}">${value ? key === 'day' ? value.slice(5).replace('-', '/') : value : reset}</button>`).join('');
+    const filters = dates.length ? `<div class="draw-filters" aria-label="按北京时间筛选对阵">
+      <div>${options('day', dates, day, '全部日期')}</div>
+      <div>${options('clock', clocks, clock, '全部时段')}</div></div>` : '';
+    const columns = rounds.map((_, round) => ({
+      round, rows: slots[round].map((match, slot) => ({ match, slot, y: bracketCenter(round, slot), children: [] })),
+    }));
+    if (!day && !clock) return { filters, columns, count };
+
+    // Keep only original edges whose two endpoints survived the time filter.
+    const visible = columns.map(column => ({ ...column, rows: column.rows.filter(({ match }) => {
+      const time = times.get(match);
+      return time && time.startsWith(day) && (!clock || time.slice(11) === clock);
+    }) })).filter(column => column.rows.length);
+    const nodes = new Map();
+    visible.forEach((column, index) => column.rows.forEach(row => {
+      row.column = index;
+      nodes.set(`${column.round}:${row.slot}`, row);
+    }));
+    const edges = [];
+    for (const { round, slot, side } of links) {
+      const child = nodes.get(`${round}:${slot * 2 + side}`);
+      const parent = nodes.get(`${round + 1}:${slot}`);
+      if (!child || !parent) continue;
+      parent.children.push(child);
+      child.parent = parent;
+      edges.push({ child, parent });
+    }
+    let leaves = 0;
+    const place = row => {
+      row.y = row.children.length ? row.children.map(place).reduce((sum, y) => sum + y, 0) / row.children.length :
+        bracketCenter(0, leaves++);
+      return row.y;
+    };
+    for (const row of nodes.values()) if (!row.parent) place(row);
+    return { filters, columns: visible, edges, count: leaves };
+  }
   const draw = (event, data) => {
     const layout = window.CueDrawModel?.layout(confirmedMatches(event, data));
     if (!layout) return previousBracket(event);
-    const { rounds, slots, count } = layout;
-    const paths = layout.links.map(({ round, slot, side }) => {
+    const { filters, columns, edges, count } = filterDraw(event.id, layout);
+    const line = (round, from, to) => {
       const x = round * 228 + 190, middle = x + 19, next = (round + 1) * 228;
-      return `M ${x} ${bracketCenter(round, slot * 2 + side)} H ${middle} V ${bracketCenter(round + 1, slot)} H ${next}`;
-    });
-    const width = (rounds.length - 1) * 228 + 190, height = count * 76;
+      return `M ${x} ${from} H ${middle} V ${to} H ${next}`;
+    };
+    const paths = edges ? edges.map(({ child, parent }) => line(child.column, child.y, parent.y)) :
+      layout.links.map(({ round, slot, side }) => line(round, bracketCenter(round, slot * 2 + side), bracketCenter(round + 1, slot)));
+    const width = (columns.length - 1) * 228 + 190, height = count * 76;
     const card = match => {
       if (!match) return '<article class="bracket-match bracket-missing"><span>对阵待公布</span></article>';
       if (match.directEntry) return `<article class="bracket-match bracket-missing"><span>${escape(player(match.entrant))}</span><span>首轮轮空 · 直接进入下一轮</span></article>`;
@@ -368,7 +450,7 @@
         [match.home, match.homeScore], [match.away, match.awayScore],
       ].map(([name, score]) => `<div class="bracket-player ${name === winner ? 'won' : ''}"><span>${escape(player(name))}</span><b>${match.walkoverWinner ? name === winner ? '晋级' : match.advancementReason === 'bye' ? '轮空' : '退赛' : scored ? escape(score ?? '—') : '—'}</b></div>`).join('')}</article>`;
     };
-    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong><button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button></div><div class="bracket-scroll"><div class="bracket-stage" style="width:${width}px;height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${rounds.map((round, index) => `<section class="bracket-round" style="left:${index * 228}px"><h4>${escape(roundName(layout.labels[index]))}</h4>${slots[index].map((match, slot) => `<div class="bracket-slot" style="top:${bracketCenter(index, slot)}px">${card(match)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">${layout.completeTree ? '' : '仅展示官方已公布轮次 · '}对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）${snapshot?.failures?.[event.id] ? ' · 官方数据暂不完整，保留上次对阵并重试' : ''}</p></section>`;
+    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong><button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button></div>${filters}<div class="bracket-scroll"><div class="bracket-stage${edges ? ' draw-filtered' : ''}" style="width:${width}px;height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${columns.map(({round, rows}, index) => `<section class="bracket-round" style="left:${index * 228}px"><h4>${escape(roundName(layout.labels[round]))}</h4>${rows.map(({ match, y }) => `<div class="bracket-slot" style="top:${y}px">${card(match)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">${layout.completeTree ? '' : '仅展示官方已公布轮次 · '}对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）${snapshot?.failures?.[event.id] ? ' · 官方数据暂不完整，保留上次对阵并重试' : ''}</p></section>`;
   };
   inlineBracket = event => {
     const stored = snapshot?.events?.[event.id];
@@ -377,8 +459,7 @@
     const info = drawInfo(event, data);
     const drawAvailable = info?.state === 'ready';
     const champions = event.id === 'champions';
-    const drawSelected = state.matchBracketByEvent[event.id];
-    if (drawAvailable && (info.hasGroups ? drawSelected === true : drawSelected !== false)) return draw(event, data);
+    if (drawAvailable && showDraw(event.id, info)) return draw(event, data);
     if (!data?.matches?.length) {
       if (!resultsPage) return previousBracket(event);
       const rows = (event.result?.length ? event.result : event.matches || []).map((row, index) => ({ row, index })).filter(({ row }) =>
@@ -445,7 +526,7 @@
       const homeScore = !scored || match.homeScore == null ? '–' : match.homeScore;
       const awayScore = !scored || match.awayScore == null ? '–' : match.awayScore;
       const searchNames = `${match.home} ${player(match.home)} ${match.away} ${player(match.away)}`;
-      return `<article class="inline-bracket-match match-fixture ${inProgress ? 'match-live' : ''}" data-live-match="${escape(match.id)}"
+      return `<article class="inline-bracket-match match-fixture ${inProgress ? 'match-live' : ''}" data-live-match="${escape(match.id)}" ${resultTime(match)}
         data-match-status="${escape(match.status)}" data-match-filter-status="${matchFilterStatus(match)}"
         data-match-date="${match.startsAt ? localDay(match.startsAt) : ''}" data-match-search="${escape(searchNames)}" data-score="${homeScore}–${awayScore}">
         <div class="match-when"><strong>${when ? escape(when.clock) : '待定'}</strong>
@@ -473,7 +554,7 @@
       const homeScore = scored && match.homeScore != null ? match.homeScore : '–';
       const awayScore = scored && match.awayScore != null ? match.awayScore : '–';
       const searchNames = `${match.home} ${player(match.home)} ${match.away} ${player(match.away)}`;
-      return `<article class="knockout-match" data-live-match="${escape(match.id)}" data-match-status="${escape(match.status)}" data-match-filter-status="${matchFilterStatus(match)}"
+      return `<article class="knockout-match" data-live-match="${escape(match.id)}" ${resultTime(match)} data-match-status="${escape(match.status)}" data-match-filter-status="${matchFilterStatus(match)}"
         data-match-date="${match.startsAt ? localDay(match.startsAt) : ''}" data-match-search="${escape(searchNames)}" data-score="${homeScore}–${awayScore}">
         <div class="knockout-match-meta"><span>第 ${escape(match.number || '—')} 场 · ${when ? escape(`${when.date} ${when.clock}`) : '时间待公布'}</span>
         ${match.status === 'ended' ? '' : `<strong>${escape(labels[match.status] || '待确认')}</strong>`}</div>
@@ -520,6 +601,14 @@
   let detailEventId = null;
   showDetail = id => { detailEventId = id; previousDetail(id); };
   document.addEventListener('click', event => {
+    const filter = event.target.closest('[data-draw-filter]');
+    if (filter) {
+      const id = filter.closest('.inline-bracket').dataset.inlineEventId;
+      const { day = '' } = drawFilters.get(id) || {};
+      drawFilters.set(id, filter.dataset.drawFilter === 'day' ? { day: filter.value } : { day, clock: filter.value });
+      refreshView();
+      return;
+    }
     const link = event.target.closest('[data-event-progress]');
     if (!link) return;
     event.preventDefault();
@@ -555,7 +644,7 @@
       health[id] = { state: info?.state || 'error', reason: info?.reason || (!info ? '签表模型加载失败，正在重试' : ''),
         fetchedAt: data.fetchedAt, matches: info?.matches?.length || 0, source: data.source };
       const panel = document.querySelector(`[data-inline-event-id="${id}"]`);
-      const expected = info?.state === 'ready' && (info.hasGroups ? state.matchBracketByEvent[id] === true : state.matchBracketByEvent[id] !== false);
+      const expected = info?.state === 'ready' && showDraw(id, info);
       if (panel && state.expandedEvent === id && expected && !panel.querySelector('.bracket-stage')) {
         health[id].state = 'error';
         health[id].reason = '官方已有正赛对阵，但页面签表缺失';
@@ -661,7 +750,9 @@
         const payload = JSON.stringify(cloudData);
         const oldFailure = readFailed;
         readFailed = false;
-        snapshot = window.CueScoreCache?.merge(cloudData, snapshot) || cloudData;
+        const next = window.CueScoreCache?.merge(cloudData, snapshot) || cloudData;
+        observeResults(next);
+        snapshot = next;
         usingFallback = false;
         if (payload !== lastPayload || oldFailure || changedDay || Object.values(window.CUE_DRAW_HEALTH || {}).some(info => info.state === 'error')) {
           lastPayload = payload;
