@@ -1,0 +1,3648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141215">
+<link rel="icon" href="data:,">
+<title>J审美收藏</title>
+<style>
+@font-face {
+  font-family: JSerif;
+  src: url('./j-serif.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --ink: #f5f6f8;
+  --black: #141214;
+  --sheet: #141215;
+  --panel: #302f33;
+  --active: #464c55;
+  --secondary: #636d79;
+  --outline: #7f8995;
+  --muted: #9ea7b3;
+  --accent: #c2c7cf;
+  --rail: clamp(190px, 14vw, 224px);
+  --serif: JSerif, 'Songti SC', 'Noto Serif CJK SC', SimSun, serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --display: Georgia, 'Times New Roman', var(--serif);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 30px;
+}
+body {
+  margin: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  font: 16px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  font: normal 1em/1.35 var(--display);
+  letter-spacing: 0.025em;
+}
+button,
+a {
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+button,
+a,
+input,
+textarea,
+select {
+  transition:
+    background 0.16s,
+    color 0.16s,
+    box-shadow 0.16s,
+    opacity 0.2s,
+    transform 0.2s;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--outline);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+button:hover {
+  color: white;
+}
+img,
+video {
+  display: block;
+  max-width: 100%;
+  object-fit: cover;
+}
+svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  vertical-align: middle;
+}
+[hidden],
+#mobile,
+#overlay {
+  display: none !important;
+}
+.field,
+textarea,
+select {
+  background: var(--panel);
+  border: none;
+  border-radius: 10px;
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 15px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+textarea {
+  resize: vertical;
+  min-height: 108px;
+  line-height: 1.8;
+}
+select {
+  appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+}
+label {
+  display: block;
+  font-size: 14px;
+  line-height: 1.7;
+}
+label :is(input, textarea, select) {
+  margin-top: 6px;
+}
+#rail {
+  width: var(--rail);
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: var(--black);
+  border-right: 1px solid #302f3380;
+  display: flex;
+  flex-direction: column;
+  padding: 25px clamp(14px, 1.35vw, 22px) 24px;
+  z-index: 8;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.brand {
+  align-self: flex-start;
+  margin: 0 0 40px 8px;
+  gap: 6px;
+  color: var(--ink);
+}
+.brand:hover {
+  opacity: 0.78;
+}
+.brand span {
+  font: 600 clamp(20px, 1.45vw, 23px)/1.35 var(--serif);
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+.monogram {
+  display: inline-block;
+  position: relative;
+  font:
+    italic 38px/40px Georgia,
+    serif;
+  width: 34px;
+  text-align: center;
+}
+.monogram::after {
+  content: '✦';
+  font:
+    11px/1 Georgia,
+    serif;
+  position: absolute;
+  top: 3px;
+  right: 0;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  border-radius: 100px;
+  padding: 11px 22px;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--black);
+  background: var(--accent);
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.action:hover {
+  background: #e4e7eb;
+  color: var(--black);
+}
+.action.leaf {
+  background: var(--accent);
+  color: var(--black);
+}
+.action.leaf:hover {
+  background: #e4e7eb;
+  color: var(--black);
+}
+.action.soft {
+  background: var(--panel);
+  color: var(--ink);
+}
+.action.soft:hover {
+  background: var(--active);
+}
+.side {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  font: 17px/1.45 var(--serif);
+  letter-spacing: 0.02em;
+  padding: 11px 17px;
+  gap: 15px;
+  border-radius: 25px;
+}
+
+.side svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.6;
+}
+.side.active {
+  color: white;
+  background: var(--active);
+}
+.side:not(.active):hover {
+  background: var(--panel);
+  color: var(--ink);
+}
+.side span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.side.add {
+  background: var(--accent);
+  color: var(--black);
+}
+.side.add:hover {
+  background: #e4e7eb;
+}
+.navlist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.rail-project {
+  margin-top: 34px;
+}
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 11px 8px 14px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.rail-head button:last-child {
+  font-size: 17px;
+}
+.project-side {
+  font: 14px var(--sans);
+  min-height: 40px;
+  padding: 9px 13px;
+  gap: 12px;
+}
+.project-side svg {
+  width: 17px;
+  color: var(--muted);
+}
+.project-side.active svg {
+  color: inherit;
+}
+.account {
+  margin-top: auto;
+  padding: 26px 0 0;
+  display: grid;
+  gap: 4px;
+}
+.account .side {
+  font-size: 15px;
+  text-decoration: none;
+  gap: 12px;
+  color: var(--accent);
+  padding: 9px 14px;
+  min-height: 42px;
+}
+
+#shell {
+  margin-left: var(--rail);
+}
+#app {
+  max-width: 1860px;
+  margin: auto;
+  container-type: inline-size;
+  --pad: 4.3cqw;
+}
+#mobile {
+  background: var(--sheet);
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: clamp(132px, 13.8cqw, 204px);
+  background: linear-gradient(106deg, var(--active), var(--panel) 72%);
+  clip-path: shape(from 0 0, line to 100% 0, line to 100% 94%, curve to 0 98% with 61% 108% / 40% 87%, close);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: clamp(461px, 48.5%, 710px);
+  max-width: 100%;
+  background: var(--secondary) url('./header.webp') center 62% / cover no-repeat;
+  background-blend-mode: luminosity;
+  mask-image: linear-gradient(to right, transparent, black 34%);
+}
+.hero-copy {
+  margin: 0 0 1cqw var(--pad);
+  color: white;
+}
+.hero h1 {
+  font-size: clamp(31px, 3.45cqw, 53px);
+  line-height: 1.27;
+  letter-spacing: .07em;
+  margin: 0 0 10px;
+}
+.hero p {
+  font: clamp(14px, 1.28cqw, 19px) var(--serif);
+  letter-spacing: .14em;
+  color: #e4e7eb;
+}
+@media (max-width: 1070px) {
+  .hero::before { width: min(68%, 460px); }
+}
+@media (max-width: 820px) {
+  .hero { height: clamp(115px, 19cqw, 146px); }
+  .hero h1 { font-size: clamp(25px, 4.4cqw, 36px); }
+}
+@media (max-width: 650px) {
+  .hero { height: clamp(100px, 26cqw, 124px); }
+  .hero::before { width: 66%; background-position: 60% center; }
+  .hero p { font-size: clamp(11px, 2.8cqw, 14px); letter-spacing: .025em; }
+  .hero h1 { font-size: clamp(22px, 5.6cqw, 30px); margin-bottom: 6px; }
+}
+.collection {
+  --gap: clamp(18px, 2.25cqw, 36px);
+  padding: 0 var(--gap) 100px;
+}
+.library-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--sheet);
+  padding-top: 14px;
+}
+.searchline {
+  width: clamp(390px, 33vw, 560px);
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  margin: 0 auto 22px;
+  position: relative;
+  right: calc(var(--rail) * 0.4);
+  border-radius: 28px;
+  padding: 0 5px 0 19px;
+  background: var(--panel);
+}
+.searchline:focus-within {
+  box-shadow: 0 0 0 1px var(--outline);
+}
+.searchline input {
+  flex: 1;
+  padding: 10px 0;
+  min-width: 0;
+  height: 44px;
+  font: 16px var(--sans);
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+.searchline input::placeholder {
+  color: var(--muted);
+}
+.searchline input:placeholder-shown + button {
+  display: none;
+}
+.searchline button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.searchline button:hover {
+  background: var(--panel);
+}
+.searchline [data-cmd='clear'] {
+  color: var(--muted);
+}
+.searchline [data-cmd='clear'] svg {
+  width: 16px;
+}
+.library-head .titlebar {
+  margin: 0 0 14px;
+  flex-wrap: wrap;
+}
+.library-head .titlebar h1 {
+  font-size: clamp(24px, 2.15cqw, 34px);
+}
+.library-head .titlebar .action {
+  padding: 9px 16px;
+}
+.library-head .titlebar .actions {
+  gap: 14px;
+}
+.filter-line,
+.tabs,
+.categories,
+.filter-options {
+  display: flex;
+  align-items: center;
+}
+.filter-line {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--panel);
+  padding: 0 0 13px;
+  gap: 8px;
+}
+.tabs {
+  gap: 4px;
+}
+.tab,
+.filter-menu summary,
+.category {
+  font: 17px/1.4 var(--serif);
+  white-space: nowrap;
+  padding: 9px 17px;
+  border-radius: 24px;
+}
+.tab,
+.category {
+  color: var(--accent);
+}
+.tab:hover,
+.filter-menu summary:hover {
+  background: var(--panel);
+  color: white;
+}
+.tab.on {
+  background: var(--panel);
+  color: white;
+  font-weight: 600;
+}
+.filter-menu {
+  position: relative;
+  margin-left: auto;
+}
+.filter-menu summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 9px 12px;
+}
+.filter-menu summary::-webkit-details-marker {
+  display: none;
+}
+.filter-menu summary svg {
+  width: 18px;
+}
+.filter-menu[open] summary svg {
+  transform: rotate(180deg);
+}
+.filter-menu[open] summary,
+.filter-menu.applied summary {
+  color: white;
+  background: var(--active);
+}
+.filter-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 2;
+  padding: 18px 20px;
+  background: var(--sheet);
+  border: 1px solid var(--panel);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px #00000050;
+  width: min(356px, calc(100vw - 32px));
+  max-height: 52dvh;
+  overflow: auto;
+}
+.filter-panel h3 {
+  font: 16px var(--serif);
+  margin-bottom: 12px;
+}
+.filter-options {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.filter-options + h3 {
+  margin-top: 18px;
+}
+.filter-options button {
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 14px;
+  background: var(--panel);
+}
+.filter-options button.on {
+  background: var(--accent);
+  color: var(--sheet);
+}
+.filter-panel .row {
+  border-top: 1px solid var(--panel);
+  padding-top: 14px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+.filter-panel .action {
+  padding: 7px 18px;
+  font-size: 14px;
+}
+.category-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.categories {
+  gap: 12px;
+  overflow-x: auto;
+  padding: 16px 0;
+  scrollbar-width: none;
+  flex: 1;
+  overscroll-behavior-inline: contain;
+}
+.categories::-webkit-scrollbar {
+  display: none;
+}
+.category {
+  background: var(--panel);
+  border-radius: 9px;
+  font-size: 16px;
+  padding: 9px 16px;
+  flex: none;
+  max-width: 15em;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.category:hover {
+  color: white;
+  background: var(--active);
+}
+.category.on {
+  background: var(--accent);
+  color: var(--black);
+  font-weight: 600;
+}
+.category:focus-visible {
+  outline-offset: -2px;
+}
+.chip-arrow {
+  flex: none;
+  width: 30px;
+  height: 36px;
+  margin-left: 4px;
+}
+.chip-arrow.prev {
+  margin: 0 4px 0 0;
+}
+.chip-arrow svg {
+  transform: rotate(-90deg);
+}
+.chip-arrow.prev svg {
+  transform: rotate(90deg);
+}
+.collection-title {
+  display: flex;
+  align-items: baseline;
+  gap: .45em;
+  margin: 7px 0 18px;
+  font-size: clamp(23px, 2.4cqw, 35px);
+  letter-spacing: .045em;
+  overflow-wrap: anywhere;
+}
+.collection-title span { font: .56em var(--sans); color: var(--muted); }
+#results > .empty {
+  padding-top: clamp(45px, 8vh, 105px);
+}
+#results > .empty h3 {
+  font-size: 26px;
+}
+@media (max-width: 820px) {
+  .library-head {
+    padding-top: 5px;
+  }
+  .searchline {
+    width: min(540px, 100%);
+    margin-bottom: 18px;
+  }
+  #rail {
+    visibility: hidden;
+  }
+  .navopen #rail {
+    visibility: visible;
+  }
+  body.navopen {
+    overflow: hidden;
+  }
+  .navopen #shell {
+    pointer-events: none;
+  }
+}
+@media (max-width: 650px) {
+  .collection {
+    --gap: 4vw;
+  }
+  .tab,
+  .filter-menu summary {
+    padding: 8px clamp(7px, 2.55vw, 13px);
+    font-size: 15px;
+  }
+  .filter-menu summary {
+    gap: 2px;
+  }
+  .filter-menu summary svg {
+    width: 16px;
+  }
+  .filter-panel {
+    padding: 16px;
+  }
+  .filter-options button {
+    padding: 7px 11px;
+  }
+  .tabs {
+    gap: 0;
+  }
+  .searchline input {
+    height: 42px;
+  }
+  .filter-line {
+    padding-bottom: 11px;
+  }
+  .categories {
+    gap: 8px;
+    padding: 13px 0;
+  }
+  .category {
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  .chip-arrow {
+    width: 21px;
+  }
+  .library-head .titlebar .actions {
+    gap: 10px;
+  }
+  .library-head .titlebar h1 {
+    font-size: 22px;
+  }
+  #results > .empty {
+    padding-top: clamp(30px, 6vh, 64px);
+  }
+  #results > .empty h3 {
+    font-size: 23px;
+  }
+}
+@media (max-width: 360px) {
+  .tab,
+  .filter-menu summary {
+    font-size: 14px;
+    padding: 8px 6px;
+  }
+  .category {
+    padding: 8px 9px;
+  }
+}
+
+.overline {
+  font: normal clamp(12px, 1.21cqw, 18px) var(--display);
+  letter-spacing: 0.21em;
+}
+
+.page {
+  padding: 0 var(--pad);
+}
+
+.titlebar,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.titlebar h1 {
+  font-size: clamp(24px, 2.41cqw, 35px);
+  display: flex;
+  gap: 0.43em;
+  align-items: baseline;
+  letter-spacing: 0.045em;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.7cqw, 48px);
+  flex-wrap: wrap;
+}
+
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.choice svg {
+  pointer-events: none;
+  position: absolute;
+  right: 12px;
+  width: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 30px 1.5cqw;
+}
+.tile {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.media {
+  position: relative;
+  aspect-ratio: 1.04/1;
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  justify-content: flex-start;
+  border-radius: clamp(10px, 1.15cqw, 19px);
+  overflow: hidden;
+  background: var(--panel);
+}
+.media img,
+.media video {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s;
+}
+.media:hover img {
+  transform: scale(1.035);
+}
+.tile-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 5px;
+}
+.tile-title {
+  justify-content: flex-start;
+  font: clamp(16px, 1.5cqw, 23px)/1.5 var(--serif);
+  text-align: left;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+.tile-caption small,
+.muted {
+  display: block;
+  color: var(--muted);
+  font: 14px/1.65 var(--sans);
+  overflow-wrap: anywhere;
+}
+.tile-caption small {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.quick {
+  display: flex;
+  gap: 5px;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.quick button,
+.closeBtn,
+.icbtn {
+  background: #141214e6;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.icbtn {
+  background: transparent;
+}
+.icbtn:hover {
+  background: var(--panel);
+}
+.tile:hover .quick,
+.tile:focus-within .quick,
+.quick.keep {
+  opacity: 1;
+}
+.quick.keep button:not(.in) {
+  opacity: 0;
+}
+.tile:hover .quick.keep button,
+.tile:focus-within .quick.keep button {
+  opacity: 1;
+}
+.quick .in,
+.icbtn.in {
+  color: white;
+  background: var(--active);
+}
+.marked svg {
+  fill: var(--accent);
+}
+.duration {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  color: white;
+  background: #141214bd;
+  font: 13px var(--sans);
+  padding: 3px 7px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.duration svg {
+  width: 13px;
+  fill: white;
+}
+.prompt-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  font: clamp(15px, 1.55cqw, 22px)/1.8 var(--serif);
+  padding: 10%;
+  gap: 0.7em;
+  background: var(--active);
+  color: var(--ink);
+  width: 100%;
+}
+.tile:nth-child(even) .prompt-tile {
+  background: var(--panel);
+}
+.prompt-tile span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.prompt-tile svg {
+  width: 26px;
+  height: 26px;
+}
+.collection .grid {
+  row-gap: clamp(22px, 2.1cqw, 36px);
+}
+.collection .tile {
+  gap: 8px;
+}
+.collection .tile-title {
+  font-size: clamp(15px, 1.37cqw, 21px);
+}
+.collection .media {
+  aspect-ratio: 1.14;
+}
+.collection .prompt-tile {
+  font-size: clamp(14px, 1.35cqw, 19px);
+  padding: 8%;
+  line-height: 1.6;
+}
+.tile-caption > div {
+  min-width: 0;
+}
+.tile-title {
+  overflow-wrap: anywhere;
+}
+.tile-caption .tile-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+}
+.tile-caption > .icbtn {
+  flex: none;
+}
+.textlink {
+  font: clamp(15px, 1.4cqw, 19px)/1.6 var(--serif);
+  gap: 10px;
+}
+.textlink:hover {
+  color: white;
+}
+.page {
+  min-height: 100vh;
+  padding-top: 5cqw;
+  padding-bottom: 125px;
+}
+.page .overline {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.titlebar {
+  margin-bottom: 3.5cqw;
+}
+.titlebar h1 {
+  font-size: clamp(33px, 3.8cqw, 60px);
+  overflow-wrap: anywhere;
+}
+.titlebar .actions {
+  gap: 20px;
+}
+
+.empty {
+  text-align: center;
+  padding: 9cqw 10px;
+}
+.empty > svg {
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+  stroke-width: 1.2;
+}
+.empty h3 {
+  font-size: 24px;
+  margin: 18px 0 8px;
+}
+.empty p {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+#tray {
+  position: fixed;
+  left: var(--rail);
+  right: 0;
+  bottom: 28px;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  z-index: 5;
+}
+.traybox {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 11px 16px 11px 20px;
+  background: #302f33f7;
+  color: var(--ink);
+  box-shadow: 0 8px 36px #00000050;
+  border-radius: 40px;
+  font-size: 15px;
+}
+.traybox .textlink {
+  font-size: 15px;
+}
+.traybox .action {
+  padding: 9px 22px;
+}
+.traybox button:not(.action):hover {
+  color: white;
+}
+#notice {
+  position: fixed;
+  opacity: 0;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: calc(50% + var(--rail) / 2);
+  transform: translate(-50%, 15px);
+  z-index: 99;
+  max-width: 90%;
+  width: max-content;
+  pointer-events: none;
+  border-radius: 14px;
+  background: var(--active);
+  color: white;
+  padding: 12px 24px;
+  font-size: 15px;
+  transition: all 0.2s;
+}
+body:has(.traybox) #notice {
+  bottom: 110px;
+}
+#notice.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#drop {
+  display: none;
+}
+#drop.show {
+  display: grid;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  place-items: center;
+  pointer-events: none;
+  background: #141214e6;
+  color: white;
+  font: 28px var(--serif);
+}
+dialog {
+  background: var(--sheet);
+  padding: 38px;
+  border: none;
+  max-height: min(90dvh, 1000px);
+  width: min(560px, 93vw);
+  border-radius: 22px;
+  color: var(--ink);
+  overscroll-behavior: contain;
+  box-shadow: 0 20px 80px #0000006e;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog::backdrop {
+  background: #09090ba3;
+  backdrop-filter: blur(6px);
+}
+dialog .closeBtn {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 2;
+}
+dialog h2 {
+  font-size: 28px;
+  line-height: 1.4;
+  margin-right: 18px;
+  overflow-wrap: anywhere;
+}
+dialog form {
+  display: grid;
+  gap: 17px;
+}
+.detail-modal {
+  width: min(975px, 92vw);
+  padding: 0;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1.07fr 1fr;
+}
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 440px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.preview img,
+.preview video {
+  width: 100%;
+  object-fit: contain;
+  max-height: 73dvh;
+}
+.preview .prompt-tile {
+  font-size: 22px;
+  justify-content: center;
+}
+.preview .prompt-tile span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.detail-content {
+  padding: 48px 32px 34px;
+}
+.detail-content .overline {
+  font: 14px var(--sans);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.detail-content h2 {
+  margin: 10px 0;
+}
+.detail-content h4 {
+  margin: 23px 0 7px;
+  color: var(--accent);
+  font-size: 17px;
+}
+.detail-content p,
+.question,
+.summary p {
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.question {
+  margin: 20px 0;
+}
+.btns,
+.sm-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sm-tools {
+  gap: 1px;
+  flex-wrap: nowrap;
+}
+.btns {
+  margin-top: 25px;
+}
+.btns button {
+  font-size: 14px;
+}
+.btns .action {
+  padding: 11px 16px;
+}
+.type-row,
+.checks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.checks {
+  margin-top: 8px;
+}
+.checks label,
+.type-row label {
+  position: relative;
+  cursor: pointer;
+}
+.checks input,
+.type-row input {
+  position: absolute;
+  opacity: 0;
+}
+.checks span,
+.type-row span {
+  display: block;
+  padding: 7px 16px;
+  background: var(--panel);
+  border-radius: 30px;
+  font-size: 14px;
+}
+.checks input:checked + span,
+.type-row input:checked + span {
+  background: var(--active);
+  color: white;
+}
+.checks input:focus-visible + span,
+.type-row input:focus-visible + span {
+  outline: 2px solid var(--outline);
+}
+.droparea {
+  background: var(--active);
+  color: white;
+  border-radius: 12px;
+  padding: 24px 12px;
+  text-align: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.droparea svg {
+  margin-right: 6px;
+}
+.picklist {
+  display: grid;
+  max-height: 52dvh;
+  overflow: auto;
+  margin: 10px 0;
+  gap: 4px;
+}
+.pickrow {
+  padding: 10px;
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.pickrow:hover {
+  background: var(--panel);
+}
+.pickrow img,
+.pickrow video,
+.pickrow .prompt-tile {
+  width: 62px;
+  height: 48px;
+  border-radius: 6px;
+  flex: none;
+}
+.pickrow .prompt-tile {
+  padding: 5px;
+  justify-content: center;
+  align-items: center;
+}
+.pickrow .prompt-tile span {
+  display: none;
+}
+.pickrow input {
+  margin: 0 2px 0 auto;
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+.pickrow span {
+  overflow-wrap: anywhere;
+}
+.projects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 2cqw;
+}
+.folder {
+  background: var(--panel);
+  width: 100%;
+  overflow: hidden;
+  height: 17cqw;
+  border-radius: 15px;
+  gap: 3px;
+  margin-bottom: 12px;
+}
+.folder > * {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  width: 0;
+}
+.folder > :first-child {
+  flex: 1.6;
+}
+.folder > svg {
+  width: 50px;
+  flex: none;
+  opacity: 0.5;
+  stroke-width: 1;
+}
+.folder .prompt-tile {
+  padding: 12px;
+  font-size: 14px;
+}
+.folder:hover {
+  opacity: 0.9;
+}
+.projects .textlink {
+  font-size: 14px;
+  color: var(--accent);
+}
+.desk {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5cqw;
+}
+.desk h2 {
+  font-size: 26px;
+}
+.refs {
+  margin-top: 22px;
+}
+.ref {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+.refpic {
+  width: 100%;
+  align-self: stretch;
+}
+.ref img,
+.ref video {
+  width: 100%;
+  height: 100%;
+  min-height: 105px;
+  max-height: 146px;
+  border-radius: 12px;
+}
+.ref h4 {
+  overflow-wrap: anywhere;
+  font-size: 17px;
+}
+.refnote {
+  min-height: 64px;
+  margin-top: 8px;
+  resize: vertical;
+}
+.instructions > label {
+  margin-top: 19px;
+}
+.instructions .choice {
+  width: 100%;
+}
+.instructions .choice svg {
+  margin-top: 6px;
+}
+.summary {
+  margin-top: 20px;
+  background: var(--panel);
+  border-radius: 15px;
+  padding: 20px 22px;
+}
+.summary h4 {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+.instructions .btns {
+  gap: 18px;
+}
+.dialogtip {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--active);
+  border-radius: 20px;
+  padding: 10px 18px;
+  text-align: center;
+  font-size: 14px;
+  margin: auto;
+  width: max-content;
+  max-width: 100%;
+}
+.detail-modal .dialogtip {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.formDialog {
+  width: min(600px, 94vw);
+  padding: 30px 34px 0;
+}
+#editForm {
+  gap: 14px;
+}
+#editForm textarea {
+  min-height: 76px;
+}
+.droparea {
+  padding: 19px 12px;
+  display: grid;
+  gap: 3px;
+  align-items: center;
+}
+.droparea strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+.droparea span {
+  font-size: 13px;
+}
+.droparea:focus-visible {
+  outline: 2px solid var(--outline);
+}
+#uploadAlert {
+  color: white;
+  background: var(--active);
+  border-radius: 9px;
+  font-size: 14px;
+  padding: 10px 14px;
+  margin-top: 10px;
+}
+.queueHead,
+.uploadRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.queueHead {
+  justify-content: space-between;
+  margin-top: 11px;
+  font-size: 14px;
+}
+.queueHead button {
+  color: var(--accent);
+}
+.queueList {
+  max-height: clamp(124px, 22vh, 225px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) transparent;
+  margin-top: 5px;
+}
+.uploadRow {
+  padding: 5px 4px;
+  max-width: 100%;
+}
+.uploadRow img,
+.uploadRow > svg {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.uploadRow > svg {
+  background: var(--panel);
+  padding: 9px;
+  color: var(--accent);
+}
+.uploadRow input {
+  background: var(--panel);
+  border-radius: 7px;
+  border: none;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  padding: 8px 10px;
+}
+.uploadRow small,
+.queueNote {
+  font-size: 13px;
+  color: var(--muted);
+}
+.queueNote {
+  margin-top: 6px;
+}
+.submitbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 12px 0 21px;
+  background: var(--sheet);
+}
+.empty .action svg {
+  width: 18px;
+  height: 18px;
+}
+.empty p {
+  line-height: 1.8;
+}
+.page .empty {
+  padding: 6cqw 10px;
+}
+.choice,
+.actions,
+.titlebar > div,
+.detail-content,
+.desk > div,
+.desk select {
+  max-width: 100%;
+  min-width: 0;
+}
+.instructions select,
+.actions select {
+  text-overflow: ellipsis;
+}
+.detail-content .row,
+.project-side,
+.prompt-tile span,
+.pickrow,
+.titlebar h1,
+.projects .tile-title {
+  overflow-wrap: anywhere;
+}
+.detail-content .row {
+  flex-wrap: wrap;
+}
+.detail-grid,
+.desk,
+.ref,
+.picklist,
+dialog form {
+  min-width: 0;
+}
+.pickrow input {
+  flex: none;
+}
+.detail-grid {
+  grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr);
+}
+.detail-content h2 {
+  overflow-wrap: anywhere;
+}
+.choice select {
+  max-width: 100%;
+}
+.projects article,
+.tile-title,
+.ref > div {
+  min-width: 0;
+}
+.formDialog form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dialogtip {
+  overflow-wrap: anywhere;
+}
+@media (hover: none) {
+  .quick,
+  .quick.keep button:not(.in) {
+    opacity: 1;
+  }
+}
+@media (max-height: 790px) {
+  #rail {
+    padding-top: 21px;
+    padding-bottom: 14px;
+  }
+  .brand {
+    margin-bottom: 22px;
+  }
+
+  .side {
+    min-height: 39px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+  .rail-project {
+    margin-top: 22px;
+  }
+  .account {
+    padding-top: 15px;
+  }
+}
+@media (max-width: 1100px) {
+  :root {
+    --rail: 182px;
+  }
+  #rail {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+  .side {
+    font-size: 15px;
+    gap: 11px;
+  }
+  .brand {
+    margin-left: 4px;
+  }
+  .desk {
+    gap: 3cqw;
+  }
+  .ref {
+    gap: 10px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .folder {
+    height: 24cqw;
+  }
+}
+@media (min-width: 821px) and (max-width: 1070px) {
+  .collection .media {
+    aspect-ratio: 1.04;
+  }
+}
+@media (max-width: 930px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .desk {
+    grid-template-columns: 1fr;
+  }
+  .titlebar .actions {
+    gap: 10px;
+  }
+
+  .desk .ref {
+    grid-template-columns: 130px auto;
+  }
+}
+@media (max-width: 820px) {
+  :root {
+    --rail: 0px;
+  }
+  #rail {
+    transform: translateX(-106%);
+    width: 225px;
+    transition: transform 0.22s;
+    z-index: 11;
+    padding: 22px 18px;
+  }
+  .navopen #rail {
+    transform: translateX(0);
+  }
+  .navopen #overlay {
+    display: block !important;
+    background: #14121499;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+  }
+  #mobile {
+    display: flex !important;
+    padding: 10px 4vw;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #mobile .brand {
+    margin: 0;
+    align-self: center;
+  }
+  #mobile .brand .monogram {
+    width: 29px;
+    font-size: 32px;
+    line-height: 34px;
+  }
+  #mobile button:not(.brand) {
+    background: transparent;
+  }
+  .detail-content {
+    padding: 36px 20px 26px;
+  }
+  #tray {
+    bottom: 22px;
+  }
+  #mobile .brand span {
+    font-size: 19px;
+  }
+}
+@media (max-width: 650px) {
+  .empty {
+    padding: 15cqw 0;
+  }
+  .empty p {
+    font-size: 14px;
+  }
+  .titlebar > div:first-child {
+    overflow-wrap: anywhere;
+  }
+  .page .empty {
+    padding: 10cqw 0;
+  }
+  .detail-content .row {
+    gap: 8px;
+  }
+  .formDialog .droparea {
+    font-size: 14px;
+  }
+  .formDialog .field,
+  .formDialog textarea {
+    font-size: 16px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 3cqw;
+  }
+  .tile {
+    gap: 7px;
+  }
+  .tile-title {
+    font-size: 15px;
+  }
+  .quick {
+    right: 6px;
+    top: 6px;
+    opacity: 1;
+    gap: 4px;
+  }
+  .quick.keep button:not(.in) {
+    opacity: 1;
+  }
+  .quick button {
+    width: 28px;
+    height: 28px;
+  }
+  .quick svg {
+    width: 16px;
+    height: 16px;
+  }
+  .detail-grid {
+    display: block;
+  }
+  .preview {
+    min-height: 0;
+  }
+  .preview img,
+  .preview video {
+    max-height: 35dvh;
+  }
+  .preview .prompt-tile {
+    font-size: 17px;
+  }
+  .detail-content {
+    padding-top: 24px;
+  }
+  .btns {
+    gap: 8px;
+  }
+  .btns .action {
+    padding: 10px 12px;
+  }
+  dialog:not(.detail-modal) {
+    padding: 26px 20px;
+  }
+  dialog h2 {
+    font-size: 24px;
+  }
+
+  .page {
+    padding-top: 26px;
+  }
+  .titlebar {
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-bottom: 24px;
+  }
+  .titlebar .action {
+    font-size: 14px;
+    padding: 9px 14px;
+  }
+  .titlebar h1 {
+    font-size: 27px;
+  }
+  .titlebar .overline {
+    font-size: 11px;
+  }
+  .projects {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .folder {
+    height: 46cqw;
+  }
+  .traybox {
+    gap: 12px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .traybox .action,
+  .traybox .textlink {
+    font-size: 13px;
+  }
+  .traybox .action {
+    padding: 9px 12px;
+  }
+  .traybox span {
+    white-space: nowrap;
+  }
+  .desk .ref {
+    grid-template-columns: 95px minmax(0, 1fr);
+  }
+  .ref h4 {
+    font-size: 15px;
+  }
+  .ref .row {
+    gap: 2px;
+  }
+  .desk h2 {
+    font-size: 23px;
+  }
+  .checks {
+    gap: 6px;
+  }
+  .checks span {
+    padding: 6px 12px;
+  }
+  .desk .choice select {
+    font-size: 16px;
+  }
+  .refnote {
+    font-size: 14px;
+  }
+
+  .collection .media {
+    aspect-ratio: 1.04;
+  }
+  .collection .tile-title {
+    font-size: 15px;
+  }
+  .collection .grid {
+    row-gap: 18px;
+  }
+  .uploadRow {
+    gap: 6px;
+  }
+  .uploadRow img,
+  .uploadRow > svg {
+    width: 32px;
+    height: 32px;
+  }
+  .uploadRow input {
+    font-size: 16px;
+    padding: 8px;
+  }
+  .uploadRow small {
+    display: none;
+  }
+  .formDialog:not(.detail-modal) {
+    padding: 23px 17px 0;
+  }
+  .submitbar {
+    padding-bottom: 13px;
+  }
+  .droparea span {
+    font-size: 12px;
+  }
+  .type-row {
+    gap: 8px;
+  }
+  .type-row span {
+    font-size: 14px;
+  }
+  .queueNote {
+    font-size: 12px;
+  }
+  .submitbar .muted {
+    font-size: 12px;
+  }
+  .submitbar .action {
+    padding: 10px 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<div id="overlay" data-cmd="hideNav"></div>
+<aside id="rail" aria-label="左侧导航"></aside>
+<div id="shell">
+<header id="mobile"></header>
+<main id="app"></main>
+<div id="tray"></div>
+</div>
+<dialog id="dialog"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="drop"><span>松开添加文件，每批最多 20 个</span></div>
+<script>
+const ICONS = {
+  LayoutGrid: [
+    ['rect', { width: '7', height: '7', x: '3', y: '3', rx: '1' }],
+    ['rect', { width: '7', height: '7', x: '14', y: '3', rx: '1' }],
+    ['rect', { width: '7', height: '7', x: '14', y: '14', rx: '1' }],
+    ['rect', { width: '7', height: '7', x: '3', y: '14', rx: '1' }],
+  ],
+  Star: [
+    [
+      'path',
+      {
+        d: 'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z',
+      },
+    ],
+  ],
+  Inbox: [
+    ['polyline', { points: '22 12 16 12 14 15 10 15 8 12 2 12' }],
+    [
+      'path',
+      {
+        d: 'M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
+      },
+    ],
+  ],
+  Folder: [
+    [
+      'path',
+      {
+        d: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+      },
+    ],
+  ],
+  FolderOpen: [
+    [
+      'path',
+      {
+        d: 'm6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2',
+      },
+    ],
+  ],
+  FolderPlus: [
+    ['path', { d: 'M12 10v6' }],
+    ['path', { d: 'M9 13h6' }],
+    [
+      'path',
+      {
+        d: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+      },
+    ],
+  ],
+  Search: [
+    ['path', { d: 'm21 21-4.34-4.34' }],
+    ['circle', { cx: '11', cy: '11', r: '8' }],
+  ],
+  Plus: [
+    ['path', { d: 'M5 12h14' }],
+    ['path', { d: 'M12 5v14' }],
+  ],
+  X: [
+    ['path', { d: 'M18 6 6 18' }],
+    ['path', { d: 'm6 6 12 12' }],
+  ],
+  ChevronDown: [['path', { d: 'm6 9 6 6 6-6' }]],
+  Check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+  Play: [
+    ['path', { d: 'M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z' }],
+  ],
+  FileText: [
+    [
+      'path',
+      {
+        d: 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z',
+      },
+    ],
+    ['path', { d: 'M14 2v5a1 1 0 0 0 1 1h5' }],
+    ['path', { d: 'M10 9H8' }],
+    ['path', { d: 'M16 13H8' }],
+    ['path', { d: 'M16 17H8' }],
+  ],
+  Quote: [
+    [
+      'path',
+      {
+        d: 'M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z',
+      },
+    ],
+    [
+      'path',
+      {
+        d: 'M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z',
+      },
+    ],
+  ],
+  Sparkles: [
+    [
+      'path',
+      {
+        d: 'M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z',
+      },
+    ],
+    ['path', { d: 'M20 2v4' }],
+    ['path', { d: 'M22 4h-4' }],
+    ['circle', { cx: '4', cy: '20', r: '2' }],
+  ],
+  Copy: [
+    ['rect', { width: '14', height: '14', x: '8', y: '8', rx: '2', ry: '2' }],
+    ['path', { d: 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2' }],
+  ],
+  Download: [
+    ['path', { d: 'M12 15V3' }],
+    ['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }],
+    ['path', { d: 'm7 10 5 5 5-5' }],
+  ],
+  CloudUpload: [
+    ['path', { d: 'M12 13v8' }],
+    ['path', { d: 'M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242' }],
+    ['path', { d: 'm8 17 4-4 4 4' }],
+  ],
+  Trash2: [
+    ['path', { d: 'M10 11v6' }],
+    ['path', { d: 'M14 11v6' }],
+    ['path', { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' }],
+    ['path', { d: 'M3 6h18' }],
+    ['path', { d: 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' }],
+  ],
+  SquarePen: [
+    ['path', { d: 'M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7' }],
+    [
+      'path',
+      {
+        d: 'M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z',
+      },
+    ],
+  ],
+  FileArchive: [
+    [
+      'path',
+      {
+        d: 'M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5',
+      },
+    ],
+    ['path', { d: 'M14 2v5a1 1 0 0 0 1 1h5' }],
+    ['path', { d: 'M8 12v-1' }],
+    ['path', { d: 'M8 18v-2' }],
+    ['path', { d: 'M8 7V6' }],
+    ['circle', { cx: '8', cy: '20', r: '2' }],
+  ],
+  Menu: [
+    ['path', { d: 'M4 5h16' }],
+    ['path', { d: 'M4 12h16' }],
+    ['path', { d: 'M4 19h16' }],
+  ],
+  ArrowLeft: [
+    ['path', { d: 'm12 19-7-7 7-7' }],
+    ['path', { d: 'M19 12H5' }],
+  ],
+  Pencil: [
+    [
+      'path',
+      {
+        d: 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z',
+      },
+    ],
+    ['path', { d: 'm15 5 4 4' }],
+  ],
+  FolderKanban: [
+    [
+      'path',
+      {
+        d: 'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z',
+      },
+    ],
+    ['path', { d: 'M8 10v4' }],
+    ['path', { d: 'M12 10v2' }],
+    ['path', { d: 'M16 10v6' }],
+  ],
+  FileVideo: [
+    [
+      'path',
+      {
+        d: 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z',
+      },
+    ],
+    ['path', { d: 'M14 2v5a1 1 0 0 0 1 1h5' }],
+    [
+      'path',
+      {
+        d: 'M15.033 13.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56v-4.704a.645.645 0 0 1 .967-.56z',
+      },
+    ],
+  ],
+  Info: [
+    ['circle', { cx: '12', cy: '12', r: '10' }],
+    ['path', { d: 'M12 16v-4' }],
+    ['path', { d: 'M12 8h.01' }],
+  ],
+}
+const defaultAttributes = {
+  xmlns: 'http://www.w3.org/2000/svg',
+  width: 24,
+  height: 24,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': 2,
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+}
+
+const createSVGElement = ([tag, attrs, children]) => {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag)
+  Object.keys(attrs).forEach((name) => {
+    element.setAttribute(name, String(attrs[name]))
+  })
+  if (children?.length) {
+    children.forEach((child) => {
+      const childElement = createSVGElement(child)
+      element.appendChild(childElement)
+    })
+  }
+  return element
+}
+const createElement = (iconNode, customAttrs = {}) => {
+  const tag = 'svg'
+  const attrs = {
+    ...defaultAttributes,
+    ...customAttrs,
+  }
+  return createSVGElement([tag, attrs, iconNode])
+}
+const $ = (s) => document.querySelector(s),
+  all = (s) => [...document.querySelectorAll(s)],
+  app = $('#app'),
+  dlg = $('#dialog')
+const esc = (x) =>
+  String(x ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  )
+const ico = (k) => createElement(ICONS[k], { 'aria-hidden': 'true', 'stroke-width': 1.65 }).outerHTML
+const b = (cmd, inner, cl = '', id = '', label = '') =>
+  `<button type="button" data-cmd="${cmd}" data-id="${esc(id)}" class="${cl}" ${label ? `title="${esc(label)}" aria-label="${esc(label)}"` : ''}>${inner}</button>`
+const ib = (cmd, icon, label, id = '', cl = 'icbtn') => b(cmd, ico(icon), cl, id, label)
+const choice = (name, list, value, cl = '', label = '选择') =>
+  `<span class="choice ${cl}"><select name="${name}" aria-label="${label}">${list
+    .map((a) => {
+      let [id, l] = typeof a === 'string' ? [a, a] : a
+      return `<option value="${esc(id)}" ${value === id ? 'selected' : ''}>${esc(l)}</option>`
+    })
+    .join('')}</select>${ico('ChevronDown')}</span>`
+const unique = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+const scene = ['网页', '小程序', '海报', '视频'],
+  types = ['全部', '图片', '视频', '提示词']
+const initial = { items: [], projects: [], board: [], brief: '', project: '', template: '' }
+let db,
+  s = initial,
+  page = 'home',
+  type = '全部',
+  cat = '',
+  tag = '',
+  starred = '',
+  query = '',
+  order = '最近添加',
+  projectId = '',
+  selected = new Set(),
+  stored = true,
+  notifyTimer,
+  modalId = '',
+  previews = new Map(),
+  ready = false
+const get = (id) => s.items.find((x) => x.id === id),
+  proj = (id) => s.projects.find((p) => p.id === id)
+const sortNames = ['最近添加', '最早添加', '按名称']
+function tip(m) {
+  if (dlg.open) {
+    let note = dlg.querySelector('.dialogtip')
+    if (!note) {
+      note = document.createElement('div')
+      note.className = 'dialogtip'
+      note.role = 'status'
+      dlg.prepend(note)
+    }
+    note.textContent = m
+    clearTimeout(notifyTimer)
+    notifyTimer = setTimeout(() => note.remove(), 2300)
+    return
+  }
+  $('#notice').textContent = m
+  $('#notice').classList.add('show')
+  clearTimeout(notifyTimer)
+  notifyTimer = setTimeout(() => $('#notice').classList.remove('show'), 2350)
+}
+let pendingFiles = [],
+  busy = false
+const BATCH_LIMIT = 20
+// Store media separately from the small collection index. Commit all changes in one transaction.
+function persist(next, newItems = [], removed = []) {
+  if (!db) return Promise.resolve(false)
+  const meta = {
+    ...next,
+    items: next.items.map(({ file, ...rest }) => (file ? { ...rest, hasMedia: true } : rest)),
+  }
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('state', 'readwrite'),
+      st = tx.objectStore('state')
+    tx.oncomplete = () => resolve(true)
+    tx.onabort = () => reject(tx.error || new Error('存储已中止'))
+    try {
+      for (const x of newItems) if (x.file) st.put(x.file, 'media:' + x.id)
+      for (const id of removed) st.delete('media:' + id)
+      st.put(meta, 'current')
+    } catch (err) {
+      tx.abort()
+      reject(err)
+    }
+  })
+}
+function save(removed = []) {
+  persist(s, [], removed).catch(() => {
+    stored = false
+    tip('本地存储空间不足，请备份后再试。')
+  })
+}
+async function init() {
+  try {
+    db = await new Promise((ok, no) => {
+      const req = indexedDB.open('magicj-aesthetic-collection', 1)
+      req.onupgradeneeded = () => req.result.createObjectStore('state')
+      req.onsuccess = () => ok(req.result)
+      req.onerror = no
+      req.onblocked = no
+    })
+    const old = await new Promise((ok, no) => {
+      const tx = db.transaction('state'),
+        st = tx.objectStore('state'),
+        r = st.get('current')
+      r.onsuccess = () => {
+        for (const x of r.result?.items || []) {
+          if (x.hasMedia) {
+            let req = st.get('media:' + x.id)
+            req.onsuccess = () => {
+              x.file = req.result
+            }
+          }
+        }
+      }
+      tx.oncomplete = () => ok(r.result)
+      tx.onabort = no
+    })
+    if (old) s = old
+  } catch {
+    stored = false
+    db = null
+  }
+  ready = true
+  render()
+  if (!stored) tip('当前浏览器无法持久保存，请在普通浏览器窗口中打开。')
+}
+function src(x) {
+  if (!x?.file) return ''
+  if (!previews.has(x.id)) previews.set(x.id, URL.createObjectURL(x.file))
+  return previews.get(x.id)
+}
+function photo(x, large = false) {
+  if (!x) return ''
+  if (x.type === '视频' && x.file)
+    return `<video playsinline ${large ? 'controls loop' : 'muted preload="metadata"'} src="${src(x)}${!large ? '#t=0.1' : ''}"></video>`
+  if (src(x)) return `<img loading="lazy" decoding="async" src="${src(x)}" alt="${esc(x.title)}">`
+  return `<div class="prompt-tile">${ico('Quote')}<span>${esc(x.prompt)}</span></div>`
+}
+function sidebar() {
+  const entries = [
+    ['home', 'LayoutGrid', '素材库'],
+    ['prompts', 'Quote', '提示词库'],
+    ['studio', 'Sparkles', 'AI 创作台'],
+    ['projects', 'FolderKanban', '我的项目'],
+    ['new', 'Plus', '添加收藏'],
+    ['star', 'Star', '星标收藏'],
+    ['inbox', 'Inbox', '待整理'],
+  ]
+  const brand = `<i class="monogram">J</i><span>审美收藏</span>`
+  $('#mobile').innerHTML =
+    ib('menu', 'Menu', '打开导航') + b('go', brand, 'brand', 'home') + ib('new', 'Plus', '添加收藏')
+  const links = entries.map(([id, icon, title]) => {
+    const content = ico(icon) + '<span>' + title + '</span>'
+    return id === 'new'
+      ? b('new', content, 'side add')
+      : b('go', content, page === id ? 'side active' : 'side', id)
+  })
+  $('#rail').innerHTML =
+    b('go', brand, 'brand', 'home') +
+    `
+    <nav class="navlist">${links.join('')}</nav>
+    <div class="rail-project">
+      <div class="rail-head">${b('go', '项目收藏夹', '', 'projects')}${ib('newproject', 'Plus', '新建项目', '', '')}</div>
+      ${s.projects.map((p) => b('project', ico('Folder') + '<span>' + esc(p.name) + '</span>', 'side project-side ' + (page === 'project' && projectId === p.id ? 'active' : ''), p.id)).join('')}
+    </div>
+    <div class="account">
+      <a href="../" class="side">${ico('ArrowLeft')}返回实用工具</a>
+      ${b('info', ico('Info') + '存储说明', 'side', '', '本地存储说明')}
+    </div>`
+  $('#rail .active')?.setAttribute('aria-current', 'page')
+}
+
+function tile(x) {
+  const pick = selected.has(x.id)
+  return `<article class="tile">${b('detail', photo(x) + (x.type === '视频' ? `<span class="duration">${ico('Play')}视频</span>` : ''), 'media', x.id, '查看' + x.title)}
+ <div class="quick ${pick ? 'keep' : ''}">${ib('star', 'Star', x.star ? '取消星标' : '星标收藏', x.id, x.star ? 'marked' : '')}${ib('select', pick ? 'Check' : 'Plus', pick ? '取消选择' : '选择素材', x.id, pick ? 'in' : '')}</div>
+ <div class="tile-caption"><div>${b('detail', esc(x.title), 'tile-title', x.id)}${page === 'home' ? '' : `<small>${esc([x.type, ...x.tags.slice(0, 2)].join(' · '))}</small>`}</div>
+ ${x.type === '提示词' ? ib('copy', 'Copy', '复制提示词', x.id) : page === 'project' ? ib('unfile', 'X', '从项目移除', x.id) : ''}</div></article>`
+}
+function items() {
+  const qs = query.trim().toLowerCase().split(/\s+/)
+  return s.items
+    .filter(
+      (x) =>
+        ((page !== 'star' && !starred) || x.star) &&
+        (page !== 'inbox' || !x.sc.length) &&
+        (page !== 'prompts' || x.type === '提示词') &&
+        (page !== 'project' || proj(projectId)?.ids.includes(x.id)) &&
+        (!cat || x.sc.includes(cat)) &&
+        (!tag || x.tags.includes(tag)) &&
+        (type === '全部' || type === x.type) &&
+        qs.every((q) =>
+          [x.title, x.prompt, x.note, x.type, ...x.sc, ...x.tags].join(' ').toLowerCase().includes(q),
+        ),
+    )
+    .sort((a, b) =>
+      order === sortNames[0]
+        ? b.date - a.date
+        : order === sortNames[1]
+          ? a.date - b.date
+          : a.title.localeCompare(b.title, 'zh'),
+    )
+}
+function chip(cmd, value, name, selected, cls) {
+  return `<button type="button" class="${cls}${selected ? ' on' : ''}" data-cmd="${cmd}" data-id="${esc(value)}" aria-pressed="${selected}">${esc(name)}</button>`
+}
+
+function filters() {
+  const tabs =
+    page === 'prompts'
+      ? b('newPrompt', ico('Plus') + '新建提示词', 'action')
+      : types.map((t) => chip('type', t, t, type === t, 'tab')).join('')
+  const scenes = page === 'inbox' ? [] : scene
+  const tags = [...new Set(s.items.flatMap((x) => x.tags))].filter((t) => !scenes.includes(t) && t !== '综合')
+  const rows = [
+    chip('cat', '', '综合', !cat && !tag, 'category'),
+    ...scenes.map((t) => chip('cat', t, t, cat === t, 'category')),
+    ...tags.map((t) => chip('tag', t, t, tag === t, 'category')),
+  ]
+  return `<div class="filter-line">
+    <div class="tabs" role="group" aria-label="素材类型">${tabs}</div>
+    <details class="filter-menu ${starred || order !== sortNames[0] ? 'applied' : ''}">
+      <summary>筛选${ico('ChevronDown')}</summary>
+      <div class="filter-panel">
+        <h3>排序方式</h3>
+        <div class="filter-options">${sortNames.map((t) => chip('sort', t, t, order === t, 'option')).join('')}</div>
+        ${
+          page === 'star'
+            ? ''
+            : `<h3>收藏范围</h3>
+          <div class="filter-options">${chip('favorite', '', '全部', !starred, 'option')}${chip('favorite', 'star', '仅看星标', starred === 'star', 'option')}</div>`
+        }
+        <div class="row">${b('resetOptions', '重置')}${b('done', '完成', 'action')}</div>
+      </div>
+    </details>
+  </div>
+  <div class="category-wrap">
+    <button type="button" hidden class="chip-arrow prev" data-cmd="prev" aria-label="向左滚动分类">${ico('ChevronDown')}</button>
+    <div class="categories" role="group" aria-label="适用场景和风格标签">${rows.join('')}</div>
+    <button type="button" hidden class="chip-arrow next" data-cmd="next" aria-label="向右滚动分类">${ico('ChevronDown')}</button>
+  </div>`
+}
+
+function syncArrows() {
+  const strip = $('.categories')
+  if (!strip) return
+  const prev = $('.chip-arrow.prev'),
+    next = $('.chip-arrow.next')
+  const fits = strip.scrollWidth <= strip.parentElement.clientWidth + 1
+  prev.hidden = next.hidden = fits
+  if (!fits) {
+    prev.disabled = strip.scrollLeft < 1
+    next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1
+  }
+}
+window.addEventListener('resize', syncArrows)
+
+function empty(h, txt, cmd = 'new', label = '添加收藏', id = '') {
+  return `<div class="empty">${ico('Inbox')}<h3>${esc(h)}</h3><p>${esc(txt)}</p>${b(cmd, label, 'action', id)}</div>`
+}
+function results() {
+  const list = items()
+  if (page !== 'home') return grid(list)
+  const scope = cat || tag || (starred ? '星标' : type)
+  const label = query ? '搜索结果' : scope + '收藏'
+  return `<h2 class="collection-title">${esc(label)}<span>${list.length}</span></h2>` + grid(list)
+}
+function grid(list) {
+  const filtered = cat || tag || starred || query || type !== '全部'
+  if (list.length)
+    return `<div class="grid">${list.map(tile).join('')}</div>`
+  if (filtered && (s.items.length || query))
+    return empty('没有匹配的收藏', '换一个关键词，或查看全部素材。', 'reset', '清除筛选')
+  if (page === 'prompts')
+    return empty('还没有提示词', '写下可复用的创作描述，随时复制或带到创作台。', 'newPrompt', '新建提示词')
+  if (page === 'star')
+    return empty('还没有星标', '点击素材上的星星，就能在这里快速找到它。', 'go', '浏览素材库', 'home')
+  if (page === 'inbox' && s.items.length)
+    return empty('全部整理好了', '没有设置使用场景的收藏会出现在这里。', 'go', '浏览素材库', 'home')
+  if (page === 'project' && s.items.length)
+    return empty('项目里还没有素材', '从素材库选择图片、视频或提示词。', 'pickproject', '选择素材')
+  return empty('还没有收藏', '拖入图片或视频，或写下第一条提示词。', 'new', ico('Plus') + '添加收藏')
+}
+
+function header(en, title, actions = '') {
+  return `<div class="titlebar"><div><div class="overline">${en}</div><h1>${esc(title)}</h1></div><div class="actions">${actions}</div></div>`
+}
+function library() {
+  const title = { prompts: '提示词库', star: '星标收藏', inbox: '待整理', project: proj(projectId)?.name }[
+    page
+  ]
+  const actions =
+    page === 'project'
+      ? b('workproject', '进入创作台', 'textlink', projectId) +
+        b('pickproject', ico('Plus') + '添加素材', 'action', projectId)
+      : ''
+  const hero = page === 'home' ? '<header class="hero"><div class="hero-copy"><h1>J审美收藏</h1><p>收藏图片、视频和提示词</p></div></header>' : ''
+  return `${hero}<section class="collection" aria-label="${esc(title || '素材库')}">
+    <div class="library-head">
+      <div class="searchline" role="search">
+        <input id="q" aria-label="搜索素材" placeholder="搜索素材、标签或提示词" value="${esc(query)}" autocomplete="off">
+        ${ib('clear', 'X', '清空搜索', '', '')}${ib('search', 'Search', '搜索素材', '', '')}
+      </div>
+      ${title ? `<div class="titlebar"><h1>${esc(title)}</h1><div class="actions">${actions}</div></div>` : ''}
+      ${filters()}
+    </div>
+    <div id="results" aria-live="polite">${results()}</div>
+  </section>`
+}
+
+function applyOptions(cmd, id) {
+  const panel = $('.filter-menu')
+  if (cmd === 'sort') order = id
+  if (cmd === 'favorite') starred = id
+  if (cmd === 'resetOptions') {
+    starred = ''
+    order = sortNames[0]
+  }
+  panel.classList.toggle('applied', Boolean(starred || order !== sortNames[0]))
+  panel.querySelectorAll('.option').forEach((button) => {
+    const selected = button.dataset.id === (button.dataset.cmd === 'sort' ? order : starred)
+    button.classList.toggle('on', selected)
+    button.setAttribute('aria-pressed', String(selected))
+  })
+  updateQ()
+}
+
+function tray() {
+  $('#tray').innerHTML = selected.size
+    ? `<div class="traybox">${ib('deselect', 'X', '清空选择', '', '')}<span>已选 ${selected.size} 项</span>${b('fileSelected', ico('FolderPlus') + '存入项目', 'textlink')}${b('join', '加入创作台', 'action leaf')}</div>`
+    : ''
+}
+function navigate(to, id = '') {
+  page = to
+  projectId = to === 'project' ? id : ''
+  cat = tag = starred = ''
+  query = ''
+  type = '全部'
+  order = sortNames[0]
+  closeModal()
+  hideNav()
+  render()
+  window.scrollTo({ top: 0, behavior: 'instant' })
+}
+function render() {
+  sidebar()
+  app.innerHTML = page === 'studio' ? studio() : page === 'projects' ? projects() : library()
+  const strip = $('.categories')
+  if (strip) {
+    strip.addEventListener('scroll', syncArrows)
+    syncArrows()
+    const current = strip.querySelector('.on')
+    if (current)
+      strip.scrollLeft = Math.max(
+        0,
+        current.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + current.offsetWidth / 2,
+      )
+    syncArrows()
+    document.fonts.ready.then(syncArrows)
+  }
+  tray()
+  document.title =
+    page === 'home' ? 'J审美收藏' : 'J审美收藏 · ' + (app.querySelector('h1')?.innerText || '我的收藏')
+}
+
+function openModal(html, cl = '') {
+  dlg.className = cl
+  dlg.innerHTML = ib('close', 'X', '关闭', '', 'closeBtn') + html
+  if (!dlg.open) dlg.showModal()
+  dlg.scrollTop = 0
+}
+function closeModal() {
+  if (busy) return
+  releasePending()
+  if (dlg.open) dlg.close()
+  dlg.innerHTML = ''
+  modalId = ''
+}
+function hideNav() {
+  document.body.classList.remove('navopen')
+}
+function detail(id) {
+  let x = get(id)
+  if (!x) return
+  modalId = id
+  openModal(
+    `<div class="detail-grid"><div class="preview">${photo(x, true)}</div><div class="detail-content">
+ <div class="overline">${esc(x.type)}　/　${esc(x.sc.join(' · ') || '待整理')}</div>
+ <h2>${esc(x.title)}</h2><div class="row"><div class="muted">${esc(x.tags.join(' · '))}</div><div class="sm-tools">${ib('star', 'Star', x.star ? '取消星标' : '星标收藏', id, x.star ? 'icbtn marked' : 'icbtn')}${ib('edit', 'SquarePen', '编辑收藏', id)}${ib('fileOne', 'FolderPlus', '加入项目', id)}${ib('delete', 'Trash2', '删除收藏', id)}</div></div>
+ ${x.note ? `<h4>参考重点</h4><p>${esc(x.note)}</p>` : ''}
+ ${x.prompt ? `<h4>提示词</h4><p>${esc(x.prompt)}</p>` : ''}
+ <div class="btns">${b('joinOne', ico('Sparkles') + '加入创作台', 'action', id)}${x.prompt ? b('copy', ico('Copy') + '复制提示词', 'action soft', id) : ''}${x.type !== '提示词' ? ib('download', 'Download', '下载素材', id) : ''}</div></div></div>`,
+    'detail-modal',
+  )
+}
+
+function releasePending() {
+  for (const p of pendingFiles) if (p.url) URL.revokeObjectURL(p.url)
+  pendingFiles = []
+}
+function edit(id = '', prompt = false) {
+  releasePending()
+  const x = get(id) || {
+    title: '',
+    sc: cat ? [cat] : [],
+    tags: [],
+    note: '',
+    prompt: '',
+    type: prompt ? '提示词' : '图片',
+  }
+  modalId = id
+  openModal(
+    `<form id="editForm" data-id="${id}">
+ <h2>${id ? '编辑收藏' : '添加收藏'}</h2>
+ <div class="type-row">${id ? esc(x.type) : ['上传文件', '手写提示词'].map((t, i) => `<label><input type="radio" name="assetType" value="${i}" ${(x.type === '提示词') === !!i ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
+ ${
+   id
+     ? ''
+     : `<div id="uploader">
+ <label class="droparea" tabindex="0"><input hidden name="asset" type="file" accept="image/*,video/*,.txt,.md" multiple>
+ <strong>${ico('CloudUpload')} 选择文件或拖到这里</strong><span>图片、视频、TXT、Markdown，每批最多 20 个</span></label>
+ <div id="uploadAlert" role="alert" hidden></div><div id="queue" aria-live="polite"></div></div>`
+ }
+ <label id="singleName">名称<input class="field" name="title" required maxlength="100" placeholder="给这条收藏起个名字" value="${esc(x.title)}"></label>
+ <div><label>适用场景 · 可多选</label><div class="checks">${scene.map((t) => `<label><input type="checkbox" name="sc" value="${t}" ${x.sc.includes(t) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+ <label>风格标签<input class="field" name="tags" value="${esc(x.tags.join(' '))}" placeholder="例如 极简 玻璃感 首页"></label>
+ <label>参考重点<input name="note" class="field" value="${esc(x.note)}" placeholder="比如只借鉴配色和排版"></label>
+ <label id="promptLabel">提示词<textarea name="prompt" placeholder="写下可复用的描述或创作指令" ${x.type === '提示词' ? 'required' : ''}>${esc(x.prompt)}</textarea></label>
+ <div class="row submitbar"><span class="muted">${stored ? '保存在当前浏览器' : '本次临时体验'}</span><button type="submit" class="action">保存收藏</button></div></form>`,
+    'formDialog',
+  )
+  if (!id) refreshUpload()
+}
+function refreshUpload() {
+  let form = $('#editForm')
+  if (!form || form.dataset.id) return
+  let manual = form.elements.assetType.value === '1'
+  $('#uploader').hidden = manual
+  $('#singleName').hidden = !manual
+  form.elements.title.disabled = !manual
+  form.elements.prompt.required = manual
+  $('#promptLabel').hidden =
+    !manual && pendingFiles.length > 0 && pendingFiles.every((p) => p.kind === '提示词')
+  let n = pendingFiles.length
+  form.querySelector('[type=submit]').textContent = manual || !n ? '保存收藏' : '保存 ' + n + ' 项'
+  $('#queue').innerHTML =
+    !n || manual
+      ? ''
+      : `<div class="queueHead"><strong>已选 ${n} / 20</strong>${b('clearQueue', '清空', '', '')}</div>
+ <div class="queueList">${pendingFiles
+   .map(
+     (p, i) => `<div class="uploadRow">
+ ${p.url ? `<img alt="" src="${p.url}">` : ico(p.kind === '视频' ? 'FileVideo' : 'FileText')}
+ <input name="fileTitle" maxlength="100" data-pos="${i}" aria-label="第 ${i + 1} 项名称" title="${esc(p.file.name)}" value="${esc(p.title)}" required>
+ <small>${p.kind}</small>${ib('removeFile', 'X', '移除第 ' + (i + 1) + ' 项', String(i))}</div>`,
+   )
+   .join('')}</div>
+ <p class="queueNote">${n > 1 ? '名称可逐项修改，下方设置应用到整批文件。' : '可修改文件名称，或继续添加文件。'}${pendingFiles.some((p) => p.kind === '提示词') ? '文本将作为提示词导入。' : ''}</p>`
+}
+function uploadError(msg = '') {
+  const e = $('#uploadAlert')
+  if (!e) {
+    if (msg) tip(msg)
+    return
+  }
+  e.hidden = !msg
+  e.textContent = msg
+  if (msg) dlg.scrollTop = 0
+}
+function classifyFile(f) {
+  if (f.type.startsWith('image/')) return '图片'
+  if (f.type.startsWith('video/')) return '视频'
+  if (/\.(txt|md)$/i.test(f.name) || f.type === 'text/plain' || f.type === 'text/markdown') return '提示词'
+  if (!f.type) {
+    if (/\.(jpe?g|avif|png|gif|webp|bmp|heic)$/i.test(f.name)) return '图片'
+    if (/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name)) return '视频'
+  }
+  return ''
+}
+function setUploads(files) {
+  const list = Array.from(files || [])
+  if (!list.length || busy) return
+  if (!$('#editForm')) {
+    if (dlg.open) {
+      tip('请先完成当前编辑。')
+      return
+    }
+    hideNav()
+    edit()
+  }
+  const form = $('#editForm')
+  if (form.dataset.id) {
+    tip('请从「添加收藏」上传新文件。')
+    return
+  }
+  form.elements.assetType.value = '0'
+  refreshUpload()
+  if (list.length + pendingFiles.length > BATCH_LIMIT) {
+    uploadError(
+      `每批最多 20 个文件。已选 ${pendingFiles.length} 个，这次选择了 ${list.length} 个。请分批添加，本次未加入。`,
+    )
+    return
+  }
+  const valid = list.filter((f) => f.size > 0 && classifyFile(f))
+  for (const f of valid) {
+    const kind = classifyFile(f)
+    pendingFiles.push({
+      file: f,
+      kind,
+      title: (f.name.replace(/\.[^.]+$/, '').trim() || kind).slice(0, 100),
+      url: kind === '图片' ? URL.createObjectURL(f) : '',
+    })
+  }
+  refreshUpload()
+  const skipped = list.length - valid.length
+  uploadError(skipped ? `已跳过 ${skipped} 个空文件或不支持的文件。` : '')
+  if ($('.queueList')) $('.queueList').scrollTop = $('.queueList').scrollHeight
+}
+async function editSave(f) {
+  if (busy) return
+  const data = new FormData(f),
+    id = f.dataset.id,
+    x = get(id),
+    batch = !x && data.get('assetType') === '0'
+  if (batch && (!pendingFiles.length || pendingFiles.length > BATCH_LIMIT)) {
+    uploadError('请选择 1 至 20 个文件。')
+    return
+  }
+  const common = {
+    sc: data.getAll('sc'),
+    tags: data
+      .get('tags')
+      .split(/[\s,，、#]+/)
+      .filter(Boolean),
+    note: data.get('note').trim(),
+    prompt: data.get('prompt').trim(),
+  }
+  const rows = batch ? pendingFiles : [{ title: data.get('title'), kind: x?.type || '提示词' }]
+  if (rows.some((p) => !p.title.trim())) {
+    tip('请为每项收藏填写名称')
+    return
+  }
+  const button = f.querySelector('[type=submit]'),
+    prev = button.textContent
+  busy = true
+  f.inert = true
+  button.textContent = '正在保存…'
+  try {
+    const now = Date.now()
+    const additions = await Promise.all(
+      rows.map(async (p, i) => {
+        const record = {
+          id: unique(),
+          date: now - i / 100,
+          star: false,
+          ...x,
+          ...common,
+          title: p.title.trim(),
+          type: p.kind,
+        }
+        if (batch && p.kind === '提示词') record.prompt = (await p.file.text()).trim()
+        if (batch && p.kind !== '提示词') {
+          record.file = p.file
+          record.hasMedia = true
+        }
+        if (record.type === '提示词' && !record.prompt) throw new Error('empty')
+        return record
+      }),
+    )
+    const next = {
+      ...s,
+      items: x ? s.items.map((v) => (v.id === id ? additions[0] : v)) : [...additions, ...s.items],
+    }
+    if (!x && page === 'project')
+      next.projects = s.projects.map((p) =>
+        p.id === projectId ? { ...p, ids: [...additions.map((a) => a.id), ...p.ids] } : p,
+      )
+    const saved = await persist(next, additions)
+    s = next
+    busy = false
+    closeModal()
+    if (!x) navigate(page === 'project' ? 'project' : batch ? 'home' : 'prompts', projectId)
+    else render()
+    tip((saved ? '已保存 ' : '临时添加 ') + additions.length + ' 项收藏' + (saved ? '' : '，关闭后将丢失'))
+  } catch (err) {
+    f.inert = false
+    busy = false
+    button.textContent = prev
+    const message =
+      err.message === 'empty'
+        ? '提示词内容不能为空，请检查后重试。'
+        : '保存失败，请检查浏览器存储空间或分批重试。本批尚未保存。'
+    if (batch) uploadError(message)
+    else tip(message)
+  }
+}
+
+function projects() {
+  return `<section class="page">${header('COLLECTIONS', '我的项目', b('newproject', ico('Plus') + '新建项目', 'action'))}${!s.projects.length ? empty('还没有项目', '新建一个项目，集中整理相关的素材和提示词。', 'newproject', '新建项目') : ''}<div class="projects">${s.projects
+    .map(
+      (p) =>
+        `<article>${b(
+          'project',
+          p.ids.length
+            ? p.ids
+                .slice(0, 3)
+                .map((id) => photo(get(id)))
+                .join('')
+            : ico('FolderOpen'),
+          'folder',
+          p.id,
+          p.name,
+        )}<div class="row">${b('project', esc(p.name), 'tile-title', p.id)}${ib('rename', 'Pencil', '重命名项目', p.id)}</div><div class="row"><span class="muted">${p.ids.length} 项收藏</span>${b('workproject', '进入创作台', 'textlink', p.id)}</div></article>`,
+    )
+    .join('')}</div></section>`
+}
+function projectEditor(id = '') {
+  openModal(
+    `<form id="projectForm" data-id="${id}"><h2>${id ? '重命名项目' : '新建项目'}</h2><input class="field" maxlength="40" required name="name" autofocus placeholder="项目名称" value="${esc(proj(id)?.name || '')}"><div class="row">${id ? b('delproject', '删除项目', 'textlink', id) : '<span></span>'}<button class="action">保存项目</button></div></form>`,
+  )
+}
+let filing = [],
+  pickerMode = ''
+function fileToProject(ids) {
+  filing = ids
+  openModal(
+    `<h2>存入项目</h2><p class="muted">已选 ${ids.length} 项</p><div class="picklist">${s.projects.map((p) => b('fileTo', ico('Folder') + esc(p.name), 'pickrow', p.id)).join('') || '请在「我的项目」中先创建项目。'}</div>`,
+  )
+}
+function picker(mode) {
+  pickerMode = mode
+  let data = mode === 'project' ? s.items : s.items.filter((x) => x.type !== '提示词')
+  if (!data.length) return edit()
+  openModal(
+    `<form id="picker"><h2>${mode === 'project' ? '项目素材' : '选择参考素材'}</h2><input class="field" id="pickSearch" placeholder="搜索名称或标签" aria-label="搜索名称或标签"><div class="picklist">${data.map((x) => `<label class="pickrow" data-key="${esc(x.title + x.tags.join())}">${photo(x)}<span>${esc(x.title)}</span><input name="ids" type="checkbox" value="${x.id}" ${(mode === 'project' ? proj(projectId).ids.includes(x.id) : s.board.some((r) => r.id === x.id)) ? 'checked' : ''}></label>`).join('')}</div><button class="action">确认选择</button></form>`,
+  )
+}
+function refLines() {
+  const n = { 图片: 0, 视频: 0 }
+  return s.board.map(({ id, note }) => {
+    let x = get(id)
+    return { x, id, note, label: (x.type === '视频' ? '视频' : '图') + ' ' + ++n[x.type] }
+  })
+}
+function brief() {
+  const refs = refLines()
+  return [
+    s.brief.trim(),
+    ...(refs.length
+      ? [
+          '参考方式\n' +
+            refs
+              .map(({ x, label, note }) => label + '《' + x.title + '》　' + (note.trim() || '参考整体风格'))
+              .join('\n'),
+        ]
+      : []),
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+}
+function loadRefs(ids, replace = false) {
+  if (replace) s.board = []
+  for (let id of ids) {
+    let x = get(id)
+    if (!x) continue
+    if (x.type === '提示词') {
+      s.brief = x.prompt
+      s.template = id
+    } else if (!s.board.find((o) => o.id === id)) s.board.push({ id, note: x.note })
+  }
+  save()
+}
+function studio() {
+  let refs = refLines()
+  return `<section class="page">${header('CREATIVE STUDIO', 'AI 创作台', choice('activeProject', [['', '自由创作'], ...s.projects.map((p) => [p.id, p.name])], s.project, '', '选择创作项目'))}
+ <div class="desk"><div><div class="row"><h2>参考素材</h2>${b('pick', ico('Plus') + '选择素材', 'textlink')}</div>
+ <div class="refs">${refs.map(({ x, id, label, note }, i) => `<article class="ref">${b('detail', photo(x), 'refpic', id, '查看' + x.title)}<div><div class="row"><h4>${label}　${esc(x.title)}</h4>${ib('remove', 'X', '移除参考', id)}</div><textarea class="refnote" aria-label="${label} 参考说明" data-id="${id}" rows="2" placeholder="想借鉴什么？">${esc(note)}</textarea></div></article>`).join('') || empty('选择图片或视频', '为每一份素材单独写下参考重点。', 'pick', '选择素材')}</div></div>
+ <div class="instructions"><div class="row"><h2>给 AI 的说明</h2></div>
+ <label>提示词模板${choice('template', [['', '自定义提示词'], ...s.items.filter((x) => x.type === '提示词').map((x) => [x.id, x.title])], s.template, '', '提示词模板')}</label>
+ <label>设计目标和要求<textarea rows="4" id="goal" placeholder="写下这次要做的内容">${esc(s.brief)}</textarea></label>
+ <div class="summary"><h4>完整提示词</h4><p id="full">${esc(brief())}</p></div>
+ <div class="btns">${b('copyFull', ico('Copy') + '复制完整提示词', 'action')}${b('zip', ico('FileArchive') + '打包下载附件', 'textlink')}</div>
+ </div></div></section>`
+}
+function confirmDelete(id, isProject = false) {
+  openModal(
+    `<h2>${isProject ? '删除项目' : '删除收藏'}</h2><p class="question">确定删除「${esc(isProject ? proj(id).name : get(id).title)}」吗？${isProject ? '素材仍会保留在全部收藏中。' : '相关项目和创作台也会移除这条收藏。'}</p><div class="btns">${b('close', '取消', 'action soft')}${b(isProject ? 'confirmedProject' : 'confirmed', '确认删除', 'action', id)}</div>`,
+  )
+}
+async function copyText(str) {
+  if (!str.trim()) return tip('请先填写创作要求')
+  try {
+    await navigator.clipboard.writeText(str)
+  } catch {
+    const el = document.createElement('textarea')
+    el.value = str
+    el.style = 'position:fixed;top:0;left:0;opacity:0'
+    ;(dlg.open ? dlg : document.body).append(el)
+    el.select()
+    let ok = false
+    try {
+      ok = document.execCommand('copy')
+    } catch {}
+    el.remove()
+    if (!ok) {
+      openModal(
+        `<h2>复制提示词</h2><textarea id="manual" rows="8">${esc(str)}</textarea><p>已选中文字，请按 Ctrl+C 或长按复制。</p>`,
+      )
+      $('#manual').select()
+      return
+    }
+  }
+  tip('提示词已复制')
+}
+const clean = (x) => x.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 80)
+function original(x) {
+  if (!x?.file) throw new Error('找不到原始文件')
+  return { blob: x.file, name: clean(x.file.name) }
+}
+function download(blob, name) {
+  const el = document.createElement('a')
+  el.href = URL.createObjectURL(blob)
+  el.download = name
+  document.body.append(el)
+  el.click()
+  el.remove()
+  setTimeout(() => URL.revokeObjectURL(el.href), 40000)
+}
+function zipBlob(files) {
+  const enc = new TextEncoder(),
+    table = Array.from({ length: 256 }, (_, c) => {
+      for (let j = 0; j < 8; j++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1
+      return c
+    })
+  let local = [],
+    central = [],
+    pos = 0,
+    cs = 0
+  const words = (...a) => {
+    let u = new Uint8Array(a.length * 2)
+    a.forEach((v, i) => {
+      u[i * 2] = v
+      u[i * 2 + 1] = v >>> 8
+    })
+    return u
+  }
+  const w32 = (x) => [x & 65535, x >>> 16]
+  const now = new Date(),
+    d = (now.getFullYear() - 1980) * 512 + (now.getMonth() + 1) * 32 + now.getDate(),
+    time = now.getHours() * 2048 + now.getMinutes() * 32 + (now.getSeconds() >> 1)
+  for (const [name, bytes] of files) {
+    let crc = -1
+    for (let v of bytes) crc = (crc >>> 8) ^ table[(crc ^ v) & 255]
+    crc = (crc ^ -1) >>> 0
+    const n = enc.encode(name),
+      fields = [20, 2048, 0, time, d, ...w32(crc), ...w32(bytes.length), ...w32(bytes.length), n.length, 0]
+    const a = words(0x4b50, 0x0403, ...fields),
+      c = words(0x4b50, 0x0201, 20, ...fields, 0, 0, 0, 0, 0, ...w32(pos))
+    local.push(a, n, bytes)
+    central.push(c, n)
+    pos += a.length + n.length + bytes.length
+    cs += c.length + n.length
+  }
+  return new Blob(
+    [
+      ...local,
+      ...central,
+      words(0x4b50, 0x0605, 0, 0, files.length, files.length, ...w32(cs), ...w32(pos), 0),
+    ],
+    { type: 'application/zip' },
+  )
+}
+async function pack() {
+  try {
+    const files = [['创作说明.txt', new TextEncoder().encode('\uFEFF' + brief())]]
+    for (const { x, label } of refLines()) {
+      let { blob, name } = original(x)
+      files.push([label.replace(' ', '') + '_' + name, new Uint8Array(await blob.arrayBuffer())])
+    }
+    download(zipBlob(files), clean(proj(s.project)?.name || 'J审美收藏') + '_创作素材.zip')
+    tip('已打包创作说明和 ' + (files.length - 1) + ' 份附件')
+  } catch {
+    tip('未能打包，请检查所选文件或分批下载')
+  }
+}
+
+function goStudio(ids) {
+  if (!ids.length) return
+  loadRefs(ids)
+  selected.clear()
+  navigate('studio')
+}
+function storeCurrent() {
+  if (!s.drafts) s.drafts = {}
+  s.drafts[s.project || 'free'] = { template: s.template, board: s.board, brief: s.brief }
+}
+function swapDraft(id) {
+  storeCurrent()
+  s.project = id
+  let stash = s.drafts[id || 'free']
+  if (stash) {
+    s.board = stash.board.filter((x) => get(x.id))
+    s.brief = stash.brief
+    s.template = get(stash.template) ? stash.template : ''
+  } else {
+    s.board = []
+    s.brief = ''
+    s.template = ''
+    loadRefs(proj(id)?.ids || [])
+  }
+  save()
+  render()
+}
+function updateQ() {
+  let r = $('#results')
+  if (r) r.innerHTML = results()
+}
+document.addEventListener('click', async (e) => {
+  if (!ready || busy) return
+  const panel = $('.filter-menu[open]')
+  if (panel && !panel.contains(e.target)) panel.open = false
+  const t = e.target.closest('[data-cmd]')
+  if (!t) return
+  const { cmd, id } = t.dataset,
+    x = get(id)
+  switch (cmd) {
+    case 'menu':
+      document.body.classList.add('navopen')
+      break
+    case 'hideNav':
+      hideNav()
+      break
+    case 'go':
+      navigate(id)
+      break
+
+    case 'search':
+      $('#q').focus()
+      break
+    case 'cat':
+      cat = cat === id ? '' : id
+      tag = ''
+      render()
+      break
+    case 'tag':
+      tag = tag === id ? '' : id
+      cat = ''
+      render()
+      break
+    case 'prev':
+    case 'next': {
+      const strip = $('.categories')
+      strip.scrollBy({ left: (cmd === 'prev' ? -1 : 1) * strip.clientWidth * 0.75, behavior: 'smooth' })
+      break
+    }
+    case 'sort':
+    case 'favorite':
+    case 'resetOptions':
+      applyOptions(cmd, id)
+      break
+    case 'done':
+      panel.open = false
+      panel.querySelector('summary').focus()
+      break
+
+    case 'type':
+      type = id
+      render()
+      break
+
+    case 'reset':
+      cat = tag = query = starred = ''
+      type = '全部'
+      render()
+      break
+    case 'clear':
+      $('#q').value = query = ''
+      updateQ()
+      $('#q').focus()
+      break
+    case 'close':
+      closeModal()
+      break
+    case 'removeFile': {
+      let [p] = pendingFiles.splice(Number(id), 1)
+      if (p?.url) URL.revokeObjectURL(p.url)
+      uploadError()
+      refreshUpload()
+      break
+    }
+    case 'clearQueue':
+      releasePending()
+      uploadError()
+      refreshUpload()
+      break
+    case 'detail':
+      detail(id)
+      break
+    case 'new':
+      hideNav()
+      edit('', page === 'prompts' || type === '提示词')
+      break
+    case 'newPrompt':
+      edit('', true)
+      break
+    case 'edit':
+      edit(id)
+      break
+    case 'delete':
+      confirmDelete(id)
+      break
+    case 'confirmed':
+      s.items = s.items.filter((y) => y.id !== id)
+      s.projects.forEach((p) => (p.ids = p.ids.filter((k) => k !== id)))
+      s.board = s.board.filter((o) => o.id !== id)
+      selected.delete(id)
+      if (s.template === id) s.template = ''
+      if (previews.has(id)) {
+        URL.revokeObjectURL(previews.get(id))
+        previews.delete(id)
+      }
+      closeModal()
+      save([id])
+      render()
+      tip('已删除收藏')
+      break
+    case 'star':
+      x.star = !x.star
+      save()
+      render()
+      if (dlg.open) detail(id)
+      tip(x.star ? '已加入星标' : '已取消星标')
+      break
+    case 'select':
+      selected.has(id) ? selected.delete(id) : selected.add(id)
+      t.closest('article').outerHTML = tile(x)
+      tray()
+      break
+    case 'deselect':
+      selected.clear()
+      render()
+      break
+    case 'join':
+      goStudio([...selected])
+      break
+    case 'joinOne':
+      goStudio([id])
+      break
+    case 'fileOne':
+      fileToProject([id])
+      break
+    case 'fileSelected':
+      fileToProject([...selected])
+      break
+    case 'fileTo':
+      proj(id).ids = [...new Set([...filing, ...proj(id).ids])]
+      selected.clear()
+      save()
+      closeModal()
+      render()
+      tip('已存入「' + proj(id).name + '」')
+      break
+    case 'project':
+      navigate('project', id)
+      break
+    case 'newproject':
+      hideNav()
+      projectEditor()
+      break
+    case 'rename':
+      projectEditor(id)
+      break
+    case 'delproject':
+      confirmDelete(id, true)
+      break
+    case 'confirmedProject':
+      s.projects = s.projects.filter((p) => p.id !== id)
+      if (s.project === id) swapDraft('')
+      if (s.drafts) delete s.drafts[id]
+      save()
+      closeModal()
+      render()
+      break
+    case 'workproject':
+      if (s.project !== id) swapDraft(id)
+      loadRefs(proj(id).ids.filter((z) => get(z)?.type !== '提示词' || !s.brief))
+      navigate('studio')
+      break
+    case 'pickproject':
+      picker('project')
+      break
+    case 'unfile':
+      proj(projectId).ids = proj(projectId).ids.filter((z) => z !== id)
+      save()
+      render()
+      tip('已从项目移除')
+      break
+    case 'pick':
+      picker('board')
+      break
+    case 'remove':
+      s.board = s.board.filter((o) => o.id !== id)
+      save()
+      render()
+      break
+    case 'copy':
+      copyText(x.prompt)
+      break
+    case 'copyFull':
+      copyText(brief())
+      break
+    case 'zip':
+      await pack()
+      break
+    case 'download': {
+      if (!x?.file) return tip('找不到原始文件')
+      let { blob, name } = original(x)
+      download(blob, name)
+      break
+    }
+    case 'info':
+      openModal(
+        `<h2>J审美收藏</h2><p class="question">${stored ? '新增收藏、项目和参考说明保存在当前浏览器中。收藏不会同步到其他浏览器或设备。清除网站数据会删除这些记录。' : '浏览器阻止了本地存储，关闭页面后改动会消失。'}</p><p class="question">按 / 搜索，一次最多可选择、拖入或粘贴 20 个文件。图片和视频可直接预览，TXT、Markdown 会导入为提示词。创作台会按编号整理说明和附件，可下载后交给 AI。</p>${b('close', '知道了', 'action')}`,
+      )
+      break
+  }
+})
+document.addEventListener('input', (e) => {
+  const el = e.target
+  if (el.name === 'fileTitle' && pendingFiles[el.dataset.pos]) pendingFiles[el.dataset.pos].title = el.value
+  if (el.id === 'q') {
+    query = el.value
+    updateQ()
+  }
+  if (el.id === 'pickSearch')
+    all('#picker .pickrow').forEach(
+      (r) => (r.hidden = !r.dataset.key.toLowerCase().includes(el.value.trim().toLowerCase())),
+    )
+  if (el.id === 'goal' || el.classList.contains('refnote')) {
+    if (el.id === 'goal') s.brief = el.value
+    else s.board.find((o) => o.id === el.dataset.id).note = el.value
+    $('#full').textContent = brief()
+    save()
+  }
+})
+document.addEventListener('change', (e) => {
+  const el = e.target,
+    v = el.value
+  switch (el.name) {
+    case 'assetType':
+      refreshUpload()
+      break
+    case 'asset':
+      setUploads(el.files)
+      el.value = ''
+      break
+
+    case 'activeProject':
+      swapDraft(v)
+      break
+    case 'template':
+      s.template = v
+      s.brief = get(v)?.prompt || ''
+      save()
+      render()
+      break
+  }
+})
+document.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const f = e.target,
+    d = new FormData(f)
+  if (f.id === 'editForm') editSave(f)
+  if (f.id === 'projectForm') {
+    const id = f.dataset.id,
+      name = d.get('name').trim()
+    if (!name || s.projects.some((p) => p.id !== id && p.name === name)) return tip('请使用不同的项目名')
+    if (id) proj(id).name = name
+    else s.projects.unshift({ id: unique(), name, ids: [] })
+    save()
+    closeModal()
+    if (id) render()
+    else navigate('project', s.projects[0].id)
+  }
+  if (f.id === 'picker') {
+    const ids = d.getAll('ids')
+    if (pickerMode === 'project') proj(projectId).ids = ids
+    else {
+      s.board = s.board.filter((o) => ids.includes(o.id))
+      loadRefs(ids)
+    }
+    save()
+    closeModal()
+    render()
+  }
+})
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('.droparea') && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault()
+    e.target.querySelector('input').click()
+  }
+  if (e.key === 'Escape' && !dlg.open) {
+    const panel = $('.filter-menu[open]')
+    if (panel) {
+      panel.open = false
+      panel.querySelector('summary').focus()
+    } else hideNav()
+  }
+  if (e.key === '/' && !dlg.open && !e.target.matches('input,textarea,select')) {
+    e.preventDefault()
+    hideNav()
+    if (!$('#q')) navigate('home')
+    $('#q').focus()
+  }
+})
+dlg.addEventListener('cancel', (e) => {
+  e.preventDefault()
+  closeModal()
+})
+dlg.addEventListener('click', (e) => {
+  if (e.target === dlg) {
+    let r = dlg.getBoundingClientRect()
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeModal()
+  }
+})
+document.addEventListener('paste', (e) => {
+  if (e.clipboardData.files.length) {
+    e.preventDefault()
+    setUploads(e.clipboardData.files)
+  }
+})
+let drag = 0
+document.addEventListener('dragover', (e) => {
+  if (e.dataTransfer.types.includes('Files')) e.preventDefault()
+})
+document.addEventListener('dragenter', (e) => {
+  if (e.dataTransfer.types.includes('Files')) {
+    e.preventDefault()
+    drag++
+    $('#drop').classList.add('show')
+  }
+})
+document.addEventListener('dragleave', () => {
+  if (--drag <= 0) {
+    drag = 0
+    $('#drop').classList.remove('show')
+  }
+})
+document.addEventListener('drop', (e) => {
+  e.preventDefault()
+  drag = 0
+  $('#drop').classList.remove('show')
+  if (e.dataTransfer.files.length) setUploads(e.dataTransfer.files)
+})
+init()
+</script>
+</body>
+</html>
+
+<!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: noto-cjk
+Upstream-Contact: https://github.com/notofonts/noto-cjk/issues
+Source: https://github.com/notofonts/noto-cjk
+Files-Excluded:
+ .gitattributes
+ .gitignore
+ Sans/Mono/NotoSansMonoCJKhk-Bold.otf
+ Sans/Mono/NotoSansMonoCJKhk-Regular.otf
+ Sans/Mono/NotoSansMonoCJKjp-Bold.otf
+ Sans/Mono/NotoSansMonoCJKjp-Regular.otf
+ Sans/Mono/NotoSansMonoCJKkr-Bold.otf
+ Sans/Mono/NotoSansMonoCJKkr-Regular.otf
+ Sans/Mono/NotoSansMonoCJKsc-Bold.otf
+ Sans/Mono/NotoSansMonoCJKsc-Regular.otf
+ Sans/Mono/NotoSansMonoCJKtc-Bold.otf
+ Sans/Mono/NotoSansMonoCJKtc-Regular.otf
+ Sans/OTF/Japanese/NotoSansCJKjp-Black.otf
+ Sans/OTF/Japanese/NotoSansCJKjp-Bold.otf
+ Sans/OTF/Japanese/NotoSansCJKjp-DemiLight.otf
+ Sans/OTF/Japanese/NotoSansCJKjp-Light.otf
+ Sans/OTF/Japanese/NotoSansCJKjp-Medium.otf
+ Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf
+ Sans/OTF/Japanese/NotoSansCJKjp-Thin.otf
+ Sans/OTF/Korean/NotoSansCJKkr-Black.otf
+ Sans/OTF/Korean/NotoSansCJKkr-Bold.otf
+ Sans/OTF/Korean/NotoSansCJKkr-DemiLight.otf
+ Sans/OTF/Korean/NotoSansCJKkr-Light.otf
+ Sans/OTF/Korean/NotoSansCJKkr-Medium.otf
+ Sans/OTF/Korean/NotoSansCJKkr-Regular.otf
+ Sans/OTF/Korean/NotoSansCJKkr-Thin.otf
+ Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Black.otf
+ Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Bold.otf
+ Sans/OTF/SimplifiedChinese/NotoSansCJKsc-DemiLight.otf
+ Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Light.otf
+ Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Medium.otf
+ Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf
+ Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Thin.otf
+ Sans/OTF/TraditionalChinese/NotoSansCJKtc-Black.otf
+ Sans/OTF/TraditionalChinese/NotoSansCJKtc-Bold.otf
+ Sans/OTF/TraditionalChinese/NotoSansCJKtc-DemiLight.otf
+ Sans/OTF/TraditionalChinese/NotoSansCJKtc-Light.otf
+ Sans/OTF/TraditionalChinese/NotoSansCJKtc-Medium.otf
+ Sans/OTF/TraditionalChinese/NotoSansCJKtc-Regular.otf
+ Sans/OTF/TraditionalChinese/NotoSansCJKtc-Thin.otf
+ Sans/OTF/TraditionalChineseHK/NotoSansCJKhk-Black.otf
+ Sans/OTF/TraditionalChineseHK/NotoSansCJKhk-Bold.otf
+ Sans/OTF/TraditionalChineseHK/NotoSansCJKhk-DemiLight.otf
+ Sans/OTF/TraditionalChineseHK/NotoSansCJKhk-Light.otf
+ Sans/OTF/TraditionalChineseHK/NotoSansCJKhk-Medium.otf
+ Sans/OTF/TraditionalChineseHK/NotoSansCJKhk-Regular.otf
+ Sans/OTF/TraditionalChineseHK/NotoSansCJKhk-Thin.otf
+ Sans/SubsetOTF/HK/NotoSansHK-Black.otf
+ Sans/SubsetOTF/HK/NotoSansHK-Bold.otf
+ Sans/SubsetOTF/HK/NotoSansHK-DemiLight.otf
+ Sans/SubsetOTF/HK/NotoSansHK-Light.otf
+ Sans/SubsetOTF/HK/NotoSansHK-Medium.otf
+ Sans/SubsetOTF/HK/NotoSansHK-Regular.otf
+ Sans/SubsetOTF/HK/NotoSansHK-Thin.otf
+ Sans/SubsetOTF/JP/NotoSansJP-Black.otf
+ Sans/SubsetOTF/JP/NotoSansJP-Bold.otf
+ Sans/SubsetOTF/JP/NotoSansJP-DemiLight.otf
+ Sans/SubsetOTF/JP/NotoSansJP-Light.otf
+ Sans/SubsetOTF/JP/NotoSansJP-Medium.otf
+ Sans/SubsetOTF/JP/NotoSansJP-Regular.otf
+ Sans/SubsetOTF/JP/NotoSansJP-Thin.otf
+ Sans/SubsetOTF/KR/NotoSansKR-Black.otf
+ Sans/SubsetOTF/KR/NotoSansKR-Bold.otf
+ Sans/SubsetOTF/KR/NotoSansKR-DemiLight.otf
+ Sans/SubsetOTF/KR/NotoSansKR-Light.otf
+ Sans/SubsetOTF/KR/NotoSansKR-Medium.otf
+ Sans/SubsetOTF/KR/NotoSansKR-Regular.otf
+ Sans/SubsetOTF/KR/NotoSansKR-Thin.otf
+ Sans/SubsetOTF/SC/NotoSansSC-Black.otf
+ Sans/SubsetOTF/SC/NotoSansSC-Bold.otf
+ Sans/SubsetOTF/SC/NotoSansSC-DemiLight.otf
+ Sans/SubsetOTF/SC/NotoSansSC-Light.otf
+ Sans/SubsetOTF/SC/NotoSansSC-Medium.otf
+ Sans/SubsetOTF/SC/NotoSansSC-Regular.otf
+ Sans/SubsetOTF/SC/NotoSansSC-Thin.otf
+ Sans/SubsetOTF/TC/NotoSansTC-Black.otf
+ Sans/SubsetOTF/TC/NotoSansTC-Bold.otf
+ Sans/SubsetOTF/TC/NotoSansTC-DemiLight.otf
+ Sans/SubsetOTF/TC/NotoSansTC-Light.otf
+ Sans/SubsetOTF/TC/NotoSansTC-Medium.otf
+ Sans/SubsetOTF/TC/NotoSansTC-Regular.otf
+ Sans/SubsetOTF/TC/NotoSansTC-Thin.otf
+ Sans/SuperOTC/NotoSansCJK.ttc.zip
+ Sans/Variable/OTC/NotoSansCJK-VF.ttf.ttc
+ Sans/Variable/OTC/NotoSansMonoCJK-VF.ttf.ttc
+ Sans/Variable/OTF/Mono/NotoSansMonoCJKhk-VF.otf
+ Sans/Variable/OTF/Mono/NotoSansMonoCJKjp-VF.otf
+ Sans/Variable/OTF/Mono/NotoSansMonoCJKkr-VF.otf
+ Sans/Variable/OTF/Mono/NotoSansMonoCJKsc-VF.otf
+ Sans/Variable/OTF/Mono/NotoSansMonoCJKtc-VF.otf
+ Sans/Variable/OTF/NotoSansCJKhk-VF.otf
+ Sans/Variable/OTF/NotoSansCJKjp-VF.otf
+ Sans/Variable/OTF/NotoSansCJKkr-VF.otf
+ Sans/Variable/OTF/NotoSansCJKsc-VF.otf
+ Sans/Variable/OTF/NotoSansCJKtc-VF.otf
+ Sans/Variable/OTF/Subset/NotoSansHK-VF.otf
+ Sans/Variable/OTF/Subset/NotoSansJP-VF.otf
+ Sans/Variable/OTF/Subset/NotoSansKR-VF.otf
+ Sans/Variable/OTF/Subset/NotoSansSC-VF.otf
+ Sans/Variable/OTF/Subset/NotoSansTC-VF.otf
+ Sans/Variable/TTF/Mono/NotoSansMonoCJKhk-VF.ttf
+ Sans/Variable/TTF/Mono/NotoSansMonoCJKjp-VF.ttf
+ Sans/Variable/TTF/Mono/NotoSansMonoCJKkr-VF.ttf
+ Sans/Variable/TTF/Mono/NotoSansMonoCJKsc-VF.ttf
+ Sans/Variable/TTF/Mono/NotoSansMonoCJKtc-VF.ttf
+ Sans/Variable/TTF/NotoSansCJKhk-VF.ttf
+ Sans/Variable/TTF/NotoSansCJKjp-VF.ttf
+ Sans/Variable/TTF/NotoSansCJKkr-VF.ttf
+ Sans/Variable/TTF/NotoSansCJKsc-VF.ttf
+ Sans/Variable/TTF/NotoSansCJKtc-VF.ttf
+ Sans/Variable/TTF/Subset/NotoSansHK-VF.ttf
+ Sans/Variable/TTF/Subset/NotoSansJP-VF.ttf
+ Sans/Variable/TTF/Subset/NotoSansKR-VF.ttf
+ Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf
+ Sans/Variable/TTF/Subset/NotoSansTC-VF.ttf
+ Serif/OTF/Japanese/NotoSerifCJKjp-Black.otf
+ Serif/OTF/Japanese/NotoSerifCJKjp-Bold.otf
+ Serif/OTF/Japanese/NotoSerifCJKjp-ExtraLight.otf
+ Serif/OTF/Japanese/NotoSerifCJKjp-Light.otf
+ Serif/OTF/Japanese/NotoSerifCJKjp-Medium.otf
+ Serif/OTF/Japanese/NotoSerifCJKjp-Regular.otf
+ Serif/OTF/Japanese/NotoSerifCJKjp-SemiBold.otf
+ Serif/OTF/Korean/NotoSerifCJKkr-Black.otf
+ Serif/OTF/Korean/NotoSerifCJKkr-Bold.otf
+ Serif/OTF/Korean/NotoSerifCJKkr-ExtraLight.otf
+ Serif/OTF/Korean/NotoSerifCJKkr-Light.otf
+ Serif/OTF/Korean/NotoSerifCJKkr-Medium.otf
+ Serif/OTF/Korean/NotoSerifCJKkr-Regular.otf
+ Serif/OTF/Korean/NotoSerifCJKkr-SemiBold.otf
+ Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Black.otf
+ Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Bold.otf
+ Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-ExtraLight.otf
+ Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Light.otf
+ Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Medium.otf
+ Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf
+ Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-SemiBold.otf
+ Serif/OTF/TraditionalChinese/NotoSerifCJKtc-Black.otf
+ Serif/OTF/TraditionalChinese/NotoSerifCJKtc-Bold.otf
+ Serif/OTF/TraditionalChinese/NotoSerifCJKtc-ExtraLight.otf
+ Serif/OTF/TraditionalChinese/NotoSerifCJKtc-Light.otf
+ Serif/OTF/TraditionalChinese/NotoSerifCJKtc-Medium.otf
+ Serif/OTF/TraditionalChinese/NotoSerifCJKtc-Regular.otf
+ Serif/OTF/TraditionalChinese/NotoSerifCJKtc-SemiBold.otf
+ Serif/OTF/TraditionalChineseHK/NotoSerifCJKhk-Black.otf
+ Serif/OTF/TraditionalChineseHK/NotoSerifCJKhk-Bold.otf
+ Serif/OTF/TraditionalChineseHK/NotoSerifCJKhk-ExtraLight.otf
+ Serif/OTF/TraditionalChineseHK/NotoSerifCJKhk-Light.otf
+ Serif/OTF/TraditionalChineseHK/NotoSerifCJKhk-Medium.otf
+ Serif/OTF/TraditionalChineseHK/NotoSerifCJKhk-Regular.otf
+ Serif/OTF/TraditionalChineseHK/NotoSerifCJKhk-SemiBold.otf
+ Serif/SubsetOTF/HK/NotoSerifHK-Black.otf
+ Serif/SubsetOTF/HK/NotoSerifHK-Bold.otf
+ Serif/SubsetOTF/HK/NotoSerifHK-ExtraLight.otf
+ Serif/SubsetOTF/HK/NotoSerifHK-Light.otf
+ Serif/SubsetOTF/HK/NotoSerifHK-Medium.otf
+ Serif/SubsetOTF/HK/NotoSerifHK-Regular.otf
+ Serif/SubsetOTF/HK/NotoSerifHK-SemiBold.otf
+ Serif/SubsetOTF/JP/NotoSerifJP-Black.otf
+ Serif/SubsetOTF/JP/NotoSerifJP-Bold.otf
+ Serif/SubsetOTF/JP/NotoSerifJP-ExtraLight.otf
+ Serif/SubsetOTF/JP/NotoSerifJP-Light.otf
+ Serif/SubsetOTF/JP/NotoSerifJP-Medium.otf
+ Serif/SubsetOTF/JP/NotoSerifJP-Regular.otf
+ Serif/SubsetOTF/JP/NotoSerifJP-SemiBold.otf
+ Serif/SubsetOTF/KR/NotoSerifKR-Black.otf
+ Serif/SubsetOTF/KR/NotoSerifKR-Bold.otf
+ Serif/SubsetOTF/KR/NotoSerifKR-ExtraLight.otf
+ Serif/SubsetOTF/KR/NotoSerifKR-Light.otf
+ Serif/SubsetOTF/KR/NotoSerifKR-Medium.otf
+ Serif/SubsetOTF/KR/NotoSerifKR-Regular.otf
+ Serif/SubsetOTF/KR/NotoSerifKR-SemiBold.otf
+ Serif/SubsetOTF/SC/NotoSerifSC-Black.otf
+ Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf
+ Serif/SubsetOTF/SC/NotoSerifSC-ExtraLight.otf
+ Serif/SubsetOTF/SC/NotoSerifSC-Light.otf
+ Serif/SubsetOTF/SC/NotoSerifSC-Medium.otf
+ Serif/SubsetOTF/SC/NotoSerifSC-Regular.otf
+ Serif/SubsetOTF/SC/NotoSerifSC-SemiBold.otf
+ Serif/SubsetOTF/TC/NotoSerifTC-Black.otf
+ Serif/SubsetOTF/TC/NotoSerifTC-Bold.otf
+ Serif/SubsetOTF/TC/NotoSerifTC-ExtraLight.otf
+ Serif/SubsetOTF/TC/NotoSerifTC-Light.otf
+ Serif/SubsetOTF/TC/NotoSerifTC-Medium.otf
+ Serif/SubsetOTF/TC/NotoSerifTC-Regular.otf
+ Serif/SubsetOTF/TC/NotoSerifTC-SemiBold.otf
+ Serif/Variable/OTC/NotoSerifCJK-VF.ttf.ttc
+ Serif/Variable/OTF/NotoSerifCJKhk-VF.otf
+ Serif/Variable/OTF/NotoSerifCJKjp-VF.otf
+ Serif/Variable/OTF/NotoSerifCJKkr-VF.otf
+ Serif/Variable/OTF/NotoSerifCJKsc-VF.otf
+ Serif/Variable/OTF/NotoSerifCJKtc-VF.otf
+ Serif/Variable/OTF/Subset/NotoSerifHK-VF.otf
+ Serif/Variable/OTF/Subset/NotoSerifJP-VF.otf
+ Serif/Variable/OTF/Subset/NotoSerifKR-VF.otf
+ Serif/Variable/OTF/Subset/NotoSerifSC-VF.otf
+ Serif/Variable/OTF/Subset/NotoSerifTC-VF.otf
+ Serif/Variable/TTF/NotoSerifCJKhk-VF.ttf
+ Serif/Variable/TTF/NotoSerifCJKjp-VF.ttf
+ Serif/Variable/TTF/NotoSerifCJKkr-VF.ttf
+ Serif/Variable/TTF/NotoSerifCJKsc-VF.ttf
+ Serif/Variable/TTF/NotoSerifCJKtc-VF.ttf
+ Serif/Variable/TTF/Subset/NotoSerifHK-VF.ttf
+ Serif/Variable/TTF/Subset/NotoSerifJP-VF.ttf
+ Serif/Variable/TTF/Subset/NotoSerifKR-VF.ttf
+ Serif/Variable/TTF/Subset/NotoSerifSC-VF.ttf
+ Serif/Variable/TTF/Subset/NotoSerifTC-VF.ttf
+
+Files: *
+Copyright: 2010-2012, Google Corporation
+License: SIL-1.1
+
+Files: debian/*
+Copyright: 2013, Vasudev Kamath <kamathvasudev@gmail.com>
+           2013-2015, Jonas Smedegaard <dr@jones.dk>
+           2015-2022, ChangZhuo Chen (陳昌倬) <czchen@debian.org>
+License: GPL-3+
+
+License: SIL-1.1
+ —————————————————————————————-
+ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+ —————————————————————————————-
+ .
+ PREAMBLE
+ .
+ The goals of the Open Font License (OFL) are to stimulate worldwide
+ development of collaborative font projects, to support the font
+ creation efforts of academic and linguistic communities, and to provide
+ a free and open framework in which fonts may be shared and improved in
+ partnership with others.
+ .
+ The OFL allows the licensed fonts to be used, studied, modified and
+ redistributed freely as long as they are not sold by themselves. The
+ fonts, including any derivative works, can be bundled, embedded,
+ redistributed and/or sold with any software provided that any reserved
+ names are not used by derivative works. The fonts and derivatives,
+ however, cannot be released under any other type of license. The
+ requirement for fonts to remain under this license does not apply to
+ any document created using the fonts or their derivatives.
+ .
+ DEFINITIONS
+ .
+ "Font Software" refers to the set of files released by the Copyright
+ Holder(s) under this license and clearly marked as such. This may
+ include source files, build scripts and documentation.
+ .
+ "Reserved Font Name" refers to any names specified as such after the
+ copyright statement(s).
+ .
+ "Original Version" refers to the collection of Font Software components
+ as distributed by the Copyright Holder(s).
+ .
+ "Modified Version" refers to any derivative made by adding to,
+ deleting, or substituting — in part or in whole — any of the
+ components of the Original Version, by changing formats or by porting
+ the Font Software to a new environment.
+ .
+ "Author" refers to any designer, engineer, programmer, technical writer
+ or other person who contributed to the Font Software.
+ .
+ PERMISSION & CONDITIONS
+ .
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of the Font Software, to use, study, copy, merge, embed, modify,
+ redistribute, and sell modified and unmodified copies of the Font
+ Software, subject to the following conditions:
+ .
+ 1) Neither the Font Software nor any of its individual components, in
+ Original or Modified Versions, may be sold by itself.
+ .
+ 2) Original or Modified Versions of the Font Software may be bundled,
+ redistributed and/or sold with any software, provided that each copy
+ contains the above copyright notice and this license. These can be
+ included either as stand-alone text files, human-readable headers or
+ in the appropriate machine-readable metadata fields within text or
+ binary files as long as those fields can be easily viewed by the user.
+ .
+ 3) No Modified Version of the Font Software may use the Reserved Font
+ Name(s) unless explicit written permission is granted by the
+ corresponding Copyright Holder. This restriction only applies to the
+ primary font name as presented to the users.
+ .
+ 4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+ Software shall not be used to promote, endorse or advertise any
+ Modified Version, except to acknowledge the contribution(s) of the
+ Copyright Holder(s) and the Author(s) or with their explicit written
+ permission.
+ .
+ 5) The Font Software, modified or unmodified, in part or in whole, must
+ be distributed entirely under this license, and must not be distributed
+ under any other license. The requirement for fonts to remain under this
+ license does not apply to any document created using the Font Software.
+ .
+ TERMINATION
+ .
+ This license becomes null and void if any of the above conditions are
+ not met.
+ .
+ DISCLAIMER
+ .
+ THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+ OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+ COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+ OTHER DEALINGS IN THE FONT SOFTWARE.
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+-->
