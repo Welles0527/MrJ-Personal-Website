@@ -412,6 +412,32 @@ export const upsertCloudTodo = async (
   }
 };
 
+export async function setCloudTodoCompleted(ownerId: string, todo: CloudTodo, completed: boolean) {
+  if (!ownerId || (await getCloudSession())?.uid !== ownerId) throw new Error('请重新同步账号待办。');
+  const { todo: current } = await loadCloudTodo(ownerId, todo.id);
+  if (!current || current.deletedAt) throw new Error('待办已删除。');
+  if (current.completed === completed) return current;
+  if (current.completed !== todo.completed || current.createdAt !== todo.createdAt) {
+    throw new Error('待办已更新，请刷新后重试。');
+  }
+  const updatedAt = new Date().toISOString();
+  if (localTestAccountEnabled) {
+    return (await upsertCloudTodo(ownerId, { ...current, completed, updatedAt }, current.updatedAt)).todo;
+  }
+  const conditions: Record<string, unknown> = { ownerId, id: current.id };
+  if (current.updatedAt) conditions.updatedAt = current.updatedAt;
+  if (validSyncVersion(current.syncVersion)) conditions.syncVersion = current.syncVersion;
+  if (!current.updatedAt && !validSyncVersion(current.syncVersion)) conditions.completed = current.completed;
+  const syncVersion = validSyncVersion(current.syncVersion) ? current.syncVersion + 1 : 1;
+  const result = await db.collection(TODO_COLLECTION).where(conditions).update({
+    completed, updatedAt, syncVersion
+  });
+  assertCloudResult(result, '更新待办状态失败。');
+  const { todo: saved } = await loadCloudTodo(ownerId, todo.id);
+  if (!saved || saved.deletedAt || saved.completed !== completed) throw new Error('待办状态未同步。');
+  return saved;
+}
+
 export const removeCloudTodo = async (ownerId: string, todoId: string, expectedUpdatedAt: string) => {
   if (localTestAccountEnabled) {
     localTestTodos.delete(todoId);
