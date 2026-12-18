@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141215">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="data:,">
-<title>J审美收藏</title>
+<title>审美收藏</title>
 <style>
 @font-face {
   font-family: JSerif;
@@ -13,15 +13,18 @@
 }
 :root {
   color-scheme: dark;
-  --ink: #f5f6f8;
-  --black: #141214;
-  --sheet: #141215;
-  --panel: #302f33;
-  --active: #464c55;
-  --secondary: #636d79;
-  --outline: #7f8995;
-  --muted: #9ea7b3;
-  --accent: #c2c7cf;
+  --page-scale: 0.75;
+  --ink: #fffafa;
+  --black: #090809;
+  --sheet: #000000;
+  --burgundy: #6d001a;
+  --burgundy-hover: #920f30;
+  --panel: #1e1b1c;
+  --active: #42212a;
+  --secondary: #796369;
+  --outline: #e8a5b5;
+  --muted: #bbaeb2;
+  --accent: #eadde0;
   --rail: clamp(190px, 14vw, 224px);
   --serif: JSerif, 'Songti SC', 'Noto Serif CJK SC', SimSun, serif;
   --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
@@ -36,6 +39,7 @@ html {
 }
 body {
   margin: 0;
+  zoom: var(--page-scale);
   background: var(--sheet);
   color: var(--ink);
   font: 16px/1.6 var(--sans);
@@ -164,7 +168,7 @@ label :is(input, textarea, select) {
   left: 0;
   bottom: 0;
   background: var(--black);
-  border-right: 1px solid #302f3380;
+  border-right: 1px solid var(--panel);
   display: flex;
   flex-direction: column;
   padding: 25px clamp(14px, 1.35vw, 22px) 24px;
@@ -213,22 +217,15 @@ label :is(input, textarea, select) {
   padding: 11px 22px;
   font-weight: 500;
   font-size: 15px;
-  color: var(--black);
-  background: var(--accent);
+  color: white;
+  background: var(--burgundy);
   white-space: nowrap;
   line-height: 1.5;
 }
-.action:hover {
-  background: #e4e7eb;
-  color: var(--black);
-}
-.action.leaf {
-  background: var(--accent);
-  color: var(--black);
-}
-.action.leaf:hover {
-  background: #e4e7eb;
-  color: var(--black);
+.action:hover,
+body #mj-login button[type=submit]:hover {
+  background: var(--burgundy-hover);
+  color: white;
 }
 .action.soft {
   background: var(--panel);
@@ -257,7 +254,7 @@ label :is(input, textarea, select) {
 }
 .side.active {
   color: white;
-  background: var(--active);
+  background: var(--burgundy);
 }
 .side:not(.active):hover {
   background: var(--panel);
@@ -269,11 +266,11 @@ label :is(input, textarea, select) {
   text-overflow: ellipsis;
 }
 .side.add {
-  background: var(--accent);
-  color: var(--black);
+  color: white;
+  box-shadow: inset 0 0 0 1px var(--burgundy-hover);
 }
-.side.add:hover {
-  background: #e4e7eb;
+.side.add:not(.active):hover {
+  background: var(--burgundy);
 }
 .navlist {
   display: grid;
@@ -345,8 +342,9 @@ body #mj-login button, body #mj-login input {
   color: var(--ink);
 }
 body #mj-login button[type=submit] {
-  background: var(--accent);
-  color: var(--black);
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: white;
 }
 #mj-login form {
   display: block;
@@ -359,10 +357,12 @@ body #mj-login button[type=submit] {
   margin-left: var(--rail);
 }
 #app {
-  max-width: 1860px;
+  max-width: calc(1860px / var(--page-scale));
   margin: auto;
   container-type: inline-size;
-  --pad: 4.3cqw;
+  /* Container units grow with the available space when the page zooms out. */
+  --cw: calc(1cqw * var(--page-scale));
+  --pad: calc(4.3 * var(--cw));
 }
 #mobile {
   background: var(--sheet);
@@ -373,8 +373,8 @@ body #mj-login button[type=submit] {
   isolation: isolate;
   display: flex;
   align-items: center;
-  height: clamp(132px, 13.8cqw, 204px);
-  background: linear-gradient(106deg, var(--active), var(--panel) 72%);
+  height: clamp(132px, 13.8 * var(--cw), 204px);
+  background: linear-gradient(106deg, var(--burgundy) 28%, #401723 72%);
   clip-path: shape(from 0 0, line to 100% 0, line to 100% 94%, curve to 0 98% with 61% 108% / 40% 87%, close);
 }
 .hero::before {
@@ -382,10 +382,9 @@ body #mj-login button[type=submit] {
   position: absolute;
   inset: 0 0 0 auto;
   z-index: -1;
-  width: clamp(461px, 48.5%, 710px);
+  width: clamp(461px, 48.5 * var(--cw), 710px);
   max-width: 100%;
-  background: var(--secondary) url('./header.webp') center 62% / cover no-repeat;
-  background-blend-mode: luminosity;
+  background: #401723 url('./header.webp') center 62% / cover no-repeat;
   mask-image: linear-gradient(to right, transparent, black 34%);
 }
 .hero-copy {
@@ -393,31 +392,31 @@ body #mj-login button[type=submit] {
   color: white;
 }
 .hero h1 {
-  font-size: clamp(31px, 3.45cqw, 53px);
+  font-size: clamp(31px, 3.45 * var(--cw), 53px);
   line-height: 1.27;
   letter-spacing: .07em;
   margin: 0 0 10px;
 }
 .hero p {
-  font: clamp(14px, 1.28cqw, 19px) var(--serif);
+  font: clamp(14px, 1.28 * var(--cw), 19px) var(--serif);
   letter-spacing: .14em;
-  color: #e4e7eb;
+  color: var(--ink);
 }
 @media (max-width: 1070px) {
   .hero::before { width: min(68%, 460px); }
 }
 @media (max-width: 820px) {
-  .hero { height: clamp(115px, 19cqw, 146px); }
-  .hero h1 { font-size: clamp(25px, 4.4cqw, 36px); }
+  .hero { height: clamp(115px, 19 * var(--cw), 146px); }
+  .hero h1 { font-size: clamp(25px, 4.4 * var(--cw), 36px); }
 }
 @media (max-width: 650px) {
-  .hero { height: clamp(100px, 26cqw, 124px); }
-  .hero::before { width: 66%; background-position: 60% center; }
-  .hero p { font-size: clamp(11px, 2.8cqw, 14px); letter-spacing: .025em; }
-  .hero h1 { font-size: clamp(22px, 5.6cqw, 30px); margin-bottom: 6px; }
+  .hero { height: clamp(100px, 26 * var(--cw), 124px); }
+  .hero::before { width: calc(66 * var(--cw)); background-position: 60% center; }
+  .hero p { font-size: 14px; letter-spacing: .025em; }
+  .hero h1 { font-size: clamp(22px, 5.6 * var(--cw), 30px); margin-bottom: 6px; }
 }
 .collection {
-  --gap: clamp(18px, 2.25cqw, 36px);
+  --gap: clamp(18px, 2.25 * var(--cw), 36px);
   padding: 0 var(--gap) 100px;
 }
 .library-head {
@@ -477,7 +476,7 @@ body #mj-login button[type=submit] {
   flex-wrap: wrap;
 }
 .library-head .titlebar h1 {
-  font-size: clamp(24px, 2.15cqw, 34px);
+  font-size: clamp(24px, 2.15 * var(--cw), 34px);
 }
 .library-head .titlebar .action,
 .collection-heading .action {
@@ -520,7 +519,7 @@ body #mj-login button[type=submit] {
   color: white;
 }
 .tab.on {
-  background: var(--panel);
+  background: var(--burgundy);
   color: white;
   font-weight: 600;
 }
@@ -582,8 +581,8 @@ body #mj-login button[type=submit] {
   background: var(--panel);
 }
 .filter-options button.on {
-  background: var(--accent);
-  color: var(--sheet);
+  background: var(--burgundy);
+  color: white;
 }
 .filter-panel .row {
   border-top: 1px solid var(--panel);
@@ -627,8 +626,8 @@ body #mj-login button[type=submit] {
   background: var(--active);
 }
 .category.on {
-  background: var(--accent);
-  color: var(--black);
+  background: var(--burgundy);
+  color: white;
   font-weight: 600;
 }
 .category:focus-visible {
@@ -657,7 +656,7 @@ body #mj-login button[type=submit] {
   align-items: baseline;
   gap: .45em;
   min-width: 0;
-  font-size: clamp(23px, 2.4cqw, 35px);
+  font-size: clamp(23px, 2.4 * var(--cw), 35px);
   letter-spacing: .045em;
   overflow-wrap: anywhere;
 }
@@ -773,7 +772,7 @@ body #mj-login button[type=submit] {
 }
 
 .titlebar h1 {
-  font-size: clamp(24px, 2.41cqw, 35px);
+  font-size: clamp(24px, 2.41 * var(--cw), 35px);
   display: flex;
   gap: 0.43em;
   align-items: baseline;
@@ -801,8 +800,8 @@ body #mj-login button[type=submit] {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 30px 1.5cqw;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 30px calc(1.5 * var(--cw));
 }
 .tile {
   min-width: 0;
@@ -833,9 +832,24 @@ body #mj-login button[type=submit] {
 }
 .tile-caption {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 5px;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.tile-caption .sm-tools {
+  margin: auto 0 0 auto;
+  gap: 3px;
+}
+.tile-caption .sm-tools svg {
+  width: 22px;
+  height: 22px;
+}
+.tile-caption .marked {
+  background: var(--burgundy);
+}
+.tile-caption [data-cmd="delete"]:hover {
+  background: var(--burgundy-hover);
 }
 .tile-title {
   justify-content: flex-start;
@@ -857,7 +871,6 @@ body #mj-login button[type=submit] {
 }
 .quick {
   display: flex;
-  gap: 5px;
   position: absolute;
   top: 10px;
   right: 10px;
@@ -867,7 +880,7 @@ body #mj-login button[type=submit] {
 .quick button,
 .closeBtn,
 .icbtn {
-  background: #141214e6;
+  background: #000000e6;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -884,17 +897,10 @@ body #mj-login button[type=submit] {
 .quick.keep {
   opacity: 1;
 }
-.quick.keep button:not(.in) {
-  opacity: 0;
-}
-.tile:hover .quick.keep button,
-.tile:focus-within .quick.keep button {
-  opacity: 1;
-}
 .quick .in,
 .icbtn.in {
   color: white;
-  background: var(--active);
+  background: var(--burgundy);
 }
 .marked svg {
   fill: var(--accent);
@@ -904,7 +910,7 @@ body #mj-login button[type=submit] {
   bottom: 10px;
   right: 10px;
   color: white;
-  background: #141214bd;
+  background: #000000bd;
   font: 13px var(--sans);
   padding: 3px 7px;
   border-radius: 5px;
@@ -948,18 +954,15 @@ body #mj-login button[type=submit] {
   gap: 8px;
 }
 .collection .tile-title {
-  font-size: clamp(15px, 1.37cqw, 21px);
+  font-size: clamp(15px, 1.37 * var(--cw), 21px);
 }
 .collection .media {
   aspect-ratio: 1.14;
 }
 .collection .prompt-tile {
-  font-size: clamp(14px, 1.35cqw, 19px);
+  font-size: clamp(14px, 1.35 * var(--cw), 19px);
   padding: 8%;
   line-height: 1.6;
-}
-.tile-caption > div {
-  min-width: 0;
 }
 .tile-title {
   overflow-wrap: anywhere;
@@ -970,9 +973,6 @@ body #mj-login button[type=submit] {
   -webkit-line-clamp: 2;
   overflow: hidden;
   max-width: 100%;
-}
-.tile-caption > .icbtn {
-  flex: none;
 }
 .textlink {
   font: clamp(15px, 1.4cqw, 19px)/1.6 var(--serif);
@@ -995,7 +995,7 @@ body #mj-login button[type=submit] {
   margin-bottom: 3.5cqw;
 }
 .titlebar h1 {
-  font-size: clamp(33px, 3.8cqw, 60px);
+  font-size: clamp(33px, 3.8 * var(--cw), 60px);
   overflow-wrap: anywhere;
 }
 .titlebar .actions {
@@ -1004,7 +1004,7 @@ body #mj-login button[type=submit] {
 
 .empty {
   text-align: center;
-  padding: 9cqw 10px;
+  padding: calc(9 * var(--cw)) 10px;
 }
 .empty > svg {
   width: 44px;
@@ -1038,7 +1038,7 @@ body #mj-login button[type=submit] {
   justify-content: center;
   gap: 20px;
   padding: 11px 16px 11px 20px;
-  background: #302f33f7;
+  background: #1e1b1cf7;
   color: var(--ink);
   box-shadow: 0 8px 36px #00000050;
   border-radius: 40px;
@@ -1087,7 +1087,7 @@ body:has(.traybox) #notice {
   z-index: 90;
   place-items: center;
   pointer-events: none;
-  background: #141214e6;
+  background: #000000e6;
   color: white;
   font: 28px var(--serif);
 }
@@ -1106,7 +1106,7 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 dialog::backdrop {
-  background: #09090ba3;
+  background: #000000b3;
   backdrop-filter: blur(6px);
 }
 dialog .closeBtn {
@@ -1232,7 +1232,7 @@ dialog form {
 }
 .checks input:checked + span,
 .type-row input:checked + span {
-  background: var(--active);
+  background: var(--burgundy);
   color: white;
 }
 .checks input:focus-visible + span,
@@ -1578,8 +1578,7 @@ dialog form {
   overflow-wrap: anywhere;
 }
 @media (hover: none) {
-  .quick,
-  .quick.keep button:not(.in) {
+  .quick {
     opacity: 1;
   }
 }
@@ -1605,6 +1604,9 @@ dialog form {
   }
 }
 @media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   :root {
     --rail: 182px;
   }
@@ -1670,7 +1672,7 @@ dialog form {
   }
   .navopen #overlay {
     display: block !important;
-    background: #14121499;
+    background: #00000099;
     position: fixed;
     inset: 0;
     z-index: 10;
@@ -1740,14 +1742,6 @@ dialog form {
     right: 6px;
     top: 6px;
     opacity: 1;
-    gap: 4px;
-  }
-  .quick.keep button:not(.in) {
-    opacity: 1;
-  }
-  .quick button {
-    width: 28px;
-    height: 28px;
   }
   .quick svg {
     width: 16px;
@@ -2443,12 +2437,20 @@ function sidebar() {
   $('#rail .active')?.setAttribute('aria-current', 'page')
 }
 
+function itemActions(x) {
+  return ib('star', 'Star', x.star ? '取消星标' : '星标收藏', x.id, x.star ? 'icbtn marked' : 'icbtn') +
+    ib('edit', 'SquarePen', '编辑名称和分类', x.id) +
+    ib('fileOne', 'FolderPlus', '加入项目', x.id) +
+    ib('delete', 'Trash2', '删除收藏', x.id)
+}
 function tile(x) {
   const pick = selected.has(x.id)
+  const extra = x.type === '提示词' ? ib('copy', 'Copy', '复制提示词', x.id) :
+    page === 'project' ? ib('unfile', 'X', '从项目移除', x.id) : ''
   return `<article class="tile">${b('detail', photo(x) + (x.type === '视频' ? `<span class="duration">${ico('Play')}视频</span>` : ''), 'media', x.id, '查看' + x.title)}
- <div class="quick ${pick ? 'keep' : ''}">${ib('star', 'Star', x.star ? '取消星标' : '星标收藏', x.id, x.star ? 'marked' : '')}${ib('select', pick ? 'Check' : 'Plus', pick ? '取消选择' : '选择素材', x.id, pick ? 'in' : '')}</div>
+ <div class="quick ${pick ? 'keep' : ''}">${ib('select', pick ? 'Check' : 'Plus', pick ? '取消选择' : '选择素材', x.id, pick ? 'in' : '')}</div>
  <div class="tile-caption"><div>${b('detail', esc(x.title), 'tile-title', x.id)}${page === 'home' ? '' : `<small>${esc([x.type, ...x.tags.slice(0, 2)].join(' · '))}</small>`}</div>
- ${x.type === '提示词' ? ib('copy', 'Copy', '复制提示词', x.id) : page === 'project' ? ib('unfile', 'X', '从项目移除', x.id) : ''}</div></article>`
+ ${access.canWrite ? `<div class="sm-tools">${extra}${itemActions(x)}</div>` : ''}</div></article>`
 }
 function items() {
   const qs = query.trim().toLowerCase().split(/\s+/)
@@ -2483,12 +2485,12 @@ function filters() {
     page === 'prompts'
       ? b('newPrompt', ico('Plus') + '新建提示词', 'action')
       : types.map((t) => chip('type', t, t, type === t, 'tab')).join('')
-  const scenes = page === 'inbox' ? [] : scene
-  const tags = [...new Set(s.items.flatMap((x) => x.tags))].filter((t) => !scenes.includes(t) && t !== '综合')
+  const themes = page === 'inbox' ? [] : [...new Set([...scene, ...s.items.flatMap((x) => x.sc)])]
+  const tags = [...new Set(s.items.flatMap((x) => x.tags))]
   const rows = [
     chip('cat', '', '综合', !cat && !tag, 'category'),
-    ...scenes.map((t) => chip('cat', t, t, cat === t, 'category')),
-    ...tags.map((t) => chip('tag', t, t, tag === t, 'category')),
+    ...themes.map((t) => chip('cat', t, t === '综合' ? '主题 · 综合' : t, cat === t, 'category')),
+    ...tags.map((t) => chip('tag', t, themes.includes(t) || t === '综合' ? '#' + t : t, tag === t, 'category')),
   ]
   return `<div class="filter-line">
     <div class="tabs" role="group" aria-label="素材类型">${tabs}</div>
@@ -2509,7 +2511,7 @@ function filters() {
   </div>
   <div class="category-wrap">
     <button type="button" hidden class="chip-arrow prev" data-cmd="prev" aria-label="向左滚动分类">${ico('ChevronDown')}</button>
-    <div class="categories" role="group" aria-label="适用场景和风格标签">${rows.join('')}</div>
+    <div class="categories" role="group" aria-label="主题分类和风格标签">${rows.join('')}</div>
     <button type="button" hidden class="chip-arrow next" data-cmd="next" aria-label="向右滚动分类">${ico('ChevronDown')}</button>
   </div>`
 }
@@ -2554,7 +2556,7 @@ function grid(list) {
   if (page === 'star')
     return empty('还没有星标', '点击素材上的星星，就能在这里快速找到它。', 'go', '浏览素材库', 'home')
   if (page === 'inbox' && s.items.length)
-    return empty('全部整理好了', '没有设置使用场景的收藏会出现在这里。', 'go', '浏览素材库', 'home')
+    return empty('全部整理好了', '没有设置主题分类的收藏会出现在这里。', 'go', '浏览素材库', 'home')
   if (page === 'project' && s.items.length)
     return empty('项目里还没有素材', '从素材库选择图片、视频或提示词。', 'pickproject', '选择素材')
   return empty('还没有收藏', '拖入图片或视频，或写下第一条提示词。', 'new', ico('Plus') + '添加收藏')
@@ -2572,7 +2574,7 @@ function library() {
       ? b('workproject', '进入创作台', 'textlink', projectId) +
         b('pickproject', ico('Plus') + '添加素材', 'action', projectId)
       : ''
-  const hero = page === 'home' ? '<header class="hero"><div class="hero-copy"><h1>J审美收藏</h1><p>收藏图片、视频和提示词</p></div></header>' : ''
+  const hero = page === 'home' ? '<header class="hero"><div class="hero-copy"><h1>审美收藏</h1><p>收藏图片、视频和提示词</p></div></header>' : ''
   if (!ready) {
     const content = gate === 'loading' ? '<p>正在核对登录状态…</p>'
       : gate === 'guest' ? `<h3>登录后浏览收藏</h3><p>使用网站账号查看共享的图片、视频和提示词。</p>
@@ -2583,7 +2585,7 @@ function library() {
   return `${hero}<section class="collection" aria-label="${esc(title || '素材库')}">
     <div class="library-head">
       <div class="searchline" role="search">
-        <input id="q" aria-label="搜索素材" placeholder="搜索素材、标签或提示词" value="${esc(query)}" autocomplete="off">
+        <input id="q" aria-label="搜索素材" placeholder="搜索素材、主题、标签或提示词" value="${esc(query)}" autocomplete="off">
         ${ib('clear', 'X', '清空搜索', '', '')}${ib('search', 'Search', '搜索素材', '', '')}
       </div>
       ${title ? `<div class="titlebar"><h1>${esc(title)}</h1><div class="actions">${actions}</div></div>` : ''}
@@ -2628,6 +2630,7 @@ function navigate(to, id = '') {
   window.scrollTo({ top: 0, behavior: 'instant' })
 }
 function render() {
+  if (cat && !scene.includes(cat) && !s.items.some(x => x.sc.includes(cat))) cat = ''
   sidebar()
   app.innerHTML = page === 'studio' ? studio() : page === 'projects' ? projects() : library()
   watchMedia()
@@ -2646,7 +2649,7 @@ function render() {
   }
   tray()
   document.title =
-    page === 'home' ? 'J审美收藏' : 'J审美收藏 · ' + (app.querySelector('h1')?.innerText || '我的收藏')
+    page === 'home' ? '审美收藏' : '审美收藏 · ' + (app.querySelector('h1')?.innerText || '我的收藏')
 }
 
 function openModal(html, cl = '') {
@@ -2673,7 +2676,7 @@ function detail(id) {
   openModal(
     `<div class="detail-grid"><div class="preview">${photo(x, true)}</div><div class="detail-content">
  <div class="overline">${esc(x.type)}　/　${esc(x.sc.join(' · ') || '待整理')}</div>
- <h2>${esc(x.title)}</h2><div class="row"><div class="muted">${esc(x.tags.join(' · '))}</div><div class="sm-tools">${ib('star', 'Star', x.star ? '取消星标' : '星标收藏', id, x.star ? 'icbtn marked' : 'icbtn')}${ib('edit', 'SquarePen', '编辑收藏', id)}${ib('fileOne', 'FolderPlus', '加入项目', id)}${ib('delete', 'Trash2', '删除收藏', id)}</div></div>
+ <h2>${esc(x.title)}</h2><div class="row"><div class="muted">${esc(x.tags.join(' · '))}</div><div class="sm-tools">${itemActions(x)}</div></div>
  ${x.note ? `<h4>参考重点</h4><p>${esc(x.note)}</p>` : ''}
  ${x.prompt ? `<h4>提示词</h4><p>${esc(x.prompt)}</p>` : ''}
  <div class="btns">${b('joinOne', ico('Sparkles') + '加入创作台', 'action', id)}${x.prompt ? b('copy', ico('Copy') + '复制提示词', 'action soft', id) : ''}${x.type !== '提示词' ? ib('download', 'Download', '下载素材', id) : ''}</div></div></div>`,
@@ -2710,14 +2713,19 @@ function edit(id = '', prompt = false) {
  <div id="uploadAlert" role="alert" hidden></div><div id="queue" aria-live="polite"></div></div>`
  }
  <label id="singleName">名称<input class="field" name="title" required maxlength="100" placeholder="给这条收藏起个名字" value="${esc(x.title)}"></label>
- <div><label>适用场景 · 可多选</label><div class="checks">${scene.map((t) => `<label><input type="checkbox" name="sc" value="${t}" ${x.sc.includes(t) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+ ${id
+   ? `<label>主题分类<input class="field" name="theme" value="${esc(x.sc.join('、'))}" placeholder="例如 室内设计、品牌视觉"></label>`
+   : `<div><label>适用场景 · 可多选</label><div class="checks">${[...new Set([...scene, ...x.sc])].map((t) => `<label><input type="checkbox" name="sc" value="${esc(t)}" ${x.sc.includes(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>`}
  <label>风格标签<input class="field" name="tags" value="${esc(x.tags.join(' '))}" placeholder="例如 极简 玻璃感 首页"></label>
- <label>参考重点<input name="note" class="field" value="${esc(x.note)}" placeholder="比如只借鉴配色和排版"></label>
- <label id="promptLabel">提示词<textarea name="prompt" placeholder="写下可复用的描述或创作指令" ${x.type === '提示词' ? 'required' : ''}>${esc(x.prompt)}</textarea></label>
+ ${id ? '' : '<label>参考重点<input name="note" class="field" placeholder="比如只借鉴配色和排版"></label>'}
+ ${!id || x.type === '提示词'
+   ? `<label id="promptLabel">${id ? '正文' : '提示词'}<textarea name="prompt" placeholder="写下可复用的描述或创作指令" ${x.type === '提示词' ? 'required' : ''}>${esc(x.prompt)}</textarea></label>`
+   : ''}
  <div class="row submitbar"><span class="muted">保存后所有登录账号可见</span><button type="submit" class="action">保存收藏</button></div></form>`,
     'formDialog',
   )
   if (!id) refreshUpload()
+  else $('#editForm [name=title]').select()
 }
 function refreshUpload() {
   let form = $('#editForm')
@@ -2814,13 +2822,15 @@ async function editSave(f) {
     return
   }
   const common = {
-    sc: data.getAll('sc'),
+    sc: x
+      ? [...new Set(data.get('theme').split(/[、，,]/).map(t => t.trim()).filter(Boolean))]
+      : data.getAll('sc'),
     tags: data
       .get('tags')
       .split(/[\s,，、#]+/)
       .filter(Boolean),
-    note: data.get('note').trim(),
-    prompt: data.get('prompt').trim(),
+    note: data.get('note')?.trim() ?? x?.note ?? '',
+    prompt: data.get('prompt')?.trim() ?? x?.prompt ?? '',
   }
   const rows = batch ? pendingFiles : [{ title: data.get('title'), kind: x?.type || '提示词' }]
   if (rows.some((p) => !p.title.trim())) {
@@ -2905,17 +2915,22 @@ function projects() {
     )
     .join('')}</div></section>`
 }
-function projectEditor(id = '') {
+function projectEditor(id = '', ids = []) {
+  const title = ids.length ? '新建项目并存入' : id ? '重命名项目' : '新建项目'
   openModal(
-    `<form id="projectForm" data-id="${id}"><h2>${id ? '重命名项目' : '新建项目'}</h2><input class="field" maxlength="40" required name="name" autofocus placeholder="项目名称" value="${esc(proj(id)?.name || '')}"><div class="row">${id ? b('delproject', '删除项目', 'textlink', id) : '<span></span>'}<button class="action">保存项目</button></div></form>`,
+    `<form id="projectForm" data-id="${id}"><h2>${title}</h2>
+     ${ids.map(key => `<input type="hidden" name="ids" value="${esc(key)}">`).join('')}
+     <input class="field" maxlength="40" required name="name" autofocus placeholder="项目名称" value="${esc(proj(id)?.name || '')}"><div class="row">${id ? b('delproject', '删除项目', 'textlink', id) : '<span></span>'}<button class="action">${ids.length ? '创建并存入' : '保存项目'}</button></div></form>`,
   )
 }
 let filing = [],
   pickerMode = ''
 function fileToProject(ids) {
+  if (!s.projects.length) return projectEditor('', ids)
   filing = ids
   openModal(
-    `<h2>存入项目</h2><p class="muted">已选 ${ids.length} 项</p><div class="picklist">${s.projects.map((p) => b('fileTo', ico('Folder') + esc(p.name), 'pickrow', p.id)).join('') || '请在「我的项目」中先创建项目。'}</div>`,
+    `<h2>存入项目</h2><p class="muted">已选 ${ids.length} 项</p><div class="picklist">${s.projects.map((p) => b('fileTo', ico('Folder') + esc(p.name), 'pickrow', p.id)).join('')}</div>
+     ${b('fileNew', ico('Plus') + '新建项目并存入', 'action')}`,
   )
 }
 function picker(mode) {
@@ -3070,7 +3085,7 @@ async function pack() {
       files.push([label.replace(' ', '') + '_' + name, new Uint8Array(await blob.arrayBuffer())])
       if (access !== session) return
     }
-    download(zipBlob(files), clean(proj(s.project)?.name || 'J审美收藏') + '_创作素材.zip')
+    download(zipBlob(files), clean(proj(s.project)?.name || '审美收藏') + '_创作素材.zip')
     tip('已打包创作说明和 ' + (files.length - 1) + ' 份附件')
   } catch {
     tip('未能打包，请检查所选文件或分批下载')
@@ -3252,6 +3267,9 @@ document.addEventListener('click', async (e) => {
     case 'fileSelected':
       fileToProject([...selected])
       break
+    case 'fileNew':
+      projectEditor('', filing)
+      break
     case 'fileTo':
       proj(id).ids = [...new Set([...filing, ...proj(id).ids])]
       selected.clear()
@@ -3324,9 +3342,9 @@ document.addEventListener('click', async (e) => {
     }
     case 'info':
       openModal(
-        `<h2>J审美收藏</h2><p class="question">${access.canWrite
+        `<h2>审美收藏</h2><p class="question">${access.canWrite
           ? '新增收藏、参考重点和提示词对所有已登录账号可见。项目和创作台草稿仅自己可见。旧版浏览器收藏不会自动上传。'
-          : '当前账号仅可浏览共享收藏。可以按类型、场景或标签筛选，点击素材查看详情。'}</p>${b('close', '知道了', 'action')}`,
+          : '当前账号仅可浏览共享收藏。可以按类型、主题或标签筛选，点击素材查看详情。'}</p>${b('close', '知道了', 'action')}`,
       )
       break
   }
@@ -3384,13 +3402,18 @@ document.addEventListener('submit', (e) => {
   if (f.id === 'editForm') editSave(f)
   if (f.id === 'projectForm') {
     const id = f.dataset.id,
+      ids = d.getAll('ids'),
       name = d.get('name').trim()
     if (!name || s.projects.some((p) => p.id !== id && p.name === name)) return tip('请使用不同的项目名')
     if (id) proj(id).name = name
-    else s.projects.unshift({ id: unique(), name, ids: [] })
+    else s.projects.unshift({ id: unique(), name, ids })
     save()
     closeModal()
-    if (id) render()
+    if (ids.length) {
+      selected.clear()
+      render()
+      tip('已存入「' + name + '」')
+    } else if (id) render()
     else navigate('project', s.projects[0].id)
   }
   if (f.id === 'picker') {
