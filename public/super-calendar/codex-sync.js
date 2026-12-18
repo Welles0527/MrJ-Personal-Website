@@ -3,11 +3,14 @@ window.startCodexSync = function (display) {
   const url = 'https://raw.githubusercontent.com/Welles0527/MrJ-Personal-Website/main/public/super-calendar/codex-reset.json';
   const validPercent = n => Number.isFinite(n) && n >= 0 && n <= 100;
   let lastSync = 0;
+  // Keep the last validated response only while this page is open.
+  let lastData = null;
   let running = false;
   let timer;
   function show(data, message) {
     const time = lastSync ? new Date(lastSync).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai', hour12:false}) : '暂无';
-    display(data, [message, '最后同步：' + time + (lastSync ? '（北京时间）' : '')].filter(Boolean).join(' · '));
+    if (data) lastData = data;
+    display(lastData, [message, '最后同步：' + time + (lastSync ? '（北京时间）' : '')].filter(Boolean).join(' · '), Boolean(message));
   }
   async function refresh() {
     if (running || document.hidden) return;
@@ -25,13 +28,15 @@ window.startCodexSync = function (display) {
           !Array.isArray(data.events) || !Array.isArray(data.timeline) || !data.timeline.length) {
         throw new Error('invalid data');
       }
-      const regressed = synced < lastSync;
-      lastSync = Math.max(lastSync, synced);
+      if (synced < lastSync || (lastData && source < Date.parse(lastData.sourceUpdatedAt))) {
+        show(null, '同步失败，数据版本异常');
+        return;
+      }
+      lastSync = synced;
       const remaining = Math.min(synced, source) + interval - Date.now();
       if (remaining <= 0) {
-        show(null, '同步超时，数据已超过 2 小时');
-      } else if (regressed) {
-        show(null, '同步失败，数据版本异常');
+        show(data, '同步超时，数据已超过 2 小时');
+
       } else {
         show(data, '');
         timer = setTimeout(refresh, Math.min(remaining, interval));
