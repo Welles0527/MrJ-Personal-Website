@@ -380,12 +380,13 @@
       }
     }
     const dates = [...new Set([...times.values()].map(value => value.slice(0, 10)))].sort();
-    const saved = drawFilters.get(id) || {};
+    const today = dates.length && dates.includes(TODAY) ? TODAY : '';
+    const saved = drawFilters.get(id) || { day: today };
     const day = dates.includes(saved.day) ? saved.day : '';
     const clocks = [...new Set([...times.values()].filter(value => value.startsWith(day)).map(value => value.slice(11)))].sort();
     const clock = clocks.includes(saved.clock) ? saved.clock : '';
     const options = (key, values, selected, reset) => ['', ...values].map(value =>
-      `<button type="button" data-draw-filter="${key}" value="${value}" aria-pressed="${value === selected}">${value ? key === 'day' ? value.slice(5).replace('-', '/') : value : reset}</button>`).join('');
+      `<button type="button" data-draw-filter="${key}" value="${value}" aria-pressed="${value === selected}">${value ? key === 'day' ? (value === today ? '今天 ' : '') + value.slice(5).replace('-', '/') : value : reset}</button>`).join('');
     const filters = dates.length ? `<div class="draw-filters" aria-label="按北京时间筛选对阵">
       <div>${options('day', dates, day, '全部日期')}</div>
       <div>${options('clock', clocks, clock, '全部时段')}</div></div>` : '';
@@ -394,24 +395,33 @@
     }));
     if (!day && !clock) return { filters, columns, count };
 
-    // Keep only original edges whose two endpoints survived the time filter.
-    const visible = columns.map(column => ({ ...column, rows: column.rows.filter(({ match }) => {
-      const time = times.get(match);
-      return time && time.startsWith(day) && (!clock || time.slice(11) === clock);
-    }) })).filter(column => column.rows.length);
-    const nodes = new Map();
+    // Include one step on either side of a hit, using the original draw slots.
+    const hits = new Set();
+    for (const column of columns) for (const row of column.rows) {
+      const time = times.get(row.match);
+      if (time && time.startsWith(day) && (!clock || time.slice(11) === clock)) hits.add(row);
+    }
+    const keep = new Set(hits);
+    const edges = links.map(({ round, slot, side }) => ({
+      child: columns[round].rows[slot * 2 + side],
+      parent: columns[round + 1].rows[slot],
+    }));
+    for (const { child, parent } of edges) {
+      if (hits.has(child) || hits.has(parent)) {
+        keep.add(child);
+        keep.add(parent);
+      }
+    }
+    const visible = columns.map(({ round, rows }) => ({ round, rows: rows.filter(row => keep.has(row)) }))
+      .filter(column => column.rows.length);
     visible.forEach((column, index) => column.rows.forEach(row => {
       row.column = index;
-      nodes.set(`${column.round}:${row.slot}`, row);
+      row.hit = hits.has(row);
     }));
-    const edges = [];
-    for (const { round, slot, side } of links) {
-      const child = nodes.get(`${round}:${slot * 2 + side}`);
-      const parent = nodes.get(`${round + 1}:${slot}`);
-      if (!child || !parent) continue;
+    const connections = edges.filter(({ child, parent }) => keep.has(child) && keep.has(parent));
+    for (const { child, parent } of connections) {
       parent.children.push(child);
       child.parent = parent;
-      edges.push({ child, parent });
     }
     let leaves = 0;
     const place = row => {
@@ -419,13 +429,14 @@
         bracketCenter(0, leaves++);
       return row.y;
     };
-    for (const row of nodes.values()) if (!row.parent) place(row);
-    return { filters, columns: visible, edges, count: leaves };
+    // Separate branches may end in different rounds. Keep their original top-to-bottom order.
+    [...keep].filter(row => !row.parent).sort((a, b) => a.y - b.y).forEach(place);
+    return { filters, columns: visible, edges: connections, count: leaves, selection: day + '|' + clock };
   }
   const draw = (event, data) => {
     const layout = window.CueDrawModel?.layout(confirmedMatches(event, data));
     if (!layout) return previousBracket(event);
-    const { filters, columns, edges, count } = filterDraw(event.id, layout);
+    const { filters, columns, edges, count, selection } = filterDraw(event.id, layout);
     const line = (round, from, to) => {
       const x = round * 228 + 190, middle = x + 19, next = (round + 1) * 228;
       return `M ${x} ${from} H ${middle} V ${to} H ${next}`;
@@ -433,7 +444,12 @@
     const paths = edges ? edges.map(({ child, parent }) => line(child.column, child.y, parent.y)) :
       layout.links.map(({ round, slot, side }) => line(round, bracketCenter(round, slot * 2 + side), bracketCenter(round + 1, slot)));
     const width = (columns.length - 1) * 228 + 190, height = count * 76;
-    const card = match => {
+    // Fit two filtered rounds on narrow screens. Scale the horizontal coordinates, not the text.
+    const compact = edges && columns.length > 1;
+    const pairWidth = 228 + 190;
+    const stageWidth = compact ? `calc(${width / pairWidth} * clamp(318px, 100%, ${pairWidth}px))` : `${width}px`;
+    const roundStyle = index => compact ? `left:${index * 228 / width * 100}%;width:${190 / width * 100}%` : `left:${index * 228}px`;
+    const card = (match, related) => {
       if (!match) return '<article class="bracket-match bracket-missing"><span>对阵待公布</span></article>';
       if (match.directEntry) return `<article class="bracket-match bracket-missing"><span>${escape(player(match.entrant))}</span><span>首轮轮空 · 直接进入下一轮</span></article>`;
       if (match.missing) {
@@ -443,14 +459,14 @@
       const scored = ['ended', 'live', 'suspended'].includes(match.status);
       const winner = match.walkoverWinner || (match.status === 'ended' && match.homeScore !== match.awayScore ?
         Number(match.homeScore) > Number(match.awayScore) ? match.home : match.away : '');
-      const startTime = match.status === 'upcoming' && !match.drawPlaceholder ? Number.isFinite(Date.parse(match.startsAt)) ?
+      const startTime = related ? ' · 关联场' : match.status === 'upcoming' && !match.drawPlaceholder ? Number.isFinite(Date.parse(match.startsAt)) ?
         ` · <time datetime="${escape(match.startsAt)}" title="北京时间">${escape(time(match.startsAt))}</time>` : ' · 时间待公布' : '';
       const walkover = match.advancementReason === 'bye' ? ' · 轮空' : match.walkoverWinner ? ` · <a href="${escape(match.source)}" target="_blank" rel="noopener">退赛公告 ↗</a>` : '';
       return `<article class="bracket-match" data-live-match="${escape(match.id || '')}"><small>第 ${escape(match.number || '—')} 场${startTime}${match.status === 'live' ? ' · 进行中' : ''}${walkover}</small>${[
         [match.home, match.homeScore], [match.away, match.awayScore],
       ].map(([name, score]) => `<div class="bracket-player ${name === winner ? 'won' : ''}"><span>${escape(player(name))}</span><b>${match.walkoverWinner ? name === winner ? '晋级' : match.advancementReason === 'bye' ? '轮空' : '退赛' : scored ? escape(score ?? '—') : '—'}</b></div>`).join('')}</article>`;
     };
-    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong><button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button></div>${filters}<div class="bracket-scroll"><div class="bracket-stage${edges ? ' draw-filtered' : ''}" style="width:${width}px;height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${columns.map(({round, rows}, index) => `<section class="bracket-round" style="left:${index * 228}px"><h4>${escape(roundName(layout.labels[round]))}</h4>${rows.map(({ match, y }) => `<div class="bracket-slot" style="top:${y}px">${card(match)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">${layout.completeTree ? '' : '仅展示官方已公布轮次 · '}对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）${snapshot?.failures?.[event.id] ? ' · 官方数据暂不完整，保留上次对阵并重试' : ''}</p></section>`;
+    return `<section class="inline-bracket" data-inline-event-id="${escape(event.id)}" style="--event-color:${color(event)}"><div class="inline-bracket-heading"><strong>赛事对阵</strong><button type="button" data-match-bracket="${escape(event.id)}">返回比赛明细</button></div>${filters}<div class="bracket-scroll"${selection ? ` data-draw-key="${escape(event.id)}|${selection}"` : ''}><div class="bracket-stage${edges ? ' draw-filtered' : ''}" style="width:${stageWidth};height:${height + 32}px"><svg class="bracket-lines" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true"><path d="${paths.join(' ')}"/></svg>${columns.map(({round, rows}, index) => `<section class="bracket-round" style="${roundStyle(index)}"><h4>${escape(roundName(layout.labels[round]))}</h4>${rows.map(({ match, y, hit }) => `<div class="bracket-slot"${hit ? ' data-draw-hit' : ''} style="top:${y}px">${card(match, hit === false)}</div>`).join('')}</section>`).join('')}</div></div><p class="bracket-note">${layout.completeTree ? '' : '仅展示官方已公布轮次 · '}对阵与比分随官方数据自动更新 · 同步于 ${escape(time(data.fetchedAt))}（北京时间）${snapshot?.failures?.[event.id] ? ' · 官方数据暂不完整，保留上次对阵并重试' : ''}</p></section>`;
   };
   inlineBracket = event => {
     const stored = snapshot?.events?.[event.id];
@@ -603,8 +619,9 @@
   document.addEventListener('click', event => {
     const filter = event.target.closest('[data-draw-filter]');
     if (filter) {
-      const id = filter.closest('.inline-bracket').dataset.inlineEventId;
-      const { day = '' } = drawFilters.get(id) || {};
+      const panel = filter.closest('.inline-bracket');
+      const id = panel.dataset.inlineEventId;
+      const day = panel.querySelector('[data-draw-filter="day"][aria-pressed="true"]').value;
       drawFilters.set(id, filter.dataset.drawFilter === 'day' ? { day: filter.value } : { day, clock: filter.value });
       refreshView();
       return;

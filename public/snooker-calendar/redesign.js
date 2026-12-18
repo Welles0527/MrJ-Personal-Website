@@ -135,8 +135,10 @@
     .draw-filters>div{display:flex;flex-wrap:wrap;gap:5px;max-height:120px;overflow-y:auto}
     .draw-filters button{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--muted);cursor:pointer}
     .draw-filters button[aria-pressed=true]{background:var(--selection);border-color:var(--selection);color:var(--selection-ink)}
-    .draw-filtered .bracket-match{border-color:var(--selection);background:color-mix(in srgb,var(--selection) 18%,var(--card))!important}
-    .draw-filtered .bracket-match .bracket-player{background:transparent!important}
+    .draw-filtered .bracket-match,.draw-filtered .bracket-match .bracket-player{background:transparent!important}
+    .draw-filtered .bracket-slot{width:100%}
+    @media(max-width:680px){.draw-filtered .bracket-match .match-favorite{top:4px;right:4px;padding:1px 2px;font-size:9px}}
+    .draw-filtered .bracket-slot:not([data-draw-hit]) .bracket-match{border-style:dashed}
     .draw-filtered:has(.bracket-round:only-of-type){width:100%!important;height:auto!important}
     .draw-filtered .bracket-round:only-of-type{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,206px),1fr));gap:10px;width:100%;height:auto}
     .draw-filtered .bracket-round:only-of-type h4{grid-column:1/-1;height:auto;text-align:left}
@@ -532,6 +534,7 @@
   let inAnnualView = false;
   render = () => {
     const savedBeforeRender = JSON.stringify(matchFavorites);
+    const drawOffsets = new Map([...document.querySelectorAll('[data-draw-key]')].map(el => [el.dataset.drawKey, el.scrollLeft]));
     const annualView = state.nav === 'year' && state.view === 'year';
     const scrollToCurrentMonth = annualView && !inAnnualView && window.matchMedia('(max-width:680px)').matches;
     inAnnualView = annualView;
@@ -539,6 +542,18 @@
     document.querySelectorAll('.inline-bracket').forEach(panel => {
       const id = panel.dataset.inlineEventId || panel.querySelector('[data-inline-close]')?.dataset.inlineClose;
       const tournament = events.find(item => item.id === id);
+      const scroll = panel.querySelector('[data-draw-key]');
+      if (scroll) {
+        const day = panel.querySelector('[data-draw-filter="day"][aria-pressed="true"]');
+        if (day && day.parentElement.scrollHeight > day.parentElement.clientHeight) {
+          const bar = day.parentElement;
+          bar.scrollTop += day.getBoundingClientRect().top - bar.getBoundingClientRect().top - (bar.clientHeight - day.offsetHeight) / 2;
+        }
+        if (scroll.scrollWidth > scroll.clientWidth) {
+          const round = scroll.querySelector('[data-draw-hit]')?.closest('.bracket-round');
+          if (round) scroll.scrollLeft = drawOffsets.get(scroll.dataset.drawKey) ?? round.offsetLeft;
+        }
+      }
       panel.querySelectorAll('.match-fixture,.knockout-match,.bracket-match').forEach((row, index) => decorateFavorite(row, tournament, index));
     });
     const count = document.querySelector('[data-nav="favorites"]>span');

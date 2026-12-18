@@ -45,8 +45,17 @@ try {
         else delete state.matchBracketByEvent[id];
         render();
         const getPanel = () => document.querySelector(`[data-inline-event-id="${id}"]`) || document.querySelector('.inline-bracket');
+        // Verify the initial Beijing date, then check coverage on the complete draw.
+        const initial = getPanel();
+        initial?.closest('details')?.setAttribute('open', '');
+        const today = initial?.querySelector(`[data-draw-filter="day"][value="${TODAY}"]`);
+        if (today) {
+          if (today.getAttribute('aria-pressed') !== 'true' || !initial.querySelector('[data-draw-hit]')) {
+            throw new Error(`${id}: today's draw was not selected`);
+          }
+          initial.querySelector('[data-draw-filter="day"][value=""]').click();
+        }
         const graph = getPanel();
-        graph?.closest('details')?.setAttribute('open', '');
         const chartIds = new Set([...graph?.querySelectorAll('[data-live-match]') || []].map(node => node.dataset.liveMatch).filter(Boolean));
         const chartMissing = info.state === 'ready' ? info.matches.filter(match => !chartIds.has(match.id)).map(match => match.id) : [];
         const hasChart = Boolean(graph?.querySelector('.bracket-stage'));
