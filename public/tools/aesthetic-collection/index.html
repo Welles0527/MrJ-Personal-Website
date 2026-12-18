@@ -6,11 +6,6 @@
 <link rel="icon" href="data:,">
 <title>审美收藏</title>
 <style>
-@font-face {
-  font-family: JSerif;
-  src: url('./j-serif.woff2') format('woff2');
-  font-display: swap;
-}
 :root {
   color-scheme: dark;
   --page-scale: 0.75;
@@ -26,9 +21,7 @@
   --muted: #bbaeb2;
   --accent: #eadde0;
   --rail: clamp(190px, 14vw, 224px);
-  --serif: JSerif, 'Songti SC', 'Noto Serif CJK SC', SimSun, serif;
-  --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --display: Georgia, 'Times New Roman', var(--serif);
+  --sans: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -63,7 +56,7 @@ h1,
 h2,
 h3,
 h4 {
-  font: normal 1em/1.35 var(--display);
+  font: 600 1em/1.35 var(--sans);
   letter-spacing: 0.025em;
 }
 button,
@@ -186,7 +179,7 @@ label :is(input, textarea, select) {
   opacity: 0.78;
 }
 .brand span {
-  font: 600 clamp(20px, 1.45vw, 23px)/1.35 var(--serif);
+  font: 600 clamp(20px, 1.45vw, 23px)/1.35 var(--sans);
   letter-spacing: 0.055em;
   white-space: nowrap;
 }
@@ -240,7 +233,7 @@ body #mj-login button[type=submit]:hover {
   align-items: center;
   width: 100%;
   min-height: 48px;
-  font: 17px/1.45 var(--serif);
+  font: 17px/1.45 var(--sans);
   letter-spacing: 0.02em;
   padding: 11px 17px;
   gap: 15px;
@@ -253,6 +246,7 @@ body #mj-login button[type=submit]:hover {
   stroke-width: 1.6;
 }
 .side.active {
+  font-weight: 600;
   color: white;
   background: var(--burgundy);
 }
@@ -398,7 +392,7 @@ body #mj-login button[type=submit] {
   margin: 0 0 10px;
 }
 .hero p {
-  font: clamp(14px, 1.28 * var(--cw), 19px) var(--serif);
+  font: clamp(14px, 1.28 * var(--cw), 19px) var(--sans);
   letter-spacing: .14em;
   color: var(--ink);
 }
@@ -504,7 +498,7 @@ body #mj-login button[type=submit] {
 .tab,
 .filter-menu summary,
 .category {
-  font: 17px/1.4 var(--serif);
+  font: 17px/1.4 var(--sans);
   white-space: nowrap;
   padding: 9px 17px;
   border-radius: 24px;
@@ -564,7 +558,7 @@ body #mj-login button[type=submit] {
   overflow: auto;
 }
 .filter-panel h3 {
-  font: 16px var(--serif);
+  font: 600 16px var(--sans);
   margin-bottom: 12px;
 }
 .filter-options {
@@ -755,7 +749,7 @@ body #mj-login button[type=submit] {
 }
 
 .overline {
-  font: normal clamp(12px, 1.21cqw, 18px) var(--display);
+  font: normal clamp(12px, 1.21cqw, 18px) var(--sans);
   letter-spacing: 0.21em;
 }
 
@@ -853,7 +847,7 @@ body #mj-login button[type=submit] {
 }
 .tile-title {
   justify-content: flex-start;
-  font: clamp(16px, 1.5cqw, 23px)/1.5 var(--serif);
+  font: clamp(16px, 1.5cqw, 23px)/1.5 var(--sans);
   text-align: left;
   letter-spacing: 0.03em;
   overflow-wrap: anywhere;
@@ -927,7 +921,7 @@ body #mj-login button[type=submit] {
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  font: clamp(15px, 1.55cqw, 22px)/1.8 var(--serif);
+  font: clamp(15px, 1.55cqw, 22px)/1.8 var(--sans);
   padding: 10%;
   gap: 0.7em;
   background: var(--active);
@@ -975,7 +969,7 @@ body #mj-login button[type=submit] {
   max-width: 100%;
 }
 .textlink {
-  font: clamp(15px, 1.4cqw, 19px)/1.6 var(--serif);
+  font: clamp(15px, 1.4cqw, 19px)/1.6 var(--sans);
   gap: 10px;
 }
 .textlink:hover {
@@ -1089,7 +1083,7 @@ body:has(.traybox) #notice {
   pointer-events: none;
   background: #000000e6;
   color: white;
-  font: 28px var(--serif);
+  font: 28px var(--sans);
 }
 dialog {
   background: var(--sheet);
@@ -1201,43 +1195,6 @@ dialog form {
 }
 .btns .action {
   padding: 11px 16px;
-}
-.type-row,
-.checks {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.checks {
-  margin-top: 8px;
-}
-.checks label,
-.type-row label {
-  position: relative;
-  cursor: pointer;
-}
-.checks input,
-.type-row input {
-  position: absolute;
-  opacity: 0;
-}
-.checks span,
-.type-row span {
-  display: block;
-  padding: 7px 16px;
-  background: var(--panel);
-  border-radius: 30px;
-  font-size: 14px;
-}
-.checks input:checked + span,
-.type-row input:checked + span {
-  background: var(--burgundy);
-  color: white;
-}
-.checks input:focus-visible + span,
-.type-row input:focus-visible + span {
-  outline: 2px solid var(--outline);
 }
 .droparea {
   background: var(--active);
@@ -1463,6 +1420,29 @@ dialog form {
 }
 .queueHead button {
   color: var(--accent);
+}
+#legacyPhotos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+#legacyPhotos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--panel);
+  border-radius: 18px;
+}
+#legacyPhotos button:hover {
+  background: var(--active);
+}
+#legacyPhotos svg {
+  width: 16px;
+  height: 16px;
 }
 .queueList {
   max-height: clamp(124px, 22vh, 225px);
@@ -1829,12 +1809,6 @@ dialog form {
   .desk h2 {
     font-size: 23px;
   }
-  .checks {
-    gap: 6px;
-  }
-  .checks span {
-    padding: 6px 12px;
-  }
   .desk .choice select {
     font-size: 16px;
   }
@@ -1874,12 +1848,6 @@ dialog form {
   }
   .droparea span {
     font-size: 12px;
-  }
-  .type-row {
-    gap: 8px;
-  }
-  .type-row span {
-    font-size: 14px;
   }
   .queueNote {
     font-size: 12px;
@@ -2559,7 +2527,7 @@ function grid(list) {
     return empty('全部整理好了', '没有设置主题分类的收藏会出现在这里。', 'go', '浏览素材库', 'home')
   if (page === 'project' && s.items.length)
     return empty('项目里还没有素材', '从素材库选择图片、视频或提示词。', 'pickproject', '选择素材')
-  return empty('还没有收藏', '拖入图片或视频，或写下第一条提示词。', 'new', ico('Plus') + '添加收藏')
+  return empty('还没有收藏', '拖入图片或视频，或点击下方按钮选择文件。', 'new', ico('Plus') + '添加收藏')
 }
 
 function header(en, title, actions = '') {
@@ -2699,48 +2667,39 @@ function edit(id = '', prompt = false) {
     prompt: '',
     type: prompt ? '提示词' : '图片',
   }
+  const uploading = !id && !prompt
   modalId = id
   openModal(
     `<form id="editForm" data-id="${id}">
- <h2>${id ? '编辑收藏' : '添加收藏'}</h2>
- <div class="type-row">${id ? esc(x.type) : ['上传文件', '手写提示词'].map((t, i) => `<label><input type="radio" name="assetType" value="${i}" ${(x.type === '提示词') === !!i ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
+ <h2>${id ? '编辑收藏' : prompt ? '新建提示词' : '添加收藏'}</h2>
+ ${id ? `<div>${esc(x.type)}</div>` : ''}
  ${
-   id
-     ? ''
-     : `<div id="uploader">
+   uploading
+     ? `<div id="uploader">
  <label class="droparea" tabindex="0"><input hidden name="asset" type="file" accept="image/*,video/*,.txt,.md" multiple>
  <strong>${ico('CloudUpload')} 选择文件或拖到这里</strong><span>图片、视频、TXT、Markdown，每批最多 20 个</span></label>
+ <div id="legacyPhotos" hidden>${b('legacyPhotos', ico('FolderOpen') + '找回本机旧图')}<span class="muted">保存前仅自己可见</span></div>
  <div id="uploadAlert" role="alert" hidden></div><div id="queue" aria-live="polite"></div></div>`
+     : `<label>名称<input class="field" name="title" required maxlength="100" placeholder="给这条收藏起个名字" value="${esc(x.title)}"></label>`
  }
- <label id="singleName">名称<input class="field" name="title" required maxlength="100" placeholder="给这条收藏起个名字" value="${esc(x.title)}"></label>
- ${id
-   ? `<label>主题分类<input class="field" name="theme" value="${esc(x.sc.join('、'))}" placeholder="例如 室内设计、品牌视觉"></label>`
-   : `<div><label>适用场景 · 可多选</label><div class="checks">${[...new Set([...scene, ...x.sc])].map((t) => `<label><input type="checkbox" name="sc" value="${esc(t)}" ${x.sc.includes(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>`}
+ <label>主题分类<input class="field" name="theme" value="${esc(x.sc.join('、'))}" placeholder="例如 室内设计、品牌视觉"></label>
  <label>风格标签<input class="field" name="tags" value="${esc(x.tags.join(' '))}" placeholder="例如 极简 玻璃感 首页"></label>
- ${id ? '' : '<label>参考重点<input name="note" class="field" placeholder="比如只借鉴配色和排版"></label>'}
- ${!id || x.type === '提示词'
-   ? `<label id="promptLabel">${id ? '正文' : '提示词'}<textarea name="prompt" placeholder="写下可复用的描述或创作指令" ${x.type === '提示词' ? 'required' : ''}>${esc(x.prompt)}</textarea></label>`
+ ${x.type === '提示词'
+   ? `<label>正文<textarea name="prompt" placeholder="写下可复用的描述或创作指令" required>${esc(x.prompt)}</textarea></label>`
    : ''}
  <div class="row submitbar"><span class="muted">保存后所有登录账号可见</span><button type="submit" class="action">保存收藏</button></div></form>`,
     'formDialog',
   )
-  if (!id) refreshUpload()
+  if (uploading) showLegacyPhotos($('#legacyPhotos'))
   else $('#editForm [name=title]').select()
 }
 function refreshUpload() {
-  let form = $('#editForm')
-  if (!form || form.dataset.id) return
-  let manual = form.elements.assetType.value === '1'
-  $('#uploader').hidden = manual
-  $('#singleName').hidden = !manual
-  form.elements.title.disabled = !manual
-  form.elements.prompt.required = manual
-  $('#promptLabel').hidden =
-    !manual && pendingFiles.length > 0 && pendingFiles.every((p) => p.kind === '提示词')
-  let n = pendingFiles.length
-  form.querySelector('[type=submit]').textContent = manual || !n ? '保存收藏' : '保存 ' + n + ' 项'
+  const form = $('#editForm')
+  if (!form?.elements.asset) return
+  const n = pendingFiles.length
+  form.querySelector('[type=submit]').textContent = !n ? '保存收藏' : '保存 ' + n + ' 项'
   $('#queue').innerHTML =
-    !n || manual
+    !n
       ? ''
       : `<div class="queueHead"><strong>已选 ${n} / 20</strong>${b('clearQueue', '清空', '', '')}</div>
  <div class="queueList">${pendingFiles
@@ -2770,7 +2729,67 @@ function classifyFile(f) {
   if (/\.(txt|md)$/i.test(f.name) || f.type === 'text/plain' || f.type === 'text/markdown') return '提示词'
   return ''
 }
-function setUploads(files) {
+// The previous gallery was local to this browser and origin. Never create or change its store.
+const legacyDB = 'magicj-aesthetic-collection'
+async function showLegacyPhotos(row) {
+  try {
+    const databases = await indexedDB.databases()
+    row.hidden = !databases.some(db => db.name === legacyDB)
+  } catch {
+    // Browsers without database enumeration can still use the regular file picker.
+  }
+}
+async function recoverPhotos(button) {
+  const session = access
+  if (!ready || !session.canWrite || button.disabled) return
+  const room = BATCH_LIMIT - pendingFiles.length
+  if (!room) return uploadError('本批已满，请先保存或移除部分文件。')
+  button.disabled = true
+  try {
+    const photos = await new Promise((resolve, reject) => {
+      const open = indexedDB.open(legacyDB)
+      open.onupgradeneeded = () => open.transaction.abort()
+      open.onerror = () => reject(open.error)
+      open.onsuccess = () => {
+        const db = open.result
+        if (!db.objectStoreNames.contains('state')) {
+          db.close()
+          return reject(new Error('MISSING_STORE'))
+        }
+        const tx = db.transaction('state', 'readonly')
+        db.close()
+        const store = tx.objectStore('state')
+        const index = store.get('current')
+        const files = new Map()
+        tx.onabort = () => reject(tx.error)
+        tx.oncomplete = () => resolve(files)
+        index.onsuccess = () => {
+          if (access !== session || !button.isConnected) return
+          let requested = 0
+          for (const item of index.result?.items || []) {
+            if (item.type !== '图片' || !item.hasMedia || !item.id || !/^[a-z0-9_-]+$/i.test(item.id)) continue
+            if (get(item.id) || pendingFiles.some(p => p.legacyId === item.id)) continue
+            if (++requested > room + 1) break
+            const read = store.get('media:' + item.id)
+            read.onsuccess = () => {
+              const file = read.result
+              if (file instanceof File && file.size && classifyFile(file) === '图片') files.set(file, item)
+            }
+          }
+        }
+      }
+    })
+    if (access !== session || !button.isConnected || busy) return
+    if (!photos.size) return uploadError('当前浏览器没有可继续添加的旧图。')
+    setUploads([...photos.keys()].slice(0, room), photos)
+    if (photos.size > room) uploadError('本批已满，保存后可以继续找回剩余图片。')
+  } catch {
+    if (access === session && button.isConnected) uploadError('无法读取旧图库，请在原浏览器中重试。')
+  } finally {
+    button.disabled = false
+  }
+}
+function setUploads(files, originals = new Map()) {
   if (!ready || !access.canWrite || $('#mj-login')?.open) return
   const list = Array.from(files || [])
   if (!list.length || busy) return
@@ -2783,12 +2802,10 @@ function setUploads(files) {
     edit()
   }
   const form = $('#editForm')
-  if (form.dataset.id) {
+  if (!form.elements.asset) {
     tip('请从「添加收藏」上传新文件。')
     return
   }
-  form.elements.assetType.value = '0'
-  refreshUpload()
   if (list.length + pendingFiles.length > BATCH_LIMIT) {
     uploadError(
       `每批最多 20 个文件。已选 ${pendingFiles.length} 个，这次选择了 ${list.length} 个。请分批添加，本次未加入。`,
@@ -2798,10 +2815,12 @@ function setUploads(files) {
   const valid = list.filter((f) => f.size > 0 && classifyFile(f))
   for (const f of valid) {
     const kind = classifyFile(f)
+    const old = originals.get(f)
     pendingFiles.push({
       file: f,
       kind,
-      title: (f.name.replace(/\.[^.]+$/, '').trim() || kind).slice(0, 100),
+      legacyId: old?.id,
+      title: (old?.title || f.name.replace(/\.[^.]+$/, '').trim() || kind).slice(0, 100),
       url: kind === '图片' ? URL.createObjectURL(f) : '',
     })
   }
@@ -2816,20 +2835,18 @@ async function editSave(f) {
   const data = new FormData(f),
     id = f.dataset.id,
     x = get(id),
-    batch = !x && data.get('assetType') === '0'
+    batch = !x && !!f.elements.asset
   if (batch && (!pendingFiles.length || pendingFiles.length > BATCH_LIMIT)) {
     uploadError('请选择 1 至 20 个文件。')
     return
   }
   const common = {
-    sc: x
-      ? [...new Set(data.get('theme').split(/[、，,]/).map(t => t.trim()).filter(Boolean))]
-      : data.getAll('sc'),
+    sc: [...new Set(data.get('theme').split(/[、，,]/).map(t => t.trim()).filter(Boolean))],
     tags: data
       .get('tags')
       .split(/[\s,，、#]+/)
       .filter(Boolean),
-    note: data.get('note')?.trim() ?? x?.note ?? '',
+    note: x?.note ?? '',
     prompt: data.get('prompt')?.trim() ?? x?.prompt ?? '',
   }
   const rows = batch ? pendingFiles : [{ title: data.get('title'), kind: x?.type || '提示词' }]
@@ -2847,7 +2864,7 @@ async function editSave(f) {
     const additions = await Promise.all(
       rows.map(async (p, i) => {
         const record = {
-          id: unique(),
+          id: p.legacyId || unique(),
           date: now - i / 100,
           star: false,
           ...x,
@@ -3212,10 +3229,14 @@ document.addEventListener('click', async (e) => {
       break
     case 'new':
       hideNav()
-      edit('', page === 'prompts' || type === '提示词')
+      edit()
       break
     case 'newPrompt':
+      hideNav()
       edit('', true)
+      break
+    case 'legacyPhotos':
+      await recoverPhotos(t)
       break
     case 'edit':
       edit(id)
@@ -3374,9 +3395,6 @@ document.addEventListener('change', (e) => {
   const el = e.target,
     v = el.value
   switch (el.name) {
-    case 'assetType':
-      refreshUpload()
-      break
     case 'asset':
       setUploads(el.files)
       el.value = ''
