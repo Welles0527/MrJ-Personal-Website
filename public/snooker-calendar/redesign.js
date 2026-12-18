@@ -152,9 +152,10 @@
     .match-view-switch button{padding:7px 10px;border:0;border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
     .match-view-switch button[aria-pressed="true"]{background:var(--selection);color:var(--selection-ink)}
     .roster-gallery[hidden],.redesign-panel [data-match-list][hidden]{display:none!important}
-    .roster-gallery{padding:18px 0}
+    .roster-gallery{padding-bottom:18px}
     .roster-gallery>p{margin:0 0 18px;color:var(--muted);font-size:12px}
-    .roster-layout-switch{display:flex;gap:5px;margin:0 0 14px}
+    .roster-layout-switch{display:none;gap:5px;white-space:nowrap}
+    .redesign-panel[data-roster-view="players"] .roster-layout-switch{display:flex}
     .roster-layout-switch button{padding:8px 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
     .roster-layout-switch button[aria-pressed="true"]{border-color:var(--selection);background:var(--selection);color:var(--selection-ink)}
     .roster-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -167,7 +168,7 @@
     .roster-player figcaption small{display:block;font-size:10px;color:var(--muted)}
     .roster-player.is-eliminated{opacity:.2}
     .redesign-panel[data-roster-view="players"] .schedule-search,.redesign-panel[data-roster-view="players"] .schedule-date-picker,.redesign-panel[data-roster-view="players"] .match-date-calendar,.redesign-panel[data-roster-view="players"] .match-status-filters,.redesign-panel[data-roster-view="players"] .match-player-filters,.redesign-panel[data-roster-view="players"] .earlier-matches,.redesign-panel[data-roster-view="players"] .match-filter-empty{display:none!important}
-    @media(max-width:680px){.redesign-panel .match-controls-row{gap:4px;margin-top:0}.match-view-switch{gap:1px;padding:2px}.match-view-switch button{padding:8px 5px;font-size:11px}.redesign-panel .match-status-filters{gap:3px}.redesign-panel .match-status-filters button{gap:3px;padding:0 5px;min-height:36px;font-size:11px}.redesign-panel .match-status-filters button b{font-size:10px;padding:1px 3px}.redesign-panel .match-status-filters button:before{display:none}.redesign-panel .match-controls-row>.match-player-filters{order:3;flex:1 0 100%}.roster-columns{gap:8px}.roster-column{padding:9px 6px}.roster-column h3{font-size:12px}.roster-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 4px}.roster-player img{width:48px;height:48px}.roster-player figcaption{font-size:10px}.roster-layout-switch button{flex:1;min-width:0;padding:8px 5px;font-size:11px}}
+    @media(max-width:680px){.redesign-panel .match-controls-row{gap:4px;margin-top:0}.match-view-switch{gap:1px;padding:2px}.match-view-switch button{padding:8px 5px;font-size:11px}.redesign-panel .match-status-filters{gap:3px}.redesign-panel .match-status-filters button{gap:3px;padding:0 5px;min-height:36px;font-size:11px}.redesign-panel .match-status-filters button b{font-size:10px;padding:1px 3px}.redesign-panel .match-status-filters button:before{display:none}.redesign-panel .match-controls-row>.match-player-filters{order:3;flex:1 0 100%}.roster-columns{gap:8px}.roster-column{padding:9px 6px}.roster-column h3{font-size:12px}.roster-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 4px}.roster-player img{width:48px;height:48px}.roster-player figcaption{font-size:10px}.roster-layout-switch button{padding:8px 5px;font-size:11px}}
     .match-favorites-list{display:grid;gap:0;margin:20px 0}
     .saved-match{display:grid;grid-template-columns:220px minmax(0,1fr) auto;align-items:center;gap:16px;padding:19px 0;border-bottom:1px solid var(--line)}
     .saved-match small{display:block;color:var(--muted);margin-top:6px}.saved-match>b{font-size:16px}.saved-match>b span{font-size:12px;color:var(--muted);font-weight:400;margin:0 10px}.saved-match .match-favorite{position:static;font-size:12px}
@@ -216,8 +217,12 @@
     toggle.dataset.matchView = players ? 'matches' : 'players';
     toggle.textContent = players ? '返回比赛' : '参赛球员';
     toggle.setAttribute('aria-pressed', String(players));
+    const layouts = panel.querySelector('.roster-layout-switch');
+    const draw = panel.querySelector('[data-match-bracket]');
+    if (layouts && draw) (players ? layouts : toggle.parentElement).append(draw);
   }
-  function arrangeRoster(roster, layout) {
+  function arrangeRoster(main, layout) {
+    const roster = main.querySelector('.roster-gallery');
     const columns = [...roster.querySelectorAll('.roster-column')];
     const groups = [[], []];
     roster.querySelectorAll('.roster-player').forEach(player => {
@@ -232,7 +237,7 @@
       columns[index].querySelector('h3').innerHTML = `${layout === 'ranking' ? (index ? '其他球员' : '世界前 16') : (index ? '国外球员' : '中国球员')} <small>${players.length} 位</small>`;
     });
     roster.dataset.layout = layout;
-    roster.querySelectorAll('[data-roster-layout]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.rosterLayout === layout)));
+    main.querySelectorAll('[data-roster-layout]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.rosterLayout === layout)));
   }
   const favoriteButton = key => `<button type="button" class="match-favorite" data-match-favorite="${escape(key)}" aria-pressed="${Boolean(matchFavorites[key])}" aria-label="${matchFavorites[key] ? '取消收藏比赛' : '收藏比赛'}">${matchFavorites[key] ? '★ 已收藏' : '☆ 收藏'}</button>`;
   const persistFavorites = () => {
@@ -422,12 +427,15 @@
     const rosterKey = name => name.replace(/[’‘]/g, "'").replace(/^Mark J Williams$/, 'Mark Williams').toLowerCase();
     const top16 = new Map(rankingYears[2026].players.map((name, index) => [rosterKey(name), index + 1]));
     roster.innerHTML = entrants.length ? `<div class="roster-layout-switch" role="group" aria-label="参赛球员布局"><button type="button" data-roster-layout="country">中国 vs 国外</button><button type="button" data-roster-layout="ranking">世界排名</button></div><div class="roster-columns"><section class="roster-column" aria-label="左侧球员"><h3></h3><div class="roster-grid"></div></section><section class="roster-column" aria-label="右侧球员"><h3></h3><div class="roster-grid"></div></section></div>${entrants.map((player, index) => `<figure class="roster-player${player.eliminated ? ' is-eliminated' : ''}" data-roster-order="${index}" data-roster-china="${['CN', 'HK'].includes(player.countryCode)}" data-roster-rank="${top16.get(rosterKey(player.en)) || ''}"><img src="${escape(player.photo)}" alt="${escape(player.name)}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${escape(player.name)}<small>${player.eliminated ? '已淘汰' : '未淘汰'}</small></figcaption></figure>`).join('')}` : '<p>官方暂未公布可同步的参赛名单。</p>';
-    if (entrants.length) arrangeRoster(roster, state.rosterLayoutByEvent[panel.dataset.inlineEventId] || 'country');
     roster.addEventListener('error', event => {
       const image = event.target;
       if (image instanceof HTMLImageElement && !image.src.endsWith('/player-placeholder.svg')) image.src = './player-placeholder.svg';
     }, true);
     main.append(controls, content, roster);
+    if (entrants.length) {
+      controls.insertBefore(roster.querySelector('.roster-layout-switch'), viewSwitch);
+      arrangeRoster(main, state.rosterLayoutByEvent[panel.dataset.inlineEventId] || 'country');
+    }
     const history = panel.querySelector('.earlier-matches');
     if (history) {
       appendTimeSlots(history, rows.filter(row => row.closest('.earlier-matches')).sort(compareMatches));
@@ -554,7 +562,7 @@
     if (rosterLayout) {
       const panel = rosterLayout.closest('.redesign-panel');
       state.rosterLayoutByEvent[panel.dataset.inlineEventId] = rosterLayout.dataset.rosterLayout;
-      arrangeRoster(panel.querySelector('.roster-gallery'), rosterLayout.dataset.rosterLayout);
+      arrangeRoster(panel.querySelector('.redesign-match-main'), rosterLayout.dataset.rosterLayout);
       return;
     }
     const view = event.target.closest?.('[data-match-view]');
