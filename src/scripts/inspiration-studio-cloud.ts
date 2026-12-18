@@ -50,7 +50,10 @@ const useCloud = document.createElement('button');
 useCloud.textContent = '保留草稿并读取云端';
 useCloud.className = 'secondary';
 useCloud.type = 'button';
-draftActions.append(downloadDraft, useCloud);
+const reason = document.createElement('span');
+reason.className = 'studio-sync-reason';
+reason.setAttribute('role', 'status');
+draftActions.append(reason, downloadDraft, useCloud);
 document.querySelector('.profile')!.append(draftActions);
 const archivedDrafts = () => {
   const values: Draft[] = [];
@@ -67,7 +70,20 @@ const archivedDrafts = () => {
 const showActions = () => {
   let archived = false;
   try { archived = archivedDrafts().length > 0; } catch { /* The storage error is reported by writeDraft/load. */ }
-  draftActions.style.display = dirty || archived ? 'flex' : 'none';
+  const detail = status.textContent || '';
+  const explanation = detail.replace(/^同步失败：/, '');
+  reason.textContent = '';
+  if (paused || detail.includes('归档失败')) {
+    // Never echo raw service responses, identifiers or tokens into the account panel.
+    reason.textContent = /^(未保存：)?(其他设备|多个本机|本机草稿|无法持久|云端保存核验|云端数据格式|登录账号)/.test(explanation)
+      ? explanation
+      : /quota|存储|归档失败/i.test(detail) ? '本机存储不足，请先下载草稿备份'
+      : /auth|token|登录|permission/i.test(detail) ? '登录状态或权限异常，请先备份草稿并检查登录状态'
+      : '云端请求未完成，请检查网络后点击同步';
+  }
+  reason.hidden = !reason.textContent;
+  downloadDraft.hidden = !dirty && !archived;
+  draftActions.style.display = dirty || archived || !reason.hidden ? 'flex' : 'none';
   useCloud.hidden = !dirty || !paused;
 };
 showActions();
@@ -78,7 +94,9 @@ function stopTimers() {
 function writeDraft() {
   if (!draft) return false;
   try {
-    localStorage.setItem(keyFor(draft.uid), JSON.stringify(draft));
+    // A matching cloud payload also verifies an upload whose response was lost.
+    const stored = draft.pending?.payload === encode(draft.data) ? { ...draft, pending: undefined } : draft;
+    localStorage.setItem(keyFor(draft.uid), JSON.stringify(stored));
     if (!recoveryConflict) {
       for (const entry of inherited) if (entry.key !== keyFor(draft.uid) && localStorage.getItem(entry.key) === entry.raw) localStorage.removeItem(entry.key);
       inherited = [];
@@ -130,8 +148,7 @@ function recover(uid: string) {
   store().replace(draft.data);
   dirty = true; initialized = true;
   if (found.some(value => encode(value.data) !== encode(draft!.data))) {
-    paused = true; recoveryConflict = true;
-    throw new Error('发现多个不同的本机草稿，已保留全部版本；请下载草稿核对，或保留草稿并读取云端');
+    recoveryConflict = true;
   }
 }
 const cloneDraft = (value: Draft): Draft => JSON.parse(JSON.stringify(value));
@@ -141,15 +158,31 @@ function reconcile(record: any) {
   const remotePayload = record?.payload || encode(empty());
   const data = JSON.parse(remotePayload) as Snapshot;
   if (dirty && draft) {
-    if (draft.pending && remoteRevision === draft.pending.revision && remotePayload === draft.pending.payload) {
-      draft.baseRevision = remoteRevision; draft.basePayload = remotePayload; delete draft.pending;
+    if (recoveryConflict) {
+      const versions = [draft, ...inherited.map(entry => JSON.parse(entry.raw) as Draft)];
+      const outstanding = versions.filter(v => encode(v.data) !== remotePayload);
+      const candidate = outstanding[0] || draft;
+      if (outstanding.some(v => encode(v.data) !== encode(candidate.data))) {
+        throw new Error('多个本机草稿存在冲突，请先下载核对，或保留草稿并读取云端');
+      }
+      if (candidate !== draft) {
+        store().replace(candidate.data);
+        draft = cloneDraft(candidate);
+      }
+      recoveryConflict = false;
     }
-    if (remoteRevision !== draft.baseRevision || remotePayload !== draft.basePayload) throw new Error('其他设备或窗口已更新，存在冲突；本机草稿和云端版本均已保留，请勿直接覆盖');
-    delete draft.pending;
-    revision = remoteRevision; exists = Boolean(record);
-    if (encode(draft.data) === remotePayload) {
+    const local = encode(draft.data);
+    if (local === remotePayload) {
       clearDrafts(); dirty = false;
-    } else if (!writeDraft()) throw new Error('无法持久保存本机草稿，请先下载备份');
+    } else {
+      // Rebase only if the cloud still matches the base or the last attempted write.
+      if (remotePayload !== draft.basePayload && remotePayload !== draft.pending?.payload) {
+        throw new Error('其他设备或窗口已更新，存在冲突；请先下载草稿核对，或保留草稿并读取云端');
+      }
+      draft.baseRevision = remoteRevision; draft.basePayload = remotePayload; delete draft.pending;
+      if (!writeDraft()) throw new Error('无法持久保存本机草稿，请先下载备份');
+    }
+    revision = remoteRevision; exists = Boolean(record);
   } else {
     store().replace(data);
     revision = remoteRevision; exists = Boolean(record);
@@ -166,7 +199,7 @@ async function load() {
     const next = await getCloudSession();
     if (token !== epoch) return;
     if (next?.uid !== session?.uid) {
-      store().replace(empty(), { resetView: true }); draft = null; dirty = false; inherited = []; initialized = false;
+      store().replace(empty(), { resetView: true }); draft = null; dirty = false; inherited = []; initialized = false; recoveryConflict = false;
     }
     session = next;
     account.textContent = session?.account || '登录';
@@ -174,7 +207,6 @@ async function load() {
     if (!session) { store().replace(empty(), { resetView: true }); status.textContent = '登录后同步'; return; }
     paused = false;
     if (!initialized) recover(session.uid);
-    if (recoveryConflict) throw new Error('多个本机草稿存在冲突，请先下载核对，或保留草稿并读取云端');
     const result = check(await collection.doc(session.uid).get());
     if (token !== epoch) return;
     const record = Array.isArray(result.data) ? result.data[0] : result.data;
@@ -187,7 +219,7 @@ async function load() {
     paused = true;
     status.textContent = '同步失败：' + message(error) + '；点击同步重试';
     // A recovered draft remains editable offline; no cloud overwrite is attempted.
-    if (dirty && draft) store().setReady(true);
+    if (dirty && draft && !recoveryConflict) store().setReady(true);
   } finally {
     busy = false; showActions();
     if (token !== epoch) void load();
@@ -276,14 +308,17 @@ downloadDraft.onclick = () => {
 useCloud.onclick = () => {
   if (!draft || busy) return;
   try {
-    if (!writeDraft()) return;
-    const entries = [...inherited, { key: keyFor(draft.uid), raw: localStorage.getItem(keyFor(draft.uid))! }];
+    const key = keyFor(draft.uid);
+    const current = localStorage.getItem(key);
+    const entries = [...inherited, { key, raw: JSON.stringify(draft) }];
+    const unique = new Map(entries.map(entry => [entry.raw, entry]));
     // Archive first. Never delete a draft that another window has changed.
-    for (const entry of entries) localStorage.setItem('magicj.inspiration-archive.v1:' + crypto.randomUUID(), entry.raw);
+    for (const entry of unique.values()) localStorage.setItem('magicj.inspiration-archive.v1:' + crypto.randomUUID(), entry.raw);
     for (const entry of entries) if (localStorage.getItem(entry.key) === entry.raw) localStorage.removeItem(entry.key);
+    if (current && localStorage.getItem(key) === current) localStorage.removeItem(key);
     dirty = false; draft = null; inherited = []; initialized = false; recoveryConflict = false;
     void load();
-  } catch (error) { status.textContent = '草稿归档失败：' + message(error) + '；未读取云端，请先下载草稿'; }
+  } catch (error) { status.textContent = '草稿归档失败：' + message(error) + '；未读取云端，请先下载草稿'; showActions(); }
 };
 document.getElementById('studioSync')!.onclick = async () => {
   await load();

@@ -91,7 +91,7 @@ add:async payload=>{window.testAttempts++;if(docs[payload._id])throw Error('dupl
       // Failed writes retain edits and stop automatic retries until explicit sync.
       await page.evaluate(()=>{window.failWrite=true});await edit(page,'断网草稿');await advance(page,5000);
       await page.waitForFunction(()=>document.querySelector('#syncStatus').textContent.startsWith('未保存：'));
-      assert.match(await page.locator('.profile>.mj-sync-status').innerText(),/测试保存中断/);
+      assert.match(await page.locator('.studio-sync-reason').innerText(),/云端请求未完成/);
       const attempts=await page.evaluate(()=>testAttempts);await advance(page,30000);
       assert.equal(await page.evaluate(()=>testAttempts),attempts);
       await edit(page,'断网后继续编辑');assert.equal((await drafts(page))[0].data.items[0].title,'断网后继续编辑');
@@ -116,7 +116,7 @@ add:async payload=>{window.testAttempts++;if(docs[payload._id])throw Error('dupl
       const dl=page.waitForEvent('download');await page.getByRole('button',{name:'下载本机草稿',exact:true}).click();
       const file=await dl;const backup=JSON.parse(fs.readFileSync(await file.path(),'utf8'));assert.equal(backup.items[0].title,'本机冲突版本');
       assert.equal(await page.locator('.profile>.mj-sync-status').isVisible(),true);
-      assert.match(await page.locator('.profile>.mj-sync-status').innerText(),/其他设备或窗口已更新/);
+      assert.match(await page.locator('.studio-sync-reason').innerText(),/其他设备或窗口已更新/);
       await checkLayout(page);
       await page.screenshot({path:path.join(evidence,'conflict-'+width+'.png')});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -177,6 +177,25 @@ add:async payload=>{window.testAttempts++;if(docs[payload._id])throw Error('dupl
       await page.reload();await page.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('多个'));
       await page.locator('#studioSync').click();await advance(page,15000);
       assert.equal(await page.evaluate(()=>testAttempts),0);assert.equal((await drafts(page)).length,2);await page.close();
+    }
+    // A stale counter must not block a verified match or a safe local edit.
+    for (const same of [true, false]) {
+      const page=await newPage(1440);
+      await edit(page,'本机版本');
+      await page.evaluate(same=>{
+        const docs=JSON.parse(localStorage['test-cloud']);
+        const remote=docs['test-a'];
+        remote.revision+=3;
+        if(same) remote.payload=JSON.stringify(InspirationStudioStore.snapshot());
+        localStorage['test-cloud']=JSON.stringify(docs);
+      },same);
+      await page.reload();
+      await page.waitForFunction(()=>!document.querySelector('#new').disabled);
+      await page.locator('#studioSync').click();
+      await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('magicj.inspiration-draft')));
+      assert.equal(await page.evaluate(()=>testWrites),same?0:1);
+      assert.equal(await page.evaluate(()=>JSON.parse(cloudDoc().payload).items[0].title),'本机版本');
+      await page.close();
     }
     // Storage failure must be visible and leave the latest in-memory draft available for download.
     const page=await newPage(1440);
