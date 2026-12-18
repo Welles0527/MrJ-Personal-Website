@@ -16,6 +16,7 @@
     body[data-active-nav="schedule"] main>div[style="height:26px"]{display:none}
     body[data-active-nav="schedule"] .schedule-control{margin:0 0 8px;min-height:0;justify-content:flex-end}body[data-active-nav="schedule"] .schedule-control>div{display:none}
     body[data-active-nav="schedule"] .details-list{gap:12px}
+    :root[data-theme] .event-row-card[data-event-status="live"]{background:color-mix(in srgb,#ff69b4 21%,var(--card))}
     body[data-active-nav="results"] .event-row-card[data-event-status="ended"]{background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none!important}
     .schedule-summary.event-card{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:0;padding:12px 14px!important;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:visible}
     .redesign-panel>.schedule-summary{margin-bottom:12px}
@@ -452,7 +453,7 @@
 
   function adaptPage() {
     document.body.dataset.activeNav = state.nav;
-    if (state.nav === 'results') {
+    if (state.nav === 'results' || (state.nav === 'year' && state.month === CURRENT_MONTH)) {
       document.querySelectorAll('.details-list>.event-row-card').forEach(card => {
         const event = events.find(event => event.id === card.querySelector('[data-inline-event]')?.dataset.inlineEvent);
         if (event) card.dataset.eventStatus = status(event);
@@ -496,7 +497,8 @@
       detail.textContent = '详情';
       detail.setAttribute('aria-label', `${event.name}赛事详情`);
       detail.onclick = () => showDetail(event.id);
-      if (status(event) !== 'live') {
+      card.dataset.eventStatus = status(event);
+      if (card.dataset.eventStatus !== 'live') {
         const badge = document.createElement('span');
         badge.className = 'badge upcoming';
         badge.textContent = '未开始';
