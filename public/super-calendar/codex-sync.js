@@ -1,6 +1,6 @@
 window.startCodexSync = function (display) {
   const interval = 2 * 60 * 60 * 1000;
-  const url = 'https://raw.githubusercontent.com/Welles0527/MrJ-Personal-Website/main/public/super-calendar/codex-reset.json';
+  const url = '/api/codex-reset';
   const validPercent = n => Number.isFinite(n) && n >= 0 && n <= 100;
   let lastSync = 0;
   // Keep the last validated response only while this page is open.
@@ -18,7 +18,7 @@ window.startCodexSync = function (display) {
     clearTimeout(timer);
     timer = null;
     try {
-      const response = await fetch(url + '?snapshot=' + Date.now(), {cache:'no-store', signal:AbortSignal.timeout(12000)});
+      const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(12000)});
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       const synced = Date.parse(data.syncedAt);
@@ -35,8 +35,7 @@ window.startCodexSync = function (display) {
       lastSync = synced;
       const remaining = Math.min(synced, source) + interval - Date.now();
       if (remaining <= 0) {
-        show(data, '同步超时，数据已超过 2 小时');
-
+        show(data, '源站数据已超过 2 小时，概率可能已过期');
       } else {
         show(data, '');
         timer = setTimeout(refresh, Math.min(remaining, interval));
@@ -45,7 +44,7 @@ window.startCodexSync = function (display) {
       show(null, '同步失败，请稍后重试');
     } finally {
       running = false;
-      if (!timer) timer = setTimeout(refresh, interval);
+      if (!timer) timer = setTimeout(refresh, 5 * 60 * 1000);
     }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
