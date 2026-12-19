@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0907">
-<title>J先生 AI 魔法学院 · 成长路线</title>
+<meta name="theme-color" content="#1b100c">
+<title>6 周 AI 集训营 · J先生 AI 魔法学院</title>
 <link rel="icon" type="image/svg+xml" href="media/55d0ded9282f5899.svg">
-<style>:root{--ink:#321b11;--sub:#735849;--coffee:#824321;--line:#e8d7c7;--rail:clamp(194px,15.3vw,236px);--bg:#fbf6ee;--ease:cubic-bezier(.18,.7,.24,1);font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-synthesis:weight;-webkit-font-smoothing:antialiased}
+<style>:root{--ink:#321b11;--sub:#735849;--coffee:#824321;--line:#e8d7c7;--bg:#fbf6ee;--ease:cubic-bezier(.18,.7,.24,1);font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-synthesis:weight;-webkit-font-smoothing:antialiased}
 *,*::before,*::after{box-sizing:border-box}
-html{scrollbar-gutter:stable}
+@media(pointer:fine){html:has(dialog[open]){scrollbar-gutter:stable}}
 body,h1,h2,h3,p{margin:0}
 body{min-width:0;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
@@ -21,110 +21,9 @@ i[data-icon]{display:inline-flex;font-style:normal}
 svg,img{display:block;flex-shrink:0}
 .skip{position:fixed;z-index:120;left:10px;top:10px;transform:translateY(-150%);background:white;padding:12px;border-radius:10px}
 .skip:focus{transform:none}
-.rail{position:fixed;inset:0 auto 0 0;width:var(--rail);display:flex;flex-direction:column;background:#fffbf5;color:#40281c;z-index:25;box-shadow:1px 0 0 #47220b10,6px 0 34px #471b0408;padding:0 16px 22px;overflow:auto;scrollbar-width:thin}
-.brand,.mobile-brand{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;flex:none}
-.brand{margin:29px -7px 0;color:#341b10;height:46px}
-.logo{display:block;width:clamp(44px,3.4vw,48px);height:auto;aspect-ratio:1;object-fit:contain;flex:none}
-.mobile-brand{display:none}
-.flourish svg,.eyebrow svg{fill:currentColor}
-.wordmark{font-size:clamp(14.5px,1.17vw,18px);font-weight:780;letter-spacing:-.035em}
-.wordmark strong{font-weight:800}
-.rail-tools,.rail-tools button,.rail nav button,.back,.progress-label,.primary,.secondary,.light-link{display:flex;align-items:center}
-.rail-tools{justify-content:space-between;margin:clamp(22px,5vh,72px) 10px 13px 15px;font-size:13px;letter-spacing:.09em;color:#876e5d;font-weight:550}
-.rail-tools button{color:#8b725f;justify-content:center;width:28px;height:30px;border-radius:7px}
-.rail-tools button:hover,.back:hover{background:#f6ece1;color:var(--coffee)}
-.rail nav{display:grid;gap:clamp(4px,.84vh,14px)}
-.rail nav button{position:relative;gap:15px;border-radius:14px;padding:0 18px;height:clamp(44px,6.1vh,59px);font-size:clamp(15px,1.15vw,17px);font-weight:540;color:#664b3d;text-align:left;transition:background .23s,color .23s,box-shadow .3s}
-.rail nav button svg{color:#997b67;stroke-width:1.8;transition:color .25s}
-.rail nav button:hover{color:#803d18;background:#f8ede3}
-.rail nav button[aria-current]{background:linear-gradient(114deg,#120c09,#44291c);color:#fff6e9;font-weight:700;box-shadow:0 6px 17px -5px #28100733}
-.rail nav button[aria-current] svg,.rail nav button:hover svg{color:inherit}
-.rail-end{margin-top:auto;padding-top:22px}
-.back{color:#795d4b;gap:10px;margin:0 auto 14px;justify-content:center;width:100%;height:40px;border-radius:10px;font-size:14px;visibility:hidden;opacity:0;transition:opacity .2s}
-.scrolled .back{opacity:1;visibility:visible}
-.progress-link{background:#f6ede2;display:block;width:100%;padding:17px 16px 18px;border-radius:16px;color:#854923;text-align:left;transition:background .2s}
-.progress-link:hover{background:#f1e0cf}
-.progress-label{font-size:14px;font-weight:650;gap:9px}
-.progress-number{display:block;font-size:13px;color:#80614e;margin:10px 0 8px}
-.progress-number b{font:700 22px/1.2 Arial;color:#703614}
-.progress-link progress{display:block;width:100%;height:5px;border:none;appearance:none;border-radius:10px;background:#e5cdb9;overflow:hidden}
-.progress-link progress::-webkit-progress-bar{background:#e6d5c4}
-.progress-link progress::-webkit-progress-value{background:#ab6335;border-radius:inherit}
-.progress-link progress::-moz-progress-bar{background:#ab6335}
-main{margin-left:var(--rail);min-height:100vh;container-type:inline-size}
-.hero{position:relative;background:#0b0806;isolation:isolate;color:#f5e6d6}
-.hero::before{content:"";pointer-events:none;position:absolute;z-index:-2;inset:0;filter:url(#espresso);background-image:var(--sky);background-position:50% 100%;background-size:100% 100%;background-repeat:no-repeat}
-.hero-inner{position:relative;margin:auto;width:min(100%,1500px);height:clamp(440px,43.4cqw,640px);container-type:inline-size}
-.hero :focus-visible{outline-color:#ffdcb5}
-.swap{position:absolute;top:3%;right:2.5%;z-index:7;display:flex;align-items:center;justify-content:center;gap:9px;border:1.3px solid #e4c8acb5;border-radius:100px;min-height:37px;font-size:clamp(14px,1.25cqw,17px);padding:7px 18px;line-height:1.3;font-weight:570;transition:background .2s}
-.swap:hover,.rotor-controls button:hover{background-color:#ffd4ac24}
-.swap:hover svg{transform:rotate(180deg)}
-.swap svg{transition:transform .5s var(--ease)}
-.pitch{position:absolute;left:7%;top:46.2%;transform:translateY(-50%);z-index:3}
-.eyebrow{display:flex;gap:.62em;align-items:center;line-height:1.2;font-size:clamp(16px,1.85cqw,26px);color:#f1dcc6;letter-spacing:.075em;font-weight:600;white-space:nowrap}
-.eyebrow::after{content:'';display:inline-block;width:7.2cqw;height:1px;background:#dba87677;margin-left:.2em}
-.eyebrow svg{width:1.1em;height:1.1em;filter:drop-shadow(0 0 9px #f2b681)}
-.pitch h1{color:#f2e4d5;font-size:clamp(43px,5.53cqw,80px);letter-spacing:.006em;line-height:1.23;font-weight:860;white-space:nowrap;margin:1.66cqw 0 2.25cqw;text-shadow:0 4px 22px #441b0852;-webkit-text-stroke:.014em currentColor}
-.zero{font:900 1.08em/.92 Arial;letter-spacing:0;margin:0 .05em}
-.pitch em{font-style:normal;color:#f2c08b;text-shadow:0 1px 16px #e09d562a}
-.rotor-controls{display:flex;align-items:center;gap:clamp(10px,1.28cqw,20px);font-size:clamp(16px,1.7cqw,23px);font-weight:620;white-space:nowrap}
-.rotor-index{font:500 1.02em/1 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.025em;color:#e7c7a9}
-.rotor-index b{color:white}
-.rotor-controls button:not(#current){width:clamp(32px,3.1cqw,46px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1.4px solid #f4d1b8ba;transition:background .2s,transform .2s}
-.rotor-controls button:active{transform:scale(.91)}
-.rotor-controls button#auto{border-color:transparent;opacity:.87;margin-left:-.65cqw}
-#auto[aria-pressed=true]{background-color:#fdd7b624;opacity:1}
-#auto svg{fill:currentColor}
-#current{display:inline-flex;align-items:center;gap:1.26cqw;letter-spacing:.05em;line-height:1.5;border-radius:6px}
-#current:hover{color:#ffd09b;background:transparent}
-#current::before{content:'';height:.85em;width:1px;background-color:#fff9}
-.orbit{position:absolute;right:5%;top:46.7%;transform:translateY(-50%);width:53%;height:74%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;isolation:isolate}
-.orbit.drag{cursor:grabbing}
-.ellipse,.ring,.portrait{position:absolute;border-radius:50%;pointer-events:none}
-.ellipse{inset:5% 8%;border:1.2px solid #f4c59887;box-shadow:0 -3px 12px #ffc79e15;z-index:0}
-.ring{left:50%;top:50%;transform:translate(-50%,-50%);width:41%;aspect-ratio:1/1;z-index:1;isolation:isolate;border:clamp(3px,.35cqw,6px) solid #ffe1b5;box-shadow:inset 0 0 14px 3px #f9b77195,0 0 5px 1px #fff,0 0 15px 4px #f2a464ba,0 0 46px 8px #cb713144,0 0 66px 14px #a8541b25;background:radial-gradient(ellipse at 44% 37%,#7642277a,#351d1469 55%,#5e331d82)}
-.ring:before,.ring:after{content:'';position:absolute;inset:-5.4%;border-radius:50%;border:1.5px solid #f8c88f78;transform:rotate(-22deg);border-right-color:transparent;border-bottom-color:#fff2}
-.ring:after{inset:-9%;border:1px solid #f2c08d56;border-left-color:transparent;border-bottom-color:transparent;transform:rotate(108deg)}
-.portrait{inset:0;overflow:hidden;box-shadow:inset 0 0 35px #eea36768}
-.portrait img{position:absolute;top:-1%;left:50%;transform:translateX(-50%);width:94%;height:auto;max-width:none;object-fit:contain;transition:opacity .18s;filter:drop-shadow(0 0 12px #ffc58a38)}
-.portrait img:not(.girl){width:86%;top:1.5%;left:51.4%}
-.portrait img.girl{width:94%;top:0}
-.bubble{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;user-select:none;-webkit-user-select:none;transform:translate(-50%,-50%);touch-action:pan-y;aspect-ratio:1;width:15.3%;border-radius:50%;font-size:clamp(12px,1.28cqw,19px);font-weight:650;line-height:1.2;white-space:nowrap;text-shadow:0 1px 5px #1d0b049c;box-shadow:inset 0 1px 6px #ffe2bd73,inset 0 0 17px #fcc6924d,0 8px 18px #1405016e;background-color:#341e14cb;border:1.5px solid #fad6b79c;backdrop-filter:blur(13px);transition:background-color .28s,box-shadow .32s,border .28s,scale .28s}
-.bubble[aria-pressed=true]{background-color:#643518ce;border:2px solid #fff0d5;box-shadow:0 0 5px 1px #ffe3b7,0 0 18px 4px #ffb45693,inset 0 0 16px 2px #ffc287a1;z-index:4}
-.bubble:hover{background-color:#613520db;border-color:#fff}
-.bubble:hover .sprite,.milestone:hover .sprite{transform:translateY(-4%) scale(1.06)}
-.bubble:focus-visible{z-index:6}
-.sprite{display:block;aspect-ratio:1;background-image:var(--nav);background-size:300% 200%;background-repeat:no-repeat;background-position:var(--pos);transition:transform .35s var(--ease);pointer-events:none;flex:none}
-.bubble .sprite{filter:url(#copper) brightness(1.13);width:68%;margin-top:-9%;margin-bottom:-6%}
-.bubble .txt{padding-bottom:3%;letter-spacing:0;white-space:nowrap}
-.bubble .nav-illustration{background:none;filter:drop-shadow(0 2px 3px #4b1d0570);object-fit:contain;height:auto}
-.bubble[data-orbit="3"] .txt{font-size:.94em}
-#view{background-color:var(--bg);background-image:linear-gradient(#f5e8d9,rgba(251,246,238,0) 270px);background-repeat:no-repeat;outline:none;padding:clamp(14px,1.8cqw,34px) max(28px,5%) 90px;min-height:62vh;scroll-margin-top:0;position:relative}
-.view-head{text-align:center}
-.view-head h2,.flourish{display:flex;align-items:center;justify-content:center}
-.view-head h2{gap:.55em;font-size:clamp(30px,3.3cqw,44px);font-weight:820;letter-spacing:.065em;line-height:1.28;color:#351c0e}
-.flourish{position:relative;color:#a95729;gap:.6em}
-.flourish svg{width:.47em;height:.47em}
-.flourish::before{content:'';height:1.5px;width:clamp(40px,7.8cqw,110px);background:linear-gradient(to right,transparent,#b87545)}
-.flourish:last-child{transform:rotate(180deg)}
-.view-head p{font-size:clamp(15px,1.53cqw,20px);line-height:1.65;color:#6e5140;letter-spacing:.065em;margin:6px 0 0}
-#content{max-width:1100px;margin:clamp(22px,2.3cqw,36px) auto 0}
-#view[data-panel=route] #content{margin-top:0}
-.journey{width:min(100%,1040px);height:auto;aspect-ratio:1/.99;margin:0 auto;position:relative;isolation:isolate;container-type:inline-size}
-.path-art{display:block;position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;width:auto;pointer-events:none}
-.milestone{position:absolute;top:var(--y);width:32%;left:1%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:27px;padding:1cqw 0;transition:transform .28s var(--ease),background .23s}
-.milestone:nth-of-type(even){left:auto;right:1%}
-.milestone .sprite{background-image:var(--stage);width:62%;margin:-8% 0 -5%;filter:url(#copper) drop-shadow(0 10px 11px #6c38151c)}
-.milestone .m-title{font-size:clamp(24px,3.1cqw,35px);font-weight:810;line-height:1.24;display:flex;align-items:center;justify-content:center;gap:.37em;margin-bottom:.22em;white-space:nowrap}
-.milestone .m-title b{font:inherit;font-size:.8em;font-weight:710;line-height:1.2;color:#a75225;letter-spacing:0;white-space:nowrap}
-.milestone .m-sub{color:#654434;line-height:1.55;font-size:clamp(15px,1.95cqw,20px);font-weight:540;letter-spacing:.025em}
-.milestone:hover,.milestone:focus-visible{color:#893e16;background:#fffdf899}
-.milestone:hover .m-sub{color:#582f1c}
-.badge{display:flex;position:absolute;align-items:center;justify-content:center;gap:5px;bottom:0;left:50%;transform:translate(-50%,85%);font-size:13px;color:#83401d;background:#f4e4ce;white-space:nowrap;border-radius:16px;padding:4px 11px;font-weight:550}
-.milestone:not(:hover):not(:focus-visible) .badge.unstarted{display:none}
 /* Feature views */
 .surface{border-radius:24px;border:1px solid #eadccd;background:#fffdf9f5;box-shadow:0 12px 37px -14px #7238111c}
-.actions,.personal-heading,.dtop,.d-status,.saved-work{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.actions,.dtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .actions{margin-top:24px}
 .primary,.secondary,.light-link{font-size:15px;font-weight:600;line-height:1.4;min-height:44px;padding:10px 20px;gap:8px;justify-content:center;border-radius:13px;transition:background .15s}
 .primary{background:var(--coffee);color:#fff}
@@ -137,8 +36,8 @@ main{margin-left:var(--rail);min-height:100vh;container-type:inline-size}
 .profile-photo,.qr{flex:none;width:32%;max-width:300px}
 .profile-photo img,.qr img{width:100%;border-radius:18px;display:block}
 .profile-body,.contact>div{flex:1}
-.profile h3,.contact h3,.personal h3{font-size:clamp(23px,2.3cqw,32px)}
-.profile p,.contact p,.personal p,.preview-body p{color:#725241;margin:10px 0;line-height:1.8}
+.profile h3,.contact h3{font-size:clamp(23px,2.3cqw,32px)}
+.profile p,.contact p,.preview-body p{color:#725241;margin:10px 0;line-height:1.8}
 .profile .role,.contact b{color:#8e4c25;font-weight:650;font-size:17px}
 .stats{margin-top:18px;display:flex;border-top:1px solid var(--line);padding-top:20px}
 .stats div{flex:1;display:grid;gap:4px}
@@ -148,23 +47,15 @@ main{margin-left:var(--rail);min-height:100vh;container-type:inline-size}
 .projects{display:grid;gap:24px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .project{overflow:hidden;display:flex;flex-direction:column;text-align:left;transition:transform .24s,box-shadow .24s}
 .project:hover{transform:translateY(-4px);box-shadow:0 16px 42px #5f270f16}
-.project>img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block;border-bottom:1px solid var(--line)}
+.project>img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;display:block;border-bottom:1px solid var(--line)}
 .project-info{padding:20px 22px;display:flex;flex-direction:column;gap:11px;flex:1}
 .project-info b{font-size:19px}
 .project-info span{font-size:16px;line-height:1.65;color:var(--sub);flex:1}
 .project-info strong{display:flex;align-items:center;gap:6px;font-size:14px;color:#93491e}
-.personal{padding:24px 28px;margin-top:32px}
-.personal-heading,.saved-work,.dtop,.d-status{justify-content:space-between}
-.personal h3{font-size:22px}
-.personal p{margin-bottom:0}
-.saved-work{padding-top:15px;margin-top:14px;border-top:1px solid var(--line);flex-wrap:nowrap}
-.saved-work a{overflow-wrap:anywhere;display:flex;gap:10px;align-items:center}
-.saved-work button{color:#7b5d4d;padding:8px}.saved-work button:hover{color:#d74763}
 /* In-place detail sheets */
 html:has(dialog[open]){overflow:hidden}
 #detail{border:0;border-radius:24px;box-shadow:0 26px 98px #2e100947;color:var(--ink);padding:0;width:min(520px,calc(100% - 32px));max-height:90dvh;overflow:auto;overscroll-behavior:contain}
 #detail.wide{width:min(860px,calc(100% - 32px))}
-#detail.checklist{width:min(600px,calc(100% - 32px))}
 #detail::backdrop{background:#26100688;backdrop-filter:blur(7px)}
 #detail[open]{animation:rise .19s ease-out}
 @keyframes rise{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
@@ -172,279 +63,8 @@ html:has(dialog[open]){overflow:hidden}
 .dtop h2{font-size:22px}
 .dtop button{padding:9px;background:#f6eee3;color:#6c4e40;border-radius:50%}
 .dcontent{padding:22px 26px 26px;overflow-wrap:anywhere}
-.d-intro,.task-count{color:var(--sub)}
-.seg{margin:18px 0 14px;display:flex;background:#f5eadf;padding:5px;border-radius:13px}
-.seg button{border-radius:11px;padding:9px;flex:1;font-weight:600;font-size:15px;color:var(--sub)}
-.seg button[aria-pressed=true]{color:#83451e;background:white;box-shadow:0 3px 15px #58241312}
-.task-list{margin-top:15px;max-height:46dvh;overflow:auto}
-.task-list button{width:100%;display:flex;align-items:center;gap:15px;padding:13px 10px;border-bottom:1px solid #f2e7db;text-align:left;border-radius:9px}
-.task-list img{width:34px;height:34px;object-fit:contain}.task-list button:hover{background:#fdf7ef}
-.task-list small{color:#816450;margin-left:auto;white-space:nowrap}
-.task-list button i{border:1.6px solid #dfc4ae;height:22px;width:22px;display:grid;place-items:center;border-radius:50%;color:transparent;flex-shrink:0}
-.task-list [aria-pressed=true]{background:#f9efe2}
-.task-list [aria-pressed=true] small{color:#8c451c}
-.task-list [aria-pressed=true] i{background:var(--coffee);border-color:var(--coffee);color:white}
-.d-status{margin-top:20px;font-size:14px}
 .preview-body img,.full-qr{max-height:58dvh;max-width:100%;margin:auto;border-radius:13px;object-fit:contain}
 .preview-body .primary{max-width:180px;margin:20px auto 0}
-#work-form label{display:grid;gap:7px;color:#694130;font-size:15px;margin-bottom:18px}
-#work-form input{min-width:0;width:100%;padding:11px 14px;border-radius:12px;border:1px solid #e3d0be;font-size:16px}
-#work-form .actions{justify-content:flex-end}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:80;background:#35190c;color:white;border-radius:18px;padding:15px 25px;opacity:0;visibility:hidden;pointer-events:none}
-.toast.show{visibility:visible;opacity:1}
-@media(min-width:761px){
- .collapsed{--rail:83px}
- .collapsed :is(.wordmark,.rail-tools span,.rail nav span,.progress-link,.back span){display:none}
- .collapsed .rail-tools{justify-content:center;margin-inline:0}
- .collapsed .rail nav button{justify-content:center;padding:0}
-}
-@media(max-height:775px) and (min-width:761px){
- .rail{padding-bottom:12px}
- .rail-tools{margin-top:20px}
- .brand{margin-top:16px}
- .rail-end{padding-top:8px}
- .rail nav{gap:4px}
- .rail nav button{height:clamp(39px,6vh,47px)}
- .back{margin-bottom:8px}
- .progress-link{padding-block:10px}
- .progress-number{margin:5px 0}
-}
-@media(max-height:625px) and (min-width:761px){.progress-link{display:none}.rail-tools{margin-block:8px}.rail nav button{height:40px}}
-@media(min-width:761px) and (max-width:1080px){
- :root{--rail:158px}
- .rail{padding-inline:10px}
- .wordmark{display:block;text-align:left;font-size:14px;line-height:1.35}
- .wordmark strong{display:block}
- .rail nav button{gap:10px;padding:0 13px}
- .pitch{left:4.5%}
- .orbit{right:3%;width:55%}
- .bubble{width:16%;font-size:clamp(12px,1.27cqw,15px)}
- .projects{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@container (max-width:860px){
- .hero-inner{height:395px}
- .orbit{width:55%;right:3.5%;height:74%;top:48%}
- .bubble{width:max(62px,16.4%);font-size:clamp(11px,1.5cqw,12px)}
- .pitch{left:4%}
- .pitch h1{font-size:6.05cqw;margin:17px 0 21px}
- .eyebrow{font-size:15px}
- .swap{min-height:32px;padding:6px 13px;font-size:13px;top:2.5%;right:2.5%}
- .rotor-controls{font-size:14px;gap:8px}
- #current{min-width:0}
- .journey{aspect-ratio:1/1.13}
- .milestone{left:0;width:31%}
- .milestone:nth-of-type(even){right:0}
- .milestone .sprite{width:70%}
- .milestone .m-sub{font-size:14px}
- .profile,.contact{gap:20px}
- .profile-photo{width:27%}
-}
-@media(max-width:760px){
- :root{--rail:0px;--bar:calc(65px + env(safe-area-inset-bottom))}
- html{scrollbar-gutter:auto}
- .rail{height:var(--bar);width:100%;inset:auto 0 0;padding:0 4px env(safe-area-inset-bottom);border-top:1px solid #ebddcf;background:#fffaf4fa;backdrop-filter:blur(16px);box-shadow:0 -4px 22px #4118060d;overflow:visible}
- .brand,.rail-tools,.rail-end{display:none}
- .rail nav{display:grid;gap:0;grid-template-columns:repeat(7,minmax(0,1fr));height:100%;width:100%}
- .rail nav button,.rail nav button[aria-current]{display:flex;align-items:center;flex-direction:column;gap:4px;justify-content:center;padding:0;height:100%;background:none;box-shadow:none;border-radius:9px;font-size:12px;color:#755a4b;white-space:nowrap}
- .rail nav button[aria-current]{color:#904218}
- #view{padding:16px 18px calc(var(--bar) + 47px)}
- .projects{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
- .projects .project-info{padding:14px}
- .profile{display:block}
- .profile-photo{float:left;margin:0 18px 10px 0;max-width:160px;min-width:110px}
- .stats{clear:both}
- .stats span{font-size:13px}
- .swap{top:3.3%;right:3.5%}
- .mobile-brand{display:flex;z-index:7;position:absolute;left:4%;top:3.3%;min-height:32px;font-weight:740;font-size:clamp(13px,3.85vw,16px);letter-spacing:-.02em;color:#ffecd3;gap:7px}
- .mobile-brand .logo{width:32px}
- .toast{bottom:85px}
-}
-@container (max-width:620px){
- .hero-inner{height:clamp(556px,130cqw,668px)}
- .hero::before{background-size:155% 100%}
- .pitch{left:0;top:63px;width:100%;transform:none;text-align:center}
- .pitch h1{font-size:7.45cqw;letter-spacing:-.03em;margin:7px 0 0}
- .pitch h1 br{display:none}
- .eyebrow{justify-content:center;font-size:14px;letter-spacing:.06em}
- .eyebrow::after{display:none}
- .rotor-controls{position:absolute;top:calc(clamp(556px,130cqw,668px)*.795 - 79px);left:50%;transform:translateX(-50%);gap:14px;font-size:16px}
- #current{gap:14px}
- .orbit{height:clamp(214px,54cqw,276px);width:min(88%,450px);right:auto;left:50%;transform:translate(-50%,-50%);top:49.6%}
- .ring{width:40%}
- .bubble{width:max(55px,17.9%);font-size:clamp(10px,2.85cqw,14px)}
- .bubble .sprite{margin-top:-8%}
- .bubble .txt{letter-spacing:-.03em}
- .journey{height:clamp(620px,165cqw,810px);aspect-ratio:auto;margin-top:14px}
- .path-art{width:38%;height:100%;object-fit:fill;opacity:.97}
- .milestone{width:35%;padding:0;left:-2%;background:none}
- .milestone:nth-of-type(even){right:-2%}
- .milestone .sprite{width:clamp(90px,26cqw,142px)}
- .milestone .m-title{font-size:clamp(19px,4.5cqw,23px);gap:5px;margin-bottom:7px}
- .milestone .m-sub{font-size:clamp(12px,3.25cqw,15px);white-space:nowrap;letter-spacing:0}
- .badge{font-size:11px;padding:2px 6px;transform:translate(-50%,105%)}
- .view-head h2{font-size:26px}
- .view-head p{font-size:14px}
- .contact{flex-direction:column;text-align:center;gap:20px}.contact .qr{width:min(220px,70%)}
- .profile-photo{width:30%}
- .actions{gap:8px}
- .actions>*{font-size:14px;padding:10px 12px}
- .projects{grid-template-columns:1fr;gap:18px}
- .project .project-info{padding:20px}
- .dtop,.dcontent{padding:15px 16px}
- .task-list button{gap:9px;font-size:14px;padding:10px 5px}
- .task-list button img{width:26px;height:26px}
- .personal{padding:18px}
- .mobile-brand{left:4.4%}
-}
-@media(max-width:410px){
- .rail nav button,.rail nav button[aria-current]{font-size:clamp(10px,2.9vw,11.5px)}
- .rail nav button[data-nav="3"] span{letter-spacing:-.05em}
-}
-@media(max-width:380px){
- .rail nav button,.rail nav button[aria-current]{font-size:clamp(10px,2.85vw,11px)}
- #view{padding-inline:10px}
- .bubble .txt{font-size:10px}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
-}
-
-@media(max-width:350px){
- .rail{padding-inline:1px}
- .rail nav button span{display:inline-block;transform:scaleX(.95)}
- .rail nav button[data-nav="3"] span{transform:scaleX(.87);letter-spacing:-.055em}
- .mobile-brand{gap:5px;font-size:12px}.mobile-brand .logo{width:28px}
- .bubble .txt{font-size:9.5px}.rail nav button,.rail nav button[aria-current]{font-size:10px;letter-spacing:-.02em}
- .rotor-controls{gap:10px;font-size:15px}#current{gap:10px}.swap{font-size:12px;padding:6px 10px}
- .milestone .m-sub{font-size:11px}.milestone .m-title{font-size:17px}
-}
-
-@media(min-width:761px){
- .progress-link:focus-visible{outline-offset:0}
-}
-
-.st-body {
-  --st-primary: #80431f;
-  --st-base: #3a1f12;
-  --st-hint: #795d4b;
-  --st-line: #ebdccf;
-  --st-subtle: #f6eade;
-  --st-gap: clamp(14px, 1.5vw, 22px);
-  color: var(--st-base);
-  container: study / inline-size;
-  text-align: left;
-  width: 100%;
-  min-width: 0;
-  font-size: 16px;
-  line-height: 1.55;
-  letter-spacing: 0;
-}
-.st-body :is(button, h3, progress) { margin: 0; }
-.st-body button {
-  color: inherit;
-  font-size: inherit;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: inherit;
-  line-height: inherit;
-  touch-action: manipulation;
-  transition: color .18s, background-color .18s, border-color .18s, box-shadow .18s;
-}
-.st-body :is(button, [tabindex]):focus-visible { outline: 3px solid #b3632e; outline-offset: 2px; }
-.st-body svg, .st-body img { display: block; flex-shrink: 0; }
-.st-surface {
-  background: rgba(255,253,249,.96);
-  border: 1px solid #ffffff;
-  box-shadow: 0 8px 27px rgba(79,42,15,.07), 0 1px 3px rgba(80,45,30,.04);
-  border-radius: 22px;
-}
-.st-summary { display:flex; align-items:center; gap:26px; padding:21px 27px 25px; margin-bottom:var(--st-gap); }
-.st-scale { flex:1; min-width:0; }
-.st-numbers { display:flex; align-items:baseline; gap:20px; margin-bottom:11px; font-weight:600; }
-.st-numbers :is(b,strong) { color:var(--st-primary); font-variant-numeric:tabular-nums; font-weight:750; }
-.st-numbers b { margin-left:auto; font-size:19px; }
-.st-numbers strong { font-size:24px; line-height:1; margin-left:4px; }
-.st-slash { color:#96735a; font-weight:400; }
-.st-week-count { color:var(--st-hint); font-weight:500; font-size:14px; }
-.st-scale progress {
-  appearance:none;
-  display:block;
-  border:0;
-  background:#f0e4d6;
-  color:var(--st-primary);
-  width:100%;
-  border-radius:20px;
-  overflow:hidden;
-  height:8px;
-}
-.st-scale progress::-webkit-progress-bar { background:transparent; }
-.st-scale progress::-webkit-progress-value { background:#a9592c; border-radius:20px; }
-.st-scale progress::-moz-progress-bar { background:#a9592c; border-radius:20px; }
-.st-summary .st-mindmap {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-height:44px;
-  gap:9px;
-  padding:0 17px;
-  font-size:15px;
-  font-weight:600;
-  color:var(--st-primary);
-  border:1px solid #e6c8a8;
-  background:#fbf1e5;
-  border-radius:12px;
-}
-.st-notice { font-size:14px; color:#9b480b; margin:var(--st-gap) 0; }
-.st-courses, .st-items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--st-gap); }
-.st-week { padding:20px 21px 16px; }
-.st-course-head { display:flex; gap:14px; align-items:center; padding:0 1px 15px; margin-bottom:7px; border-bottom:1px solid var(--st-line); }
-.st-course-head img { width:60px; height:60px; object-fit:contain; mix-blend-mode:multiply; }
-.st-week-no { color:var(--st-primary); font-weight:650; font-size:14px; margin-bottom:2px; }
-.st-course-head h3 { color:var(--st-base); font-size:20px; letter-spacing:0; font-weight:720; line-height:1.4; }
-.st-week-state { margin-left:auto; background:#f8f1ea; color:#795b4a; font-weight:560; font-size:13px; padding:3px 10px; border-radius:22px; flex-shrink:0; }
-.st-week-state[data-status=started] { background:#fff2df; color:#a45009; }
-.st-week-state[data-status=complete] { background:#f7ead7; color:#894319; }
-.st-body .st-entry { display:flex; align-items:center; gap:12px; width:100%; border-radius:12px; }
-.st-body .st-lesson { padding:12px; min-height:49px; font-weight:450; }
-.st-lesson + .st-lesson { margin-top:3px; }
-.st-kind { font-size:14px; font-weight:600; flex-shrink:0; color:var(--st-hint); }
-.st-label { min-width:0; text-wrap:pretty; overflow-wrap:anywhere; }
-.st-tick {
-  display:grid;
-  place-items:center;
-  width:21px;
-  height:21px;
-  flex-shrink:0;
-  border:1.6px solid #c7a989;
-  border-radius:7px;
-  background:#fff;
-  color:#fff;
-  transition:background-color .18s, border-color .18s;
-}
-.st-tick svg { opacity:0; stroke-width:3; transition:opacity .16s; }
-.st-entry[aria-pressed=true] .st-tick { background:var(--st-primary); border-color:var(--st-primary); }
-.st-entry[aria-pressed=true] .st-tick svg { opacity:1; }
-.st-entry[aria-pressed=true] :is(.st-kind,.st-item-state) { color:var(--st-primary); }
-.st-body .st-lesson[aria-pressed=true] { background:#fbf3e9; color:#43369c; }
-.st-harvest { padding:22px 25px 25px; }
-.st-groups { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; padding-bottom:18px; border-bottom:1px solid var(--st-line); }
-.st-groups button { display:flex; align-items:center; justify-content:center; gap:9px; padding:10px 4px; min-height:46px; font-weight:650; border-radius:12px; color:#573727; }
-.st-groups span { color:var(--st-hint); font-weight:500; font-variant-numeric:tabular-nums; font-size:14px; }
-.st-groups button[aria-pressed=true] { color:#fff; background:var(--st-primary); box-shadow:0 4px 12px rgba(106,51,16,.18); }
-.st-groups button[aria-pressed=true] span { color:#f6eade; }
-.st-filter { display:flex; gap:4px; margin:15px 0; }
-.st-filter button { font-size:14px; font-weight:550; padding:7px 16px; border-radius:22px; color:var(--st-hint); min-height:36px; }
-.st-filter button[aria-pressed=true] { color:var(--st-primary); background:var(--st-subtle); font-weight:650; }
-.st-items { gap:12px 15px; }
-.st-body .st-item { min-height:69px; padding:12px 17px; background:#fffdfa; border:1px solid var(--st-line); }
-.st-item img { width:29px; height:29px; object-fit:contain; }
-.st-item .st-tick { border-radius:50%; }
-.st-line-art { display:grid; width:29px; height:29px; place-items:center; flex-shrink:0; color:#694737; }
-.st-item .st-label { font-weight:560; }
-.st-item-state { flex-shrink:0; margin-left:auto; color:var(--st-hint); font-size:14px; }
-.st-body .st-item[aria-pressed=true] { background:#fbf3e9; border-color:#e7c7a7; color:#43369c; }
-.st-none { grid-column:1/-1; display:grid; place-items:center; gap:18px; color:#735240; padding:55px 0; }
-.st-none button { background:var(--st-subtle); padding:9px 16px; color:var(--st-primary); border-radius:12px; }
 .st-body .st-dialog {
   position:fixed;
   inset:0;
@@ -468,71 +88,6 @@ html:has(dialog[open]){overflow:hidden}
 .st-map-body { overflow:auto; max-height:calc(94dvh - 72px); overscroll-behavior:contain; }
 .st-map-body img { width:100%; max-width:none; height:auto; cursor:zoom-in; }
 .st-map-body.st-full img { width:max(100%,2590px); cursor:zoom-out; }
-@media (hover:hover) {
-  .st-body .st-entry:hover { background:#f6eade; color:#6d3314; border-color:#dcae84; }
-  .st-body .st-entry:hover .st-tick { border-color:var(--st-primary); }
-  .st-groups button[aria-pressed=false]:hover, .st-filter button[aria-pressed=false]:hover, .st-map-head button:hover { color:var(--st-primary); background:#fbf3e9; }
-  .st-summary .st-mindmap:hover, .st-none button:hover { background:#f3e3d1; border-color:#dcae84; }
-}
-@container study (max-width: 880px) {
-  .st-groups button { flex-direction:column; gap:1px; font-size:15px; }
-  .st-week, .st-harvest { padding:17px 16px; }
-  .st-body .st-entry { gap:9px; }
-  .st-body .st-lesson { padding:10px 5px; }
-  .st-course-head { gap:11px; }
-  .st-course-head h3 { font-size:18px; }
-  .st-course-head img { width:49px; height:49px; }
-  .st-week-state { padding:3px 7px; }
-  .st-body .st-item { padding:12px; }
-}
-@container study (max-width: 740px) {
-  .st-courses, .st-items { grid-template-columns:1fr; }
-  .st-summary { padding:18px; gap:18px; }
-}
-@container study (max-width: 575px) {
-  .st-surface { border-radius:17px; }
-  .st-summary { flex-direction:column; align-items:stretch; gap:16px; }
-  .st-numbers { gap:12px; }
-  .st-numbers strong { font-size:21px; margin-left:0; }
-  .st-summary .st-mindmap { min-height:40px; }
-  .st-groups { display:flex; flex-wrap:wrap; gap:5px; padding-bottom:12px; }
-  .st-groups button { flex:1 1 28%; padding:8px 3px; font-size:14px; background:#f9f2e9; }
-  .st-groups span { font-size:13px; }
-  .st-filter { margin:12px 0; }
-  .st-filter button { padding:7px 14px; }
-  .st-items { gap:9px; }
-  .st-body .st-item { min-height:60px; gap:8px; }
-  .st-item-state { font-size:13px; }
-  .st-lesson { display:grid!important; grid-template-columns:auto 1fr; column-gap:12px!important; row-gap:2px!important; }
-  .st-lesson .st-tick { grid-row:1 / span 2; }
-  .st-lesson .st-kind { font-size:13px; }
-  .st-lesson .st-label { font-size:15px; }
-}
-@container study (max-width: 380px) {
-  .st-numbers { gap:7px; font-size:14px; }
-  .st-numbers b { font-size:15px; }
-  .st-week-count { font-size:13px; }
-  .st-numbers{flex-wrap:wrap}.st-week{padding:16px 13px 12px}.st-course-head{gap:9px}.st-course-head img{width:45px;height:45px}.st-week-state{padding:3px 7px;font-size:12px}
-  .st-course-head h3 { font-size:17px; }
-  .st-map-head { padding:9px; gap:4px; }
-  .st-map-head strong { font-size:15px; }
-  .st-map-head button { padding:0 7px; }
-  .st-harvest { padding:12px 10px; }
-  .st-item .st-label { font-size:15px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .st-body button, .st-tick, .st-tick svg { transition:none; }
-}
-
-.hero:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 49% 56% at 66% 44%, #8448251f, transparent 85%),radial-gradient(ellipse 45% 50% at 100% 28%, #07040488,transparent 96%),linear-gradient(0deg, #f5e8d9, transparent 3.2%)}
-.hero .swap{background:#28150d57}
-.hero .swap:hover{background:#ba7a4933}
-#detail,.dtop,.seg button[aria-pressed=true],.st-dialog{background-color:#fffdf9}
-.bubble,.rotor-controls{color:#fff3e1}
-#current:hover{color:#ffcb96}
-.rail,.task-list,html,.st-map-body,#detail{scrollbar-color:#c79c77 #f7eee3}
-::selection{color:#401e0f;background:#f0ca9f}
-:root{accent-color:#89451f}
 /* A two-part academy pass with the full course fee and syllabus */
 .price-wrap{container:pricing/inline-size;color:var(--ink);max-width:1024px;margin-inline:auto}
 .tuition-ticket{
@@ -586,7 +141,7 @@ html:has(dialog[open]){overflow:hidden}
 .tuition-topic{display:flex;align-items:baseline;gap:1.4cqw;color:#321b11}
 .tuition-topic small{font-weight:650;color:#9a532b;font-size:14px;white-space:nowrap}
 .tuition-topic b{font-weight:670}
-.tuition-kind{display:none}
+.tuition-kind{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fee-inquiry{text-align:center}
 .fee-inquiry img{width:min(215px,64%,34dvh);height:auto;object-fit:contain;margin:0 auto 14px;border-radius:15px}
 .fee-inquiry p{font-size:15px;color:var(--sub)}
@@ -599,7 +154,7 @@ html:has(dialog[open]){overflow:hidden}
  .tuition-table li{display:block;padding:17px 21px 19px;font-size:14px}
  .tuition-table li>div{display:flex;gap:13px}
  .tuition-topic{font-size:17px;margin-bottom:7px}
- .tuition-kind{display:block;font-weight:590;flex:none;color:#81512d}
+ .tuition-kind{position:static;width:auto;height:auto;clip-path:none;font-weight:590;flex:none;color:#81512d}
  .tuition-table li>div:last-child{margin-top:5px}
  .ticket-units{gap:14px;flex-wrap:wrap;row-gap:7px}
  .ticket-units span{gap:4px}
@@ -629,144 +184,395 @@ html:has(dialog[open]){overflow:hidden}
  .tuition-topic b{font-size:16px}
  .ticket-units{gap:10px}
 }
-
-body{background:#0f0a08}
-body:has(#view[data-panel=route]) .hero,#view[data-panel=route] .view-head{display:none}
-#view[data-panel=route]{background:radial-gradient(ellipse at 22% 15%,#58301a80,transparent 34%),radial-gradient(ellipse at 88% 62%,#66331844,transparent 40%),linear-gradient(115deg,#0e0907,#1e1009 49%,#0b0706);min-height:100vh;padding:0 4% 45px;isolation:isolate}
-#view[data-panel=route]:before,.paper:after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");opacity:.1;z-index:-1}
-.poster{container-type:inline-size;color:#fff0d8;--brush:polygon(1% 12%,7% 9%,3% 6%,48% 2%,91% 4%,99% 9%,96% 14%,100% 18%,98% 31%,99% 43%,97% 52%,100% 68%,97% 75%,100% 80%,95% 85%,98% 89%,84% 92%,86% 95%,45% 94%,10% 99%,1% 93%,4% 87%,0 82%,2% 73%,0 58%,3% 53%,1% 44%,3% 29%,0 21%,5% 17%);--edge:polygon(0.00% 1.06%,1.00% 1.26%,2.00% 1.35%,3.00% 1.60%,4.00% 1.26%,5.00% 1.57%,6.00% 0.05%,7.00% 0.79%,8.00% 1.60%,9.00% 1.10%,10.00% 1.53%,11.00% 0.19%,12.00% 0.80%,13.00% 0.42%,14.00% 0.92%,15.00% 0.98%,16.00% 0.02%,17.00% 0.37%,18.00% 0.48%,19.00% 1.56%,20.00% 1.30%,21.00% 0.27%,22.00% 1.36%,23.00% 0.24%,24.00% 1.05%,25.00% 0.22%,26.00% 0.00%,27.00% 1.48%,28.00% 0.36%,29.00% 0.37%,30.00% 1.67%,31.00% 1.48%,32.00% 0.49%,33.00% 1.63%,34.00% 0.92%,35.00% 1.15%,36.00% 0.35%,37.00% 1.60%,38.00% 1.17%,39.00% 1.64%,40.00% 1.52%,41.00% 0.51%,42.00% 0.61%,43.00% 0.28%,44.00% 0.25%,45.00% 0.11%,46.00% 0.51%,47.00% 1.03%,48.00% 0.01%,49.00% 1.15%,50.00% 0.57%,51.00% 0.53%,52.00% 1.39%,53.00% 0.82%,54.00% 0.54%,55.00% 0.82%,56.00% 1.20%,57.00% 0.10%,58.00% 1.66%,59.00% 0.04%,60.00% 1.27%,61.00% 1.44%,62.00% 0.03%,63.00% 1.34%,64.00% 0.62%,65.00% 0.98%,66.00% 0.02%,67.00% 0.08%,68.00% 0.31%,69.00% 1.62%,70.00% 0.33%,71.00% 1.28%,72.00% 1.58%,73.00% 1.60%,74.00% 0.59%,75.00% 0.60%,76.00% 0.89%,77.00% 1.32%,78.00% 0.18%,79.00% 1.27%,80.00% 1.36%,81.00% 1.46%,82.00% 0.06%,83.00% 1.61%,84.00% 0.16%,85.00% 0.58%,86.00% 1.04%,87.00% 1.56%,88.00% 0.58%,89.00% 1.57%,90.00% 0.93%,91.00% 0.53%,92.00% 0.54%,93.00% 0.30%,94.00% 0.13%,95.00% 0.25%,96.00% 1.17%,97.00% 1.69%,98.00% 0.27%,99.00% 0.08%,99.15% 0.00%,99.54% 2.38%,99.65% 4.76%,99.80% 7.14%,99.49% 9.52%,99.29% 11.90%,99.61% 14.29%,99.64% 16.67%,99.95% 19.05%,99.21% 21.43%,99.97% 23.81%,99.58% 26.19%,99.28% 28.57%,99.89% 30.95%,99.37% 33.33%,99.18% 35.71%,99.46% 38.10%,99.32% 40.48%,99.91% 42.86%,99.63% 45.24%,99.87% 47.62%,99.27% 50.00%,99.75% 52.38%,99.61% 54.76%,99.14% 57.14%,99.27% 59.52%,99.16% 61.90%,99.61% 64.29%,99.58% 66.67%,99.37% 69.05%,99.59% 71.43%,99.75% 73.81%,99.65% 76.19%,99.87% 78.57%,99.68% 80.95%,99.15% 83.33%,99.17% 85.71%,99.46% 88.10%,99.57% 90.48%,99.71% 92.86%,99.92% 95.24%,99.77% 97.62%,100.00% 98.67%,99.00% 98.53%,98.00% 99.39%,97.00% 98.66%,96.00% 98.68%,95.00% 98.82%,94.00% 98.87%,93.00% 98.71%,92.00% 99.38%,91.00% 98.80%,90.00% 99.52%,89.00% 99.17%,88.00% 98.69%,87.00% 98.83%,86.00% 99.50%,85.00% 98.39%,84.00% 98.90%,83.00% 99.01%,82.00% 99.98%,81.00% 99.07%,80.00% 99.57%,79.00% 98.86%,78.00% 99.21%,77.00% 98.61%,76.00% 98.90%,75.00% 98.64%,74.00% 99.41%,73.00% 98.91%,72.00% 98.75%,71.00% 98.59%,70.00% 99.40%,69.00% 98.57%,68.00% 98.52%,67.00% 98.83%,66.00% 98.34%,65.00% 98.37%,64.00% 99.12%,63.00% 99.10%,62.00% 99.72%,61.00% 98.58%,60.00% 98.41%,59.00% 99.19%,58.00% 98.82%,57.00% 98.78%,56.00% 98.76%,55.00% 99.71%,54.00% 98.67%,53.00% 99.01%,52.00% 98.87%,51.00% 99.28%,50.00% 98.94%,49.00% 98.68%,48.00% 98.92%,47.00% 98.78%,46.00% 99.95%,45.00% 99.73%,44.00% 99.25%,43.00% 98.89%,42.00% 99.63%,41.00% 98.83%,40.00% 98.93%,39.00% 99.93%,38.00% 99.20%,37.00% 99.62%,36.00% 99.91%,35.00% 99.77%,34.00% 99.46%,33.00% 99.69%,32.00% 99.67%,31.00% 99.94%,30.00% 99.21%,29.00% 99.35%,28.00% 98.96%,27.00% 99.00%,26.00% 99.60%,25.00% 98.46%,24.00% 100.00%,23.00% 99.31%,22.00% 99.53%,21.00% 99.30%,20.00% 99.80%,19.00% 98.59%,18.00% 99.36%,17.00% 99.94%,16.00% 98.96%,15.00% 99.84%,14.00% 99.07%,13.00% 99.42%,12.00% 99.01%,11.00% 98.37%,10.00% 98.61%,9.00% 99.29%,8.00% 98.62%,7.00% 98.91%,6.00% 99.37%,5.00% 99.76%,4.00% 98.99%,3.00% 99.04%,2.00% 98.37%,1.00% 98.35%,0.52% 100.00%,0.30% 97.62%,0.77% 95.24%,0.00% 92.86%,0.09% 90.48%,0.49% 88.10%,0.53% 85.71%,0.12% 83.33%,0.54% 80.95%,0.77% 78.57%,0.32% 76.19%,0.37% 73.81%,0.19% 71.43%,0.25% 69.05%,0.84% 66.67%,0.33% 64.29%,0.83% 61.90%,0.79% 59.52%,0.51% 57.14%,0.22% 54.76%,0.84% 52.38%,0.43% 50.00%,0.36% 47.62%,0.27% 45.24%,0.85% 42.86%,0.42% 40.48%,0.25% 38.10%,0.41% 35.71%,0.10% 33.33%,0.53% 30.95%,0.38% 28.57%,0.25% 26.19%,0.67% 23.81%,0.71% 21.43%,0.01% 19.05%,0.46% 16.67%,0.24% 14.29%,0.80% 11.90%,0.67% 9.52%,0.21% 7.14%,0.23% 4.76%,0.13% 2.38%)}
-.cover{position:relative;height:39cqw;isolation:isolate}
-.boy{position:absolute;width:36%;left:6%;top:1.4cqw;filter:drop-shadow(-7px 0 20px #f39b4730);mask-image:linear-gradient(#000 72%,transparent 95%);z-index:-1}
-.words{position:absolute;top:4.3cqw;right:2%;width:59%;text-align:center;transform:rotate(-3deg)}
-.strip,.swash,.sign{font-weight:900;position:relative;display:table;margin:auto;isolation:isolate;color:#27150d;letter-spacing:.035em}
-.strip:before,.swash:before,.sign:before,.slip:before{content:"";position:absolute;inset:0;background:#ffedd7;clip-path:var(--brush);z-index:-1}
-.strip{font-size:2.45cqw;padding:.65cqw 3cqw}
-.words h1{font-size:8.1cqw;line-height:1.18;margin:0;letter-spacing:-.055em;font-weight:900;text-shadow:0 0 24px #f99d4833}
-.words h1 i{font:italic 1000 11cqw/1.05 Arial;color:#833e1a;-webkit-text-stroke:.25cqw #fff4cf;text-shadow:0 0 8px #ffb15b,0 0 25px #ff7e1f}
-.swash{font-size:5.35cqw;line-height:1.4;padding:.3cqw 4.2cqw;transform:skew(-7deg);margin-top:.7cqw}
-.swash:before,.sign:before{background:linear-gradient(105deg,#dfa05e,#ffdb98 48%,#de9857)}
-.words p{font-size:1.7cqw;letter-spacing:.13em;margin-top:1.5cqw}
-.scribble{position:absolute;top:4cqw;left:.3cqw;transform:rotate(-13deg);font:italic 2.05cqw Georgia}
-.scribble svg,.sketch{width:7cqw;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.shine{position:absolute;color:#ffcc83;left:38%;top:18%;font-size:4cqw}.second{left:93%;top:28%;font-size:5cqw}
-.scraps{display:grid;grid-template-columns:1fr 1fr;gap:5.8cqw 4.6cqw;margin:3.5cqw 1.7cqw 0}
-.scraps .milestone{display:flex;align-items:flex-start;justify-content:center;position:relative;inset:auto;width:100%;min-width:0;padding:3cqw 0 1.6cqw 2.6cqw;color:#321c10;text-align:left;isolation:isolate;transform:rotate(-1.6deg);border-radius:0;min-height:18cqw;filter:drop-shadow(0 7px 5px #0006)}
-.scraps .milestone:nth-child(even){transform:rotate(1.3deg) translateY(1.1cqw)}
-.scraps .milestone:nth-child(3n){transform:rotate(.8deg)}
-.scraps .milestone:is(:hover,:focus-visible){background:none;transform:translateY(-4px) rotate(0)}
-.paper{position:absolute;inset:0 17% 0 0;background:repeating-linear-gradient(transparent 0 24px,#a2663420 24px 25px),linear-gradient(110deg,#f9e6ce,#fff5e5 55%,#f3dcc0);clip-path:var(--edge);z-index:-1}
-.paper:after{opacity:.18}
-.tape{position:absolute;background:#dda45bbb;width:8.2cqw;height:2.6cqw;top:-1.4cqw;right:16%;transform:rotate(12deg);clip-path:var(--edge)}
-.slip{position:absolute;top:-2.1cqw;left:0;isolation:isolate;display:flex;align-items:center;font-size:2cqw;font-weight:800;gap:1.2cqw;padding:0 3cqw 0 0;transform:rotate(-1deg)}
-.slip:before{box-shadow:inset 0 -3px #e7cba6;background:#fff2dc}
-.slip b{display:grid;place-items:center;width:5cqw;height:5cqw;border-radius:50%;background:linear-gradient(140deg,#ffdd9c,#e7994a);font:italic 900 3.3cqw/1 Georgia;box-shadow:0 3px 5px #5c260b4d;transform:translateX(-.85cqw)}
-.scraps strong{font-size:2.25cqw;font-weight:850;line-height:1.45;box-shadow:inset 0 -.4em #ffce8399;margin:.55cqw 0 .8cqw}
-.todo{display:flex;align-items:center;font-size:1.65cqw;line-height:1.7;font-weight:550;gap:.65cqw}
-.todo i{font:bold 1.85cqw Arial;color:#a25019}
-.scraps .milestone .sprite{position:absolute;width:39%;right:-5%;top:9%;margin:0;transform:rotate(9deg);filter:url(#copper) drop-shadow(0 5px 5px #461f0a42)}
-.scraps .milestone:nth-child(even) .sprite{transform:rotate(-8deg)}
-.scraps .badge,.scraps .milestone:not(:hover):not(:focus-visible) .badge.unstarted{display:flex;position:static;transform:none;font-size:1.4cqw;color:#7a3913;background:none;padding:0;margin-top:.85cqw;font-weight:700}
-.sketch{position:absolute;bottom:5%;right:36%;color:#a45825;width:6.1cqw}
-.finish{display:flex;align-items:center;justify-content:space-between;margin:6cqw 2cqw 3cqw;border-block:1px dashed #deb78277;padding:2.7cqw 0;font-size:clamp(15px,2cqw,23px)}
-.finish>div{width:52%}.finish span{float:right;color:#efb66c;font-weight:bold}.line{height:5px;border-radius:9px;background:#58331e;margin-top:12px}.line div{height:100%;background:#efb66c}
-.finish button{display:flex;gap:8px;align-items:center;color:#ffd496;font-weight:700}
-.sign{font-size:2.3cqw;padding:.7cqw 4cqw;transform:rotate(-2deg)}
-@media(min-width:761px){
-body:has(#view[data-panel=route]) .rail{background:#120d0a;border-right:1px solid #eac59730}
-body:has(#view[data-panel=route]) .rail :is(.brand,.rail-tools,.back,nav button,nav button svg){color:#f5e3cc}
-body:has(#view[data-panel=route]) .rail nav button[aria-current]{background:linear-gradient(120deg,#ffdcaa,#e9a863);color:#291305}
-body:has(#view[data-panel=route]) .rail nav button[aria-current] svg{color:inherit}
-body:has(#view[data-panel=route]) .rail nav button:hover{background:#84441b;color:white}
-body:has(#view[data-panel=route]) .progress-link{background:#332217;color:#f1cd9e}
-body:has(#view[data-panel=route]) .progress-number,body:has(#view[data-panel=route]) .progress-number b{color:#ffebd0}
+#home::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");opacity:.075;z-index:-1}
+html{scroll-behavior:smooth;scroll-padding-top:var(--bar);--bar:72px;--gold:#ffc979;--night:#1b100c}
+.wrap{width:min(1180px,88%);margin-inline:auto}
+.masthead{position:sticky;top:0;z-index:20;background:var(--night);color:#fff4e2;box-shadow:0 1px #ffda9a24}
+.bar,.brand,nav,.consult,.hero-actions,.hero-actions a,.formats,.formats span,.kicker,.primary,.secondary,.light-link,footer .wrap,footer a{display:flex;align-items:center}
+.bar,footer .wrap{justify-content:space-between;gap:20px}
+.masthead :focus-visible,#home :focus-visible,footer :focus-visible{outline-color:var(--gold);outline-offset:2px}
+.bar{height:var(--bar);white-space:nowrap}
+.masthead a,.hero a,footer a{color:inherit}
+.brand{gap:10px;font-size:20px;font-weight:750;letter-spacing:.02em}
+nav{gap:clamp(18px,2.6vw,42px);height:100%;font-size:16px}
+nav a{position:relative;display:grid;align-items:center;height:100%;transition:color .18s}
+nav a[aria-current],.masthead a:hover,footer a:hover{color:var(--gold)}
+nav a[aria-current]::after{content:"";position:absolute;inset:auto 21% 0;height:3px;background:var(--gold);border-radius:4px}
+.bar .consult{gap:8px;font-size:15px;font-weight:600;border:1px solid #e9b674aa;color:#ffdb9f;border-radius:25px;padding:9px 18px}
+.consult:hover{background:#ffc97915}
+#menu{display:none}
+#home{position:relative;isolation:isolate;color:#fff2dc;background:radial-gradient(ellipse 42% 115% at 72% 70%,#78411e 0,#3f2314 40%,transparent 82%),radial-gradient(ellipse 40% 72% at 20% 54%,#41221288,transparent 100%),linear-gradient(160deg,#1b100c,#24130c 60%,#180e0a);overflow:hidden}
+#home::after{content:"";position:absolute;inset:auto -2% -1px;height:20px;background:var(--bg);clip-path:polygon(0 38%,4% 44%,6% 33%,8% 47%,10% 37%,14% 52%,16% 35%,19% 50%,22% 33%,28% 41%,30% 30%,32% 45%,38% 38%,41% 57%,44% 42%,50% 70%,53% 51%,56% 61%,59% 38%,65% 58%,68% 41%,72% 59%,74% 37%,77% 53%,81% 32%,85% 37%,87% 17%,92% 38%,97% 24%,100% 36%,100% 100%,0 100%)}
+.hero{display:grid;grid-template-columns:52% 48%;align-items:center;position:relative;min-height:clamp(305px,23vw,356px)}
+.pitch{position:relative;z-index:2;padding-block:22px 34px}
+.kicker{font-weight:600;color:var(--gold);letter-spacing:.18em;gap:12px;font-size:clamp(16px,1.32vw,20px)}
+.kicker span{font-size:1.34em}
+.kicker::after{content:"";width:70px;height:1px;background:linear-gradient(90deg,#ffcb7fa8,transparent)}
+h1{font-weight:900;font-size:clamp(58px,4.8vw,74px);line-height:1.18;margin:.1em 0 .26em;letter-spacing:-.035em;width:fit-content;position:relative;text-shadow:0 5px 12px #15090566;white-space:nowrap}
+h1 em{font-style:normal;color:var(--gold);letter-spacing:-.05em}
+h1 svg{position:absolute;bottom:-.09em;left:0;width:36%;height:.16em;fill:#ffb558;transform:rotate(-2deg)}
+.intro{font-size:clamp(16px,1.31vw,19px);line-height:1.8;color:#f5e0cb;text-wrap:pretty}
+.formats{margin:11px 0 20px;font-size:16px;color:#f6d9ae}
+.formats span{gap:8px}
+.formats svg{color:#efb874}
+.formats span+span::before{content:"";height:14px;width:1px;background:#ffce894d;margin:0 12px 0 20px}
+.hero-actions{gap:16px}
+.hero-actions a{font-size:17px;font-weight:630;gap:12px;justify-content:center;min-height:46px;padding:0 23px;border-radius:11px;border:1px solid #f6cb926b;transition:transform .2s,background-color .2s}
+.hero-actions a:hover{transform:translateY(-3px);background-color:#ffffff0d}
+.hero-actions .gold{background:linear-gradient(115deg,#ffdc9f,#f5b665);border-color:transparent;color:#351c0c;box-shadow:0 5px 26px #b868232b,inset 0 1px #ffefc8}
+.art{position:relative;align-self:stretch;isolation:isolate;pointer-events:none}
+.art::before{content:"";position:absolute;inset:2% 0 0;background:radial-gradient(ellipse 55% 62% at 50% 57%,#ffb94c85,#e1792426 59%,transparent 74%)}
+.celestial{position:absolute;inset:0 -7%;width:114%;height:100%;color:#ffc976;filter:drop-shadow(0 0 5px #ff9d3980)}
+.art img{height:87%;width:65%;position:absolute;bottom:5%;object-fit:contain;filter:drop-shadow(0 0 12px #ffc46d33) drop-shadow(0 7px 6px #12060566)}
+.art .boy{left:9%;height:91%}
+.art .girl{left:34%;bottom:7%;height:80%}
+.art::after{content:"";position:absolute;inset:auto 6% 2%;height:10%;background:radial-gradient(ellipse,#ffb14470,transparent 65%);z-index:-1}
+.magic-dust,.magic-dust::before{position:absolute;inset:0 -40% 0 -140%;pointer-events:none;z-index:-1;background-image:radial-gradient(1.7px 1.7px at 24% 38%,#ffe59c,transparent),radial-gradient(1px 1px at 60% 50%,#ffce87,transparent),radial-gradient(2px 2px at 88% 79%,#ffb367cc,transparent);background-size:241px 167px,119px 103px,319px 247px;mask-image:linear-gradient(90deg,#0009,transparent 11% 36%,#000 62%)}
+.magic-dust::before{content:"";inset:0;transform:rotate(13deg);opacity:.52}
+h2{font-size:clamp(30px,2.4vw,36px);line-height:1.3;font-weight:800;letter-spacing:.035em}
+#route{padding-block:26px 42px}
+.ornament,.ornament span{display:flex;justify-content:center;align-items:center;gap:14px}
+.ornament::before,.ornament::after{content:"";width:clamp(28px,6vw,78px);height:1px;background:linear-gradient(90deg,transparent,#c59252)}
+.ornament::after{transform:rotate(180deg)}
+.ornament span::before,.ornament span::after{content:"✦";font-size:.53em;color:#bf762c}
+.roadmap{margin-top:22px;background:#fffcf7;overflow:hidden;border-radius:18px;border:1px solid #e7d5be;box-shadow:0 8px 30px #6636080a}
+.roadmap table{width:100%;border-spacing:0;table-layout:fixed;text-align:left;line-height:1.55;font-size:clamp(15px,1.12vw,17px)}
+.roadmap :is(th,td){padding:13px 12px;text-wrap:pretty}
+.roadmap thead th{padding-block:11px;background:#492a18;color:#ffebcd;font-size:16px;font-weight:600;letter-spacing:.12em}
+.roadmap th:first-child{width:10%;padding-left:32px;white-space:nowrap}
+.roadmap th:nth-child(2){width:8%}
+.roadmap th:nth-child(3){width:17%}
+.roadmap th:nth-child(4){width:31%}
+.roadmap tr>:last-child{padding-right:22px}
+.roadmap tbody tr+tr>*{border-top:1px solid #eee0cf}
+.roadmap tbody th{position:relative;font-size:.96em;font-weight:600;color:#875329}
+.roadmap tbody th::before{content:"";position:absolute;left:12px;top:calc(50% - 4px);width:8px;height:8px;background:#be752c;border:2px solid #fff9f0;border-radius:50%;box-shadow:0 0 0 1px #c58542;z-index:1}
+.roadmap tbody th::after{content:"";position:absolute;left:15.5px;inset-block:-1px;background:#e0bd94;width:1px}
+.roadmap tbody tr:first-child th::after{top:50%}
+.roadmap tbody tr:last-child th::after{bottom:50%}
+.roadmap td:nth-child(2) span{display:inline-block;padding:3px 11px;border-radius:6px;background:#f8e5c7;color:#844414;font-size:15px;white-space:nowrap;font-weight:600}
+.roadmap td:nth-child(3){font-weight:700;font-size:1.05em}
+.roadmap td[data-label]{color:#543927}
+.roadmap td:last-child{color:#754e30}
+.roadmap tbody tr:nth-child(even){background:#fcf6ee}
+.roadmap tbody tr:hover{background:#fbedd7}
+@media(max-width:1100px){
+ .roadmap :is(th,td){padding-inline:7px}
+ .roadmap th:first-child{width:11%}
+ .roadmap th:nth-child(3){width:18%}
+ .roadmap th:nth-child(4){width:30%}
+ .roadmap td:nth-child(2) span{padding-inline:8px}
 }
-@media(max-width:760px){#view[data-panel=route]{padding-bottom:105px}}
-@container (max-width:740px){
-.scraps{grid-template-columns:1fr;gap:11cqw;margin-top:9cqw}
-.cover{height:45cqw}.words{top:7cqw}.boy{width:40%;left:2%;top:3cqw}.words p{font-size:2.55cqw;letter-spacing:0}
-.scraps .milestone{padding:7cqw 0 4cqw 5cqw;min-height:39cqw}
-.slip{font-size:4.5cqw;top:-4.5cqw;padding-right:7cqw}.slip b{width:11cqw;height:11cqw;font-size:7cqw}
-.scraps strong{font-size:5cqw}.todo{font-size:3.68cqw;gap:1cqw}.todo i{font-size:4cqw}
-.scraps .badge,.scraps .milestone:not(:hover):not(:focus-visible) .badge.unstarted{font-size:3.6cqw;margin-top:2.5cqw}
-.tape{width:17cqw;height:6cqw;top:-3cqw}.sketch{width:13cqw}.sign{font-size:4cqw}
-.finish{font-size:3.6cqw;margin:12cqw 1cqw 6cqw;padding:5cqw 0}
+@media(max-width:930px){
+ .roadmap{margin-top:18px;border:none;border-radius:0;background:none;box-shadow:none;overflow:visible}
+ .roadmap table{display:block;font-size:15px}
+ .roadmap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .roadmap tbody{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .roadmap tbody tr{display:grid;grid-template-columns:auto auto 1fr;align-content:start;align-items:baseline;gap:9px 10px;padding:18px;border-radius:14px;border:1px solid #e9d6bc;background:#fffcf7}
+ .roadmap tbody tr:nth-child(even),.roadmap tbody tr:hover{background:#fffcf7}
+ .roadmap tbody tr+tr>*{border-top:none}
+ .roadmap tr>:is(th,td):nth-child(n){padding:0;width:auto}
+ .roadmap tbody th::before,.roadmap tbody th::after{display:none}
+ .roadmap td:nth-child(2) span{font-size:14px}
+ .roadmap td:nth-child(3){grid-column:1/-1;font-size:19px}
+ .roadmap td[data-label]{position:relative;grid-column:1/-1;text-wrap:balance}
+ .roadmap tr>td[data-label]:nth-child(n){padding-left:40px}
+ .roadmap td[data-label] span{display:inline-block;max-width:100%;text-wrap:pretty}
+ .roadmap td[data-label]::before{position:absolute;left:0;top:1px;content:attr(data-label);font-size:14px;font-weight:600;color:#955220}
+}
+@media(max-width:660px){
+ .roadmap tbody{grid-template-columns:1fr}
+}
+.block,.people{padding-block:clamp(50px,5vw,80px)}
+#courses,.people{background:#f3e9da}
+.section-title{display:flex;gap:18px;justify-content:space-between;align-items:center;margin-bottom:28px}
+.section-title p{color:var(--sub);font-size:17px;line-height:1.7;margin-top:10px}
+.section-title .secondary{background:#fffbf3;border:1px solid #ddbf9e}
+.section-title .secondary:hover{background:white}
+.st-body{--st-line:var(--line);--st-primary:var(--coffee);--st-base:var(--ink)}
+#outline{max-width:none}
+#outline .tuition-heading{background:#492b1a;color:#ffefda;font-size:16px}
+#outline .tuition-topic{align-items:center;gap:11px}
+.tuition-topic img{width:48px;height:48px;object-fit:contain}
+.tuition-topic b{font-size:17px}
+@container pricing (min-width:736px) and (max-width:910px){#outline .tuition-topic{gap:6px}.tuition-topic img{width:33px;height:33px}.tuition-topic b{font-size:16px}}
+.people>.wrap{display:grid;grid-template-columns:2.4fr 1fr;gap:48px;align-items:start}
+.people h2{margin-bottom:24px}
+#mentor,#consult{scroll-margin-top:22px}
+#bio .profile,#contact .contact{padding:0;margin:0;gap:4%}
+#bio .profile-photo{width:30%}
+#contact .contact{flex-direction:column;align-items:flex-start;text-align:left;gap:13px}
+#contact .qr{width:min(180px,100%);background:#fff;border-radius:15px}
+#contact p{margin-top:4px}
+.qr img{aspect-ratio:1;object-fit:contain}
+#ticket{margin-top:32px}
+footer{background:var(--night);color:#ffe2bb}
+footer .wrap{min-height:78px}
+footer a{gap:6px}
+#detail .dtop{justify-content:space-between}
+#detail .dcontent{background:#fffdf8}
+.project-info strong{margin-top:auto}
+.project-info span,.profile p,.contact p,.tuition-table li{text-wrap:pretty}
+.project:nth-child(2)>img{object-position:15% top}
+.profile .role span{white-space:nowrap}
+#bio .secondary,#contact .secondary{background:#fff9f0;border:1px solid #e0c6a7}
+#bio .secondary:hover,#contact .secondary:hover{background:white}
+#contact .qr:hover{box-shadow:0 4px 18px #81482222}
+@media(min-width:1051px){
+ .projects{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .project{grid-column:span 3}
+ .project:nth-child(-n+3){grid-column:span 4}
+}
+@media(max-width:1150px){
+ .wrap{width:92%}
+ .brand{font-size:17px;gap:7px}
+ nav{font-size:15px;gap:1.85vw}
+ .bar .consult{padding:8px 12px}
+ .people>.wrap{gap:30px}
+ .formats{font-size:14px}
+ .formats span+span::before{margin:0 5px 0 13px}
+}
+@media(min-width:1051px) and (max-height:820px){
+ html{--bar:64px}
+ .hero{min-height:284px}
+ .pitch{padding:15px 0 26px}
+ h1{font-size:clamp(54px,7.5vh,62px)}
+ .formats{margin:9px 0 15px}
+ #route{padding-block:20px 30px}
+ #route h2{font-size:29px}
+ .roadmap{margin-top:16px}
+ .roadmap :is(th,td){padding-block:9px}
+}
+@media(min-width:1180px) and (max-height:760px){
+ html{--bar:60px}
+ .hero{min-height:260px}
+ .pitch{padding:12px 0 23px}
+ .formats{margin:7px 0 12px}
+ .hero-actions a{min-height:42px}
+ #route{padding-top:15px}
+ .roadmap{margin-top:12px}
+ .roadmap :is(th,td){padding-block:7px}
+ .roadmap thead th{padding-block:9px}
+}
+@media(max-width:1050px){
+ .projects{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .art img{max-height:38vw}
+ .art .girl{max-height:34vw}
+ .intro span{display:block}
+ .art img,.art .girl{bottom:12%}
+ .hero-actions a{padding:0 18px;font-size:16px}
+ #bio .profile{align-items:flex-start}
+}
+@media(max-width:930px){
+ html{--bar:64px}
+ .bar{gap:12px}
+ .bar .consult{margin-left:auto}
+ #menu{display:grid;place-content:center;min-width:38px;height:44px}
+ #menu svg{width:24px;height:24px}
+ nav{position:absolute;top:100%;left:0;right:0;background:var(--night);height:auto;display:none;grid-template-columns:repeat(2,1fr);gap:0;padding:8px 4% 22px;box-shadow:0 15px 25px #14050024}
+ nav a{padding:14px 18px;text-align:center}
+ nav a[aria-current]::after{display:none}
+ nav.open{display:grid}
+ h1{font-size:6.35vw}
+ .formats{flex-wrap:wrap;gap:9px 0}
+ .formats span{gap:5px}
+ .formats span+span::before{margin:0 5px 0 9px}
+ .hero-actions{gap:10px}
+ .hero-actions a{gap:7px;padding:0 12px}
+ .people>.wrap{grid-template-columns:1fr}
+ #contact .contact{flex-direction:row;align-items:center;gap:24px}
 }
 
-.cover .boy{width:35%;height:99%;left:5%;top:1%;object-fit:contain;mask-image:none;filter:drop-shadow(0 0 1.6cqw #ffbf703d) drop-shadow(0 .5cqw .45cqw #0b0403aa)}
-.cover:before{content:"";position:absolute;left:9%;bottom:-1%;width:26%;height:5%;background:radial-gradient(ellipse,#eba05860,transparent 68%);z-index:-2}
-.portrait img:not(.girl){width:127%;left:49%;top:-2%}
-@container(max-width:740px){.cover .boy{width:39%;left:1%;top:2%;height:97%}}
+@media(max-width:760px){
+ .wrap{width:90%}
+ .bar{gap:6px}
+ .brand{font-size:16px}
+ .brand img{width:34px;height:34px}
+ .bar .consult{font-size:13px;padding:7px 11px;gap:5px}
+ .bar .consult svg{width:16px;height:16px}
+ .hero{display:block;text-align:center}
+ .pitch{padding:22px 0 0}
+ .kicker,.formats,.hero-actions{justify-content:center}
+ .kicker{font-size:14px;gap:8px}
+ .kicker::after{content:"✦";width:auto;height:auto;background:none;font-size:1.34em}
+ h1{margin:.18em auto .36em;font-size:clamp(39px,12.2vw,62px)}
+ .intro{font-size:16px;text-wrap:balance;max-width:28em;margin:auto;line-height:1.65}
+ .formats{font-size:13px;margin:14px 0 20px}
+ .formats svg{width:16px}
+ .hero-actions a{min-height:45px;border-radius:9px;font-size:15px;padding:0 15px}
+ .art{height:clamp(185px,53vw,270px);max-width:450px;margin:8px auto 0}
+ .art .girl,.art img{max-height:none;bottom:6%}
+ .art .boy{left:7%}
+ .art .girl{left:36%}
+ .celestial{left:-9%;width:118%}
+ #home::after{height:13px}
+ h2{font-size:26px}
+ .ornament,.ornament span{gap:10px}
+ #route{padding-block:28px 22px}
+ .block,.people{padding-block:36px}
+ .section-title{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:18px}
+ .section-title p{font-size:15px}
+ .section-title .secondary{padding:8px 14px;font-size:14px}
+ .tuition-topic img{width:36px;height:36px}
+ #outline .tuition-topic{gap:8px}
+ .project-info{padding:16px 17px}
+ .project-info span{font-size:15px}
+ #contact .contact{gap:16px}
+ #contact .qr{width:34%}
+ .people h2{margin-bottom:15px}
+ #detail .dcontent{padding:18px}
+ .dtop{padding:12px 17px}
+ .dtop h2{font-size:18px}
+ footer .wrap{font-size:14px;min-height:66px}
+}
+@media(max-width:580px){
+ .projects{grid-template-columns:1fr;gap:18px}
+ #bio .profile{display:block}
+ #bio .profile-photo{float:right;margin:0 0 12px 10px}
+ #bio .profile-body>p:not(.role){clear:both;padding-top:10px}
+ .stats{clear:both}
+ .profile .role{font-size:15px}
+ .stats span{font-size:13px}
+ .st-map-head{padding:8px;gap:3px}
+ .st-map-head button{padding:0 6px}
+ .st-map-head strong{font-size:14px}
+}
+@media(max-width:375px){
+ .brand{font-size:14px;gap:4px}
+ .brand img{width:28px;height:28px}
+ .bar .consult svg,.formats svg{display:none}
+ .hero-actions a{font-size:14px;padding:0 9px}
+ #contact .contact{flex-direction:column;align-items:flex-start}
+ #contact .qr{width:155px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute;pointer-events:none;overflow:hidden" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
- <filter id="espresso" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.01176 0.01961 0.02745 0.04314 0.06275 0.08627 0.11373 0.14510 0.18824 0.25882 0.34902 0.46667 0.64706 0.84706 0.94510 0.96471 1.00000"/>
-<feFuncG type="table" tableValues="0.00784 0.01176 0.01961 0.03137 0.04314 0.05490 0.07059 0.09020 0.12549 0.15686 0.22353 0.31765 0.47843 0.70196 0.87843 0.91765 0.96078"/>
-<feFuncB type="table" tableValues="0.00784 0.01176 0.01961 0.02745 0.03529 0.04314 0.05098 0.06275 0.08235 0.10196 0.14118 0.21176 0.33725 0.57255 0.80392 0.86275 0.89020"/>
-</feComponentTransfer></filter>
- <filter id="copper" color-interpolation-filters="sRGB">
- <feColorMatrix in="SourceGraphic" result="mask" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.8 0 3.8 0 .08"/>
- <feColorMatrix in="SourceGraphic" type="saturate" values="1"/><feColorMatrix type="matrix" values=".21 .62 .17 0 0 .21 .62 .17 0 0 .21 .62 .17 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1294 0.1961 0.3294 0.4667 0.6627 0.7961 0.9294 0.9843 1.0000"/>
-<feFuncG type="table" tableValues="0.0706 0.0980 0.1569 0.2627 0.3765 0.5373 0.7176 0.8471 0.9686"/>
-<feFuncB type="table" tableValues="0.0431 0.0353 0.0706 0.1216 0.1922 0.3137 0.4667 0.6784 0.8941"/>
-</feComponentTransfer>
- <feComposite in2="mask" operator="in" result="warm"/>
- <feComposite in="SourceGraphic" in2="mask" operator="out" result="original"/>
- <feComposite in="warm" in2="original" operator="arithmetic" k2="1" k3="1"/>
- </filter>
-</defs></svg>
-<a href="#view" class="skip">跳到当前内容</a>
-<aside class="rail" aria-label="学院侧栏">
- <button class="brand" type="button" data-home aria-label="J先生 AI 魔法学院，返回首页">
-   <img class="logo" width="46" height="46" alt="" aria-hidden="true" src="media/55d0ded9282f5899.svg"><span class="wordmark">J先生 <strong>AI 魔法学院</strong></span>
- </button>
- <div class="rail-tools"><span>功能导航</span><button id="fold" aria-label="收起导航" title="收起导航" aria-expanded="true"></button></div>
- <nav id="nav" aria-label="学院功能导航"></nav>
- <div class="rail-end">
-   <button class="back" data-top title="回到顶部" aria-label="回到顶部"><i data-icon="chevrons-up" data-size="18"></i><span>回到顶部</span></button>
-   <button class="progress-link" data-go="courses" aria-label="查看课时进度">
-     <span class="progress-label"><i data-icon="book-open" data-size="18"></i>本期学习</span>
-     <span class="progress-number"><b id="progress-count">0</b> / 12 课时</span>
-     <progress id="progress-bar" value="0" max="12"></progress>
-   </button>
+<a href="#courses" class="skip">跳到课程大纲</a>
+<header class="masthead">
+ <div class="wrap bar">
+  <a class="brand" href="#home"><img width="40" height="40" alt="" src="media/55d0ded9282f5899.svg">J先生 AI 魔法学院</a>
+  <nav id="nav" aria-label="课程导航">
+   <a href="#home" aria-current="location">课程首页</a>
+   <a href="#route">六周路线</a>
+   <a href="#courses">课程大纲</a>
+   <a href="#works">AI 作品</a>
+   <a href="#mentor">讲师介绍</a>
+   <a href="#pricing">课程费用</a>
+  </nav>
+  <a class="consult" href="#consult"><i data-icon="messages-square"></i>微信咨询</a>
+  <button id="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="nav"><i data-icon="menu"></i></button>
  </div>
-</aside>
-<main id="main">
- <section class="hero" aria-label="学院首页">
-   <div class="hero-inner">
-    <button class="mobile-brand" type="button" data-home aria-label="J先生 AI 魔法学院，返回首页"><img class="logo" width="46" height="46" alt="" aria-hidden="true" src="media/55d0ded9282f5899.svg"><span>J先生 AI 魔法学院</span></button>
-    <button class="swap" id="swap" type="button" title="切换学习伙伴"><i data-icon="arrow-right-left" data-size="17"></i>切换伙伴</button>
-    <div class="pitch">
-      <div class="eyebrow"><i data-icon="sparkle" data-size="22"></i>6周 AI集训营</div>
-      <h1>从<span class="zero">0</span>基础<br>到<em>超级个体</em></h1>
-      <div class="rotor-controls" role="group" aria-label="功能轮播">
-        <button id="prev" aria-label="上一个功能" title="上一个功能"><i data-icon="chevron-left" data-size="21"></i></button>
-        <span class="rotor-index"><b id="number">01</b> / <span id="total-tabs">07</span></span>
-        <button title="查看下方内容" id="current">成长路线</button>
-        <button id="next" aria-label="下一个功能" title="下一个功能"><i data-icon="chevron-right" data-size="21"></i></button>
-        <button id="auto" aria-label="自动轮播" title="自动轮播" aria-pressed="false"><i data-icon="play" data-size="15"></i></button>
-      </div>
-    </div>
-    <div id="orbit" class="orbit" role="group" aria-label="功能转盘，可拖动或用左右方向键切换">
-     <div class="ring" aria-hidden="true">
-       <div class="portrait"><img id="partner" draggable="false" alt=""></div>
-     </div>
-     <div class="ellipse" aria-hidden="true"></div>
-     <div id="bubbles"></div>
+</header>
+<main>
+ <section id="home" aria-labelledby="camp-name">
+  <div class="hero wrap">
+   <div class="pitch">
+    <p class="kicker"><span aria-hidden="true">✦</span> 从 0 基础到超级个体</p>
+    <h1 id="camp-name"><em>6 周</em> AI 集训营<svg aria-hidden="true" viewBox="0 0 240 20" preserveAspectRatio="none"><path d="M1 16 Q65 -4 237 5 Q129 4 4 19Z M23 19 Q138 0 239 9 L196 9 Q109 9 23 19Z"/></svg></h1>
+    <p class="intro">从掌握 AI 交流技巧，到发布个人作品，<span>再到搭建一人公司。</span></p>
+    <div class="formats"><span><i data-icon="book-open"></i>6 课 · 12 课时</span><span><i data-icon="laptop"></i>线上自学</span><span><i data-icon="presentation"></i>线下实践</span></div>
+    <div class="hero-actions">
+     <a class="gold" href="#route">查看六周路线 <i data-icon="arrow-right"></i></a>
+     <a href="#works"><i data-icon="images"></i> 浏览 AI 作品</a>
     </div>
    </div>
+   <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 600 420" class="celestial" fill="none" stroke="currentColor">
+     <defs>
+      <path id="spark" d="M0 -17 Q1 -2 13 0 Q1 2 0 17 Q-1 2 -13 0 Q-1 -2 0 -17Z" fill="currentColor" stroke="none"/>
+      <linearGradient id="orbit"><stop stop-color="#ffcb77" stop-opacity=".1"/><stop offset=".25" stop-color="#ffc577"/><stop offset=".7" stop-color="#ffe5aa"/><stop offset="1" stop-color="#ffba57" stop-opacity=".25"/></linearGradient>
+     </defs>
+     <g transform="translate(309 210)" stroke-width=".8">
+      <circle r="184" stroke-dasharray="1 8" stroke-width="2" opacity=".66"/>
+      <circle r="173" opacity=".54"/><circle r="167" stroke-dasharray="60 5 2 5" opacity=".65"/>
+      <circle r="154" stroke-width="7" stroke-dasharray=".9 5.14" opacity=".47"/>
+      <path d="M0 -190 155 90 -155 90Z M0 190 155 -90 -155 -90Z" opacity=".28"/>
+      <ellipse rx="281" ry="79" transform="rotate(-16)" stroke="url(#orbit)" stroke-width="1.6"/>
+      <ellipse rx="255" ry="103" transform="rotate(21)" stroke-dasharray="3 6" opacity=".6"/>
+     </g>
+     <g fill="currentColor" stroke="none"><circle cx="73" cy="247" r="3"/><circle cx="452" cy="86" r="3"/><circle cx="531" cy="286" r="2"/><circle cx="117" cy="163" r="2"/></g>
+     <use href="#spark" transform="translate(90 127) scale(.96)"/><use href="#spark" transform="translate(117 109) scale(.42)"/>
+     <use href="#spark" transform="translate(487 67) scale(.68)"/><use href="#spark" transform="translate(554 158) scale(1.22)"/>
+     <use href="#spark" transform="translate(521 331) scale(.72)"/><use href="#spark" transform="translate(143 309) scale(.76)"/>
+     <use href="#spark" transform="translate(34 274) scale(.4)"/><use href="#spark" transform="translate(203 45) scale(.48)"/>
+    </svg>
+    <img class="girl" data-art="relief/camp-girl.webp" alt="" fetchpriority="high">
+    <img class="boy" data-art="relief/camp-boy-smile.webp" alt="" fetchpriority="high">
+    <div class="magic-dust"></div>
+   </div>
+  </div>
  </section>
- <section id="view" aria-labelledby="title" tabindex="-1">
-   <header class="view-head">
-    <h2><span class="flourish"><i data-icon="sparkle" data-size="17"></i></span><span id="title" aria-live="polite">成长路线</span><span class="flourish"><i data-icon="sparkle" data-size="17"></i></span></h2>
-    <p id="tagline"></p>
-   </header>
-   <div id="content"></div>
+ <section id="route" class="wrap" aria-labelledby="route-heading">
+  <h2 id="route-heading" class="ornament"><span>六周成长路线</span></h2>
+  <div class="roadmap">
+   <table aria-labelledby="route-heading">
+    <thead><tr><th scope="col">时间</th><th scope="col">阶段</th><th scope="col">主题</th><th scope="col">内容</th><th scope="col">案例</th></tr></thead>
+    <tbody>
+     <tr>
+      <th scope="row">第一周</th><td><span>入局</span></td><td>提升核心认知</td>
+      <td data-label="内容"><span>精通 10 大 AI 专业术语，</span><span>掌握与 AI 交流技巧</span></td>
+      <td data-label="案例">LLM、Prompt、MCP 等</td>
+     </tr>
+     <tr>
+      <th scope="row">第二周</th><td><span>利器</span></td><td>主流工具使用</td>
+      <td data-label="内容"><span>寻找适合自己的</span><span>大模型与智能体（Agent）</span></td>
+      <td data-label="案例">DeepSeek / Workbuddy / Codex 等</td>
+     </tr>
+     <tr>
+      <th scope="row">第三周</th><td><span>成品</span></td><td>AI 作品发布</td>
+      <td data-label="内容">熟练运用 AI 工具打造 AI 产品</td>
+      <td data-label="案例"><span>AI 绘图 / AI 高级 PPT 制作</span> / <span>AI 个性化简历</span></td>
+     </tr>
+     <tr>
+      <th scope="row">第四周</th><td><span>立户</span></td><td>变身超级个体</td>
+      <td data-label="内容">上线个人品牌，打造个性自我</td>
+      <td data-label="案例">个人网站 / 个人小程序的搭建与发布</td>
+     </tr>
+     <tr>
+      <th scope="row">第五周</th><td><span>破圈</span></td><td>实现产品变现</td>
+      <td data-label="内容">打造可变现的 AI 产品</td>
+      <td data-label="案例">AI 智能看板 / AI 工作流 / AI 工作站</td>
+     </tr>
+     <tr>
+      <th scope="row">第六周</th><td><span>蜕变</span></td><td>创建 OPC 一人公司</td>
+      <td data-label="内容">一人公司的搭建与部署</td>
+      <td data-label="案例"><span>云端与本地部署</span> / <span>组织架构设定</span> / <span>角色与身份设定</span></td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+ <section id="courses" class="block" aria-labelledby="syllabus">
+  <div class="wrap st-body">
+   <div class="section-title">
+    <div><h2 id="syllabus">课程大纲</h2><p>每课包含 1 课时线上自学和 1 课时线下实践。</p></div>
+    <button class="secondary" id="map" aria-haspopup="dialog"><i data-icon="network"></i>查看思维脑图</button>
+   </div>
+   <div class="price-wrap" id="outline"></div>
+  </div>
+ </section>
+ <section id="works" class="wrap block" aria-labelledby="gallery-title">
+  <div class="section-title"><div><h2 id="gallery-title">AI 作品展</h2><p>从旅行相册到智能看板，看看 AI 能为日常生活做些什么。</p></div></div>
+  <div class="projects" id="gallery"></div>
+ </section>
+ <div class="people">
+  <div class="wrap">
+   <section id="mentor" aria-labelledby="bio-title"><h2 id="bio-title">讲师介绍</h2><div id="bio"></div></section>
+   <section id="consult" aria-labelledby="consult-title"><h2 id="consult-title">微信咨询</h2><div id="contact"></div></section>
+  </div>
+ </div>
+ <section id="pricing" class="wrap block" aria-labelledby="fee-title">
+  <h2 class="ornament" id="fee-title"><span>课程费用</span></h2>
+  <div id="ticket"></div>
  </section>
 </main>
+<footer><div class="wrap"><span>J先生 AI 魔法学院</span><a href="#home">回到顶部 <i data-icon="chevrons-up"></i></a></div></footer>
 <dialog id="detail" aria-labelledby="detail-title"><div class="detail-inside"></div></dialog>
-<div class="toast" role="status" id="toast"></div>
-<noscript>请在浏览器中启用 JavaScript 后体验交互功能。</noscript>
+<noscript>请在浏览器中启用 JavaScript 后查看完整课程信息。</noscript>
 <!-- ISC License
 
 Copyright (c) 2026 Lucide Icons and Contributors
@@ -816,37 +622,8 @@ const resources={"nav.png":"media/50deef40c2191200.webp","stage.png":"media/282d
 const asset=name=>resources[name];
 const symbols={"check":"<path d=\"M20 6 9 17l-5-5\"/>","network":"<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\"/><path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\"/><path d=\"M12 12V8\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","bot":"<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>","code-xml":"<path d=\"m18 16 4-4-4-4\"/><path d=\"m6 8-4 4 4 4\"/><path d=\"m14.5 4-5 16\"/>","scan-search":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"m16 16-1.9-1.9\"/>","git-branch":"<path d=\"M15 6a9 9 0 0 0-9 9V3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","cloud-upload":"<path d=\"M12 13v8\"/><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"m8 17 4-4 4 4\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","panel-left-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>","route":"<circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/>","map-pinned":"<path d=\"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M8.714 14h-3.71a1 1 0 0 0-.948.683l-2.004 6A1 1 0 0 0 3 22h18a1 1 0 0 0 .948-1.316l-2-6a1 1 0 0 0-.949-.684h-3.712\"/>","chart-no-axes-column-increasing":"<path d=\"M5 21v-6\"/><path d=\"M12 21V9\"/><path d=\"M19 21V3\"/>","calendar-check-2":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><path d=\"M21 14V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8\"/><path d=\"M3 10h18\"/><path d=\"m16 20 2 2 4-4\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","images":"<path d=\"m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16\"/><path d=\"M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2\"/><circle cx=\"13\" cy=\"7\" r=\"1\" fill=\"currentColor\"/><rect x=\"8\" y=\"2\" width=\"14\" height=\"14\" rx=\"2\"/>","messages-square":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","arrow-right-left":"<path d=\"m16 3 4 4-4 4\"/><path d=\"M20 7H4\"/><path d=\"m8 21-4-4 4-4\"/><path d=\"M4 17h16\"/>","chevrons-up":"<path d=\"m17 11-5-5-5 5\"/><path d=\"m17 18-5-5-5 5\"/>","sparkle":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","user-round-pen":"<path d=\"M2 21a8 8 0 0 1 10.821-7.487\"/><path d=\"M21.378 16.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","folder":"<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>","heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","move-horizontal":"<path d=\"m18 8 4 4-4 4\"/><path d=\"M2 12h20\"/><path d=\"m6 8-4 4 4 4\"/>","mouse":"<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"7\"/><path d=\"M12 6v4\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","rows-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M21 9H3\"/><path d=\"M21 15H3\"/>","clock-3":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","list-filter":"<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>","clipboard-check":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","message-circle-more":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/><path d=\"M8 12h.01\"/><path d=\"M12 12h.01\"/><path d=\"M16 12h.01\"/>","badge-check":"<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m9 12 2 2 4-4\"/>","rocket":"<path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/><path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\"/><path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","circle-play":"<path d=\"M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","book-marked":"<path d=\"M10 2v8l3-3 3 3V2\"/><path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","book-open-text":"<path d=\"M12 7v14\"/><path d=\"M16 12h2\"/><path d=\"M16 8h2\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/><path d=\"M6 12h2\"/><path d=\"M6 8h2\"/>","presentation":"<path d=\"M2 3h20\"/><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/><path d=\"m7 21 5-5 5 5\"/>","laptop":"<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\"/><path d=\"M20.054 15.987H3.946\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","ticket":"<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2\"/><path d=\"M13 17v2\"/><path d=\"M13 11v2\"/>","users-round":"<path d=\"M18 21a8 8 0 0 0-16 0\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\"/>","notepad-text":"<path d=\"M8 2v4\"/><path d=\"M12 2v4\"/><path d=\"M16 2v4\"/><rect width=\"16\" height=\"18\" x=\"4\" y=\"4\" rx=\"2\"/><path d=\"M8 10h6\"/><path d=\"M8 14h8\"/><path d=\"M8 18h5\"/>","clipboard-copy":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v4\"/><path d=\"M21 14H11\"/><path d=\"m15 10-4 4 4 4\"/>","user-round-plus":"<path d=\"M2 21a8 8 0 0 1 13.292-6\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M19 16v6\"/><path d=\"M22 19h-6\"/>","minus":"<path d=\"M5 12h14\"/>","receipt-text":"<path d=\"M13 16H8\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>"};
 const icon=(name,size=20)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symbols[name]||''}</svg>`;
-function artworkCrop([left, top, width, height]) {
-  return `left:${-left / width * 100}%;top:${-top / height * 100}%;width:${1024 / width * 100}%;height:${1536 / height * 100}%;`;
-}
 
 const academy = {
-  storageKey: 'j-ai-academy-demo-v1',
-  introDuration: 3670,
-  routeSlogan: '时间看得见，你的每一次进化。',
-  milestones: [
-    { id: 'blade', name: '利器', description: '精通AI术语，了解主流工具' },
-    { id: 'creation', name: '成品', description: '交付第一件AI作品，从“使用者”晋升为“创造者”；' },
-    { id: 'home', name: '立户', description: '打造个人项目，上线个人网站' },
-    { id: 'film', name: '破圈', description: 'AI制作自媒体视频，打造个人品牌；' },
-    { id: 'workflow', name: '蜕变', description: '构建AI工作流，搭建AI工作站，成为超级个体' },
-    { id: 'sail', name: '启航', description: '跑通商业闭环，成立AI一人公司。' },
-  ].map((stage, index) => ({ ...stage, week: `第${index+1}周`, title: `第${index+1}周｜${stage.name}` })),
-  tabs: [
-    { id: 'route', label: '成长路线', crop: artworkCrop([250, 1337, 60, 54]), dockLabel: '路线' },
-    { id: 'courses', label: '课程介绍', crop: artworkCrop([411, 1337, 60, 54]), dockLabel: '课程' },
-    { id: 'harvest', label: '收获打卡', crop: artworkCrop([720, 1337, 60, 54]) },
-    { id: 'mentor', label: '认识J先生', crop: artworkCrop([210, 999, 134, 108]) },
-    { id: 'works', label: 'AI作品', crop: artworkCrop([566, 1337, 60, 54]), dockLabel: '作品' },
-    { id: 'pricing', label: '课程报价', dockLabel: '报价' },
-    { id: 'consult', label: '免费交流', crop: artworkCrop([301, 193, 31, 25]) },
-  ],
-  dialTicks: Array.from({ length: 56 }, (_, index) => index * 360 / 56),
-  artwork: {
-    file: 'academy-reference.webp',
-    hero: artworkCrop([446, 212, 406, 447]),
-    badge: artworkCrop([301, 193, 31, 25]),
-  },
   mentor: {
     name: 'J先生',
     role: 'J先生AI魔法学院创始人',
@@ -885,8 +662,8 @@ const academy = {
     { id: 'stocks', title: 'AI智能看板', online: '搭建AI智能看板', practice: '打造自己的AI工作站' },
     { id: 'recap', title: '总结与展望', online: '回顾总结并了解AI最新趋势', practice: '用AI做自媒体营销' },
   ].map((course, index) => ({
-    ...course, start: index * 2, end: index * 2 + 2,
-    period: `第${index + 1}课`,
+    ...course,
+    period: `第 ${index + 1} 课`,
   })),
 };
 
@@ -894,276 +671,10 @@ academy.lessons = academy.courses.flatMap(course => [
   ['线上自学', course.online], ['线下实践', course.practice],
 ]);
 
-  const harvestGroups = [
-    {
-      id: 'concepts', title: '核心概念', pendingLabel: '待掌握', doneLabel: '已掌握',
-      items: [
-        { id: 'llm', label: 'LLM（大语言模型）' },
-        { id: 'agent', label: 'Agent（智能体）' },
-        { id: 'context', label: 'Context（上下文）' },
-        { id: 'token', label: 'Token（词元）' },
-        { id: 'prompt', label: 'Prompt（提示词）' },
-        { id: 'skills', label: 'Skills（技能）' },
-        { id: 'mcp', label: 'MCP（模型上下文协议）' },
-        { id: 'api', label: 'API（应用程序接口）' },
-        { id: 'harness', label: 'Harness（智能体运行框架）' },
-        { id: 'cli', label: 'CLI（命令行界面）' },
-      ],
-    },
-    {
-      id: 'tools', title: '主流工具', pendingLabel: '待了解', doneLabel: '已了解',
-      items: [
-        { id: 'doubao', label: '豆包' },
-        { id: 'deepseek', label: 'DeepSeek' },
-        { id: 'kimi', label: 'Kimi' },
-        { id: 'minimax', label: 'MiniMax' },
-        { id: 'chatgpt', label: 'ChatGPT' },
-        { id: 'claude', label: 'Claude' },
-        { id: 'gemini', label: 'Gemini' },
-      ],
-    },
-    {
-      id: 'agents', title: 'Agent', pendingLabel: '待学会', doneLabel: '已学会',
-      items: [
-        { id: 'workbuddy', label: 'WorkBuddy' },
-        { id: 'codex', label: 'Codex' },
-      ],
-    },
-    {
-      id: 'products', title: 'AI产品', pendingLabel: '待制作', doneLabel: '已制作',
-      items: [
-        { id: 'resume', label: 'AI 高级简历' },
-        { id: 'slides', label: 'AI 创意 PPT' },
-        { id: 'workstation', label: 'AI 工作流和工作站' },
-        { id: 'website', label: '个人网页' },
-        { id: 'mini-program', label: '小程序' },
-        { id: 'poster', label: 'AI 海报' },
-        { id: 'video', label: 'AI 视频' },
-        { id: 'dashboard', label: '智能看板' },
-        { id: 'tracker', label: '信息自动跟踪' },
-      ],
-    },
-    {
-      id: 'release', title: '发布流程', pendingLabel: '待完成', doneLabel: '已完成',
-      items: [
-        { id: 'github', label: 'GitHub 存档' },
-        { id: 'filing-release', label: '小程序／网页备案与发布' },
-        { id: 'domain', label: '域名申请与管理' },
-      ],
-    },
-  ];
-
-  function harvestProgress(savedIds) {
-    const checked = new Set(Array.isArray(savedIds) ? savedIds : []);
-    const groups = harvestGroups.map(group => {
-      const items = group.items.map(item => ({ ...item, checked: checked.has(item.id) }));
-      return { ...group, items, total: items.length, completed: items.filter(item => item.checked).length };
-    });
-    return {
-      groups,
-      completed: groups.reduce((sum, group) => sum + group.completed, 0),
-      total: groups.reduce((sum, group) => sum + group.total, 0),
-    };
-  }
-
-  function toggleHarvest(savedIds, id) {
-    const checked = new Set(Array.isArray(savedIds) ? savedIds : []);
-    if (harvestGroups.some(group => group.items.some(item => item.id === id)) || routeChecklists.some(section => section.items.some(item => item.id === id))) {
-      if (checked.has(id)) checked.delete(id);
-      else checked.add(id);
-    }
-    return Array.from(checked);
-  }
-
-  const routeChecklists = [
-    {
-      id: 'creation', title: '成品清单', pendingLabel: '待制作', doneLabel: '已制作',
-      items: [
-        ...harvestGroups.find(group => group.id === 'products').items.filter(item => item.id === 'resume' || item.id === 'slides'),
-        { id: 'drawing', label: 'AI 绘图' },
-        { id: 'copywriting', label: 'AI 文案创作' },
-      ],
-    },
-    {
-      id: 'home', title: '立户清单', pendingLabel: '待完成', doneLabel: '已完成',
-      items: [
-        { id: 'site-content', label: '构建网站内容' },
-        { id: 'site-style', label: '提高网站审美' },
-        { id: 'site-deploy', label: '部署个人网站' },
-      ],
-    },
-    {
-      id: 'film', title: '破圈清单', pendingLabel: '待制作', doneLabel: '已制作',
-      items: [
-        { id: 'poster', label: 'AI 海报制作' },
-        { id: 'video', label: 'AI自动生成视频' },
-        { id: 'mini-program', label: 'AI小程序制作' },
-      ],
-    },
-    {
-      id: 'workflow', title: '蜕变清单', pendingLabel: '待制作', doneLabel: '已制作',
-      items: [
-        { id: 'dashboard', label: 'AI智能看板' },
-        { id: 'ai-workflow', label: 'AI工作流' },
-        { id: 'ai-workstation', label: 'AI工作站' },
-      ],
-    },
-    {
-      id: 'sail', title: '启航清单', pendingLabel: '待完成', doneLabel: '已完成',
-      items: [
-        { id: 'opc-cloud', label: 'OPC 云端部署' },
-        { id: 'opc-identity', label: '人物身份设定' },
-        { id: 'opc-organization', label: '组织架构搭建' },
-      ],
-    },
-  ].map(section => ({
-    ...section,
-    items: section.items.map(item => ({ ...item, icon: 'route-icons/' + item.id + '.png' })),
-  }));
-  const bladeSections = [
-    { id: 'concepts', title: 'AI术语' },
-    { id: 'tools', title: '主流工具' },
-  ].map(section => {
-    const { pendingLabel, doneLabel, items } = harvestGroups.find(group => group.id === section.id);
-    return {
-      ...section,
-      pendingLabel,
-      doneLabel,
-      items: items.map(item => ({
-        ...item,
-        icon: (section.id === 'tools' ? 'tool-logos/' : 'route-icons/') + item.id + '.png',
-      })),
-    };
-  });
-
-
-/* Learning progress and check-ins use the source app's two local storage keys. */
 (() => {
-  const cache = new Map();
-  const unsaved = new Set();
-  const key = () => academy.storageKey || 'j-ai-academy-demo-v1';
-  const checkKey = () => key() + '-harvest-v1';
-  let currentGroup = 'concepts';
-  let filter = 'all';
-
-  function read(k) {
-    if (!unsaved.has(k)) {
-      try { cache.set(k, JSON.parse(localStorage.getItem(k))); } catch {}
-    }
-    return cache.get(k);
-  }
-  function save(k, v) {
-    cache.set(k, v);
-    try {
-      localStorage.setItem(k, JSON.stringify(v));
-      unsaved.delete(k);
-    } catch {
-      unsaved.add(k);
-    }
-  }
-  function flip(set, id) {
-    if (set.has(id)) set.delete(id);
-    else set.add(id);
-    return set;
-  }
-  function checked() {
-    const ids = read(checkKey());
-    return new Set(Array.isArray(ids) ? ids : []);
-  }
-  function toggleCheck(id) {
-    const ids = flip(checked(), id);
-    save(checkKey(), [...ids]);
-    return ids.has(id);
-  }
-  window.studyChecks = checked;
-  window.toggleStudyCheck = toggleCheck;
-
-  function courseState() {
-    const stored = read(key());
-    return {
-      ...stored,
-      done: Array.isArray(stored?.done) ? stored.done.filter(n => Number.isInteger(n) && n >= 0 && n < academy.lessons.length) : [],
-      works: Array.isArray(stored?.works) ? stored.works : []
-    };
-  }
-  window.studyDone = () => Array.from(new Set(courseState().done));
-
-  const tick = () => '<span class="st-tick" aria-hidden="true">' + icon('check', 15) + '</span>';
-  const counter = (done, total) => `<strong>${done}</strong><span class="st-slash"> / </span>${total}`;
-  function summary(done, total, coursesDone) {
-    const lesson = coursesDone != null;
-    const pct = Math.round(done / total * 100);
-    return `<div class="st-summary st-surface">
-      <div class="st-scale">
-        <div class="st-numbers" role="status" aria-live="polite" aria-atomic="true">
-          <span>${lesson ? '已完成' : '已打卡'} ${counter(done,total)} ${lesson ? '课时' : '项'}</span>
-          ${lesson ? `<span class="st-week-count">已学完 ${coursesDone} / ${academy.courses.length} 课</span>` : ''}
-          <b>${pct}%</b>
-        </div>
-        <progress aria-label="${lesson ? '课时' : '打卡'}完成进度" value="${done}" max="${total}"></progress>
-      </div>
-      ${lesson ? `<button type="button" class="st-mindmap" data-st-map aria-haspopup="dialog">${icon('network', 18)}查看思维脑图</button>` : ''}
-    </div>${unsaved.has(lesson ? key() : checkKey()) ? '<p class="st-notice" role="status">浏览器暂时无法保存，你的进度只在本次打开期间保留。</p>' : ''}`;
-  }
-
-  function coursesHTML() {
-    const done = new Set(courseState().done);
-    const {courses, lessons} = academy;
-    const progress = courses.map(c => lessons.slice(c.start, c.end).filter((_,i) => done.has(i+c.start)).length);
-    const completeCourses = progress.filter((count,i) => count === courses[i].end-courses[i].start).length;
-    return `${summary(done.size, lessons.length, completeCourses)}
-      <div class="st-courses">${courses.map((course,i) => {
-        const completed = progress[i];
-        const count = course.end-course.start;
-        return `<section class="st-week st-surface" aria-label="${course.period} ${course.title}">
-          <div class="st-course-head">
-            <img alt="" width="60" height="60" src="${asset('relief/course-' + course.id + '.webp')}">
-            <div><div class="st-week-no">${course.period}</div><h3>${course.title}</h3></div>
-            <span class="st-week-state" data-status="${completed === count ? 'complete' : completed ? 'started' : 'pending'}">${completed === count ? '已完成' : completed ? '进行中' : '未开始'}</span>
-          </div>
-          ${lessons.slice(course.start, course.end).map(([title,label],j) => {
-            const n = j+course.start;
-            const on = done.has(n);
-            return `<button type="button" class="st-entry st-lesson" aria-pressed="${on}" aria-label="${course.period} ${title} ${label}，${on ? '取消完成' : '标记完成'}" data-st-lesson="${n}">
-              ${tick()}<span class="st-kind">${title}</span><span class="st-label">${label}</span>
-            </button>`;
-          }).join('')}
-        </section>`;
-      }).join('')}</div>
-    `;
-  }
-
-  function itemArt(groupId, id) {
-    const altIcons = {workbuddy:'bot',codex:'code-xml',tracker:'scan-search',github:'git-branch',domain:'globe','filing-release':'cloud-upload'};
-    if (altIcons[id]) return `<span class="st-line-art">${icon(altIcons[id], 21)}</span>`;
-    const folder = groupId === 'tools' ? 'tool-logos/' : 'route-icons/';
-    const file = ({workstation:'ai-workstation',website:'site-content'})[id] || id;
-    return `<img alt="" width="29" height="29" src="${asset(folder + file + '.png')}">`;
-  }
-  function harvestHTML() {
-    const ids = checked();
-    const groups = harvestGroups.map(g => ({...g, count:g.items.filter(item => ids.has(item.id)).length}));
-    const g = groups.find(g => g.id === currentGroup) || groups[0];
-    const items = g.items.filter(item => filter === 'all' || ids.has(item.id) === (filter === 'done'));
-    return `${summary(groups.reduce((sum,g) => sum + g.count,0),groups.reduce((sum,g) => sum + g.items.length,0))}
-      <section class="st-harvest st-surface">
-        <div class="st-groups" role="group" aria-label="打卡分类">${groups.map(t => `<button type="button" data-st-group="${t.id}" aria-pressed="${g.id === t.id}">
-          ${t.title}<span>${t.count}/${t.items.length}</span></button>`).join('')}</div>
-        <div class="st-filter" role="group" aria-label="按打卡状态筛选">
-          ${[['all','全部'],['pending',g.pendingLabel],['done',g.doneLabel]].map(([id,label]) => `<button type="button" data-st-filter="${id}" aria-pressed="${filter === id}">${label}</button>`).join('')}
-        </div>
-        <div class="st-items" role="group" aria-label="${g.title}">
-          ${items.map(item => {
-            const done = ids.has(item.id);
-            return `<button type="button" class="st-entry st-item" data-st-item="${item.id}" aria-pressed="${done}" aria-label="${item.label}，${done ? '取消打卡' : '打卡'}">
-              ${itemArt(g.id,item.id)}<span class="st-label">${item.label}</span>
-              <span class="st-item-state">${done ? g.doneLabel : g.pendingLabel}</span>${tick()}
-            </button>`;
-          }).join('') || `<div class="st-none" role="status"><span>${filter === 'done' ? '这个分类还没有打卡记录。' : '这个分类的打卡已全部完成。'}</span><button type="button" data-st-all>查看全部</button></div>`}
-        </div>
-      </section>`;
-  }
-
+ 'use strict';
+ function esc(x){const t=document.createElement('span');t.textContent=String(x);return t.innerHTML.replaceAll('"','&quot;').replaceAll("'",'&#39;')}
+ const tuitionCNY = null;
   function openMap(container) {
     const dlg = document.createElement('dialog');
     dlg.className = 'st-dialog';
@@ -1190,344 +701,84 @@ academy.lessons = academy.courses.flatMap(course => [
     });
     dlg.showModal();
   }
-
-  window.renderStudy = function renderStudy(kind, host) {
-    const wrap = document.createElement('div');
-    wrap.className = 'st-body';
-    host.replaceChildren(wrap);
-    function paint(focusSelector) {
-      wrap.innerHTML = kind === 'courses' ? coursesHTML() : harvestHTML();
-      if (focusSelector) {
-        const focus = wrap.querySelector(focusSelector) || wrap.querySelector('[data-st-filter][aria-pressed=true]');
-        focus?.focus({preventScroll:true});
-      }
-    }
-    wrap.addEventListener('click', e => {
-      const button = e.target.closest('button');
-      if (!button || button.closest('.st-dialog')) return;
-      const d = button.dataset;
-      if ('stMap' in d) return openMap(wrap);
-      if ('stLesson' in d) {
-        const state = courseState();
-        state.done = [...flip(new Set(state.done), Number(d.stLesson))];
-        save(key(), state);
-        document.dispatchEvent(new CustomEvent('study-progress', {detail:state.done.length}));
-        return paint(`[data-st-lesson="${d.stLesson}"]`);
-      }
-      if (d.stGroup) {
-        currentGroup = d.stGroup;
-        filter = 'all';
-        return paint(`[data-st-group="${currentGroup}"]`);
-      }
-      if (d.stFilter || 'stAll' in d) {
-        filter = d.stFilter || 'all';
-        return paint(`[data-st-filter="${filter}"]`);
-      }
-      if (d.stItem) {
-        toggleCheck(d.stItem);
-        paint(`[data-st-item="${d.stItem}"]`);
-      }
-    });
-    paint();
-  };
-})();
-
-(() => {
- 'use strict';
- const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
- const el=id=>document.getElementById(id);
- const {tabs,milestones,mentor,projects,consultation}=academy;
- const railIcons=['map-pinned','book-open-text','calendar-check-2','user-round','images','tag','messages-square'];
- const headlines=[academy.routeSlogan,'每课分为线上自学和线下实践，学完即可勾选。','把掌握的概念、用过的工具和做出的作品记下来。','AI 魔法学院创始人','从日常需求出发，看看 AI 能做出什么。','先在线上学方法，再到线下动手做项目。','想了解课程，或聊聊你想做的 AI 项目？'];
- const stages=[['认识AI核心概念','掌握常用AI工具'],['从想法到实践','完成第一件AI作品'],['开发个人项目','上线自己的网站'],['用AI制作视频','打造个人品牌'],['搭建AI工作流','创建个人AI工作站'],['跑通商业闭环','创办AI一人公司']];
- const positions=[13.4,23.1,43.8,53.5,74.2,83.9];
- const pad=n=>String(n).padStart(2,'0');
- const sprite=i=>'<span class="sprite" aria-hidden="true" style="--pos:'+(i%3)*50+'% '+Math.floor(i/3)*100+'%"></span>';
- const tabCount=tabs.length, stepAngle=2*Math.PI/tabCount;
- const mod=n=>(n%tabCount+tabCount)%tabCount;
- const navArtwork={route:0,harvest:2,mentor:3,works:4,consult:5};
- function navSprite(id){
-   if(id==='pricing'||id==='courses')return '<img alt="" draggable="false" class="sprite nav-illustration" src="'+asset('nav/'+id+'.svg')+'">';
-   return sprite(navArtwork[id]);
- }
- el('total-tabs').textContent=pad(tabCount);
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
- const behavior=()=>reduced.matches?'instant':'smooth';
- const body=document.body;
- const view=el('view'), content=el('content'), orbit=el('orbit'), dlg=el('detail');
- let current=0, phase=0,playing=false, anim=0, timer=0, notifyId=0;
- let drag=null, ignoreUntil=0;
- const storage={};
- function localGet(k,fallback){try {const value=localStorage.getItem(k);if(value!=null)return JSON.parse(value)} catch{} return storage[k]??fallback}
- function localSave(k,v){storage[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
- const updateBar=()=>{const n=studyDone().length;el('progress-count').textContent=n;el('progress-bar').value=n};
- document.addEventListener('study-progress',updateBar);
- function notice(msg){clearTimeout(notifyId);el('toast').textContent=msg;el('toast').classList.add('show');notifyId=setTimeout(()=>el('toast').classList.remove('show'),2400)}
- function esc(x){const t=document.createElement('span');t.textContent=String(x);return t.innerHTML.replaceAll('"','&quot;').replaceAll("'",'&#39;')}
- function http(value){try{const u=new URL(value);if(['https:','http:'].includes(u.protocol))return u.href}catch{}return ''}
- ['nav','sky','stage'].forEach(key=>body.style.setProperty('--'+key,'url("'+asset(key+'.png')+'")'));
- $$('[data-icon]').forEach(a=>a.innerHTML=icon(a.dataset.icon,a.dataset.size));
- el('nav').innerHTML=tabs.map((t,i)=>`<button data-nav="${i}" aria-label="${t.label}" title="${t.label}" aria-controls="view">${icon(railIcons[i],21)}<span>${t.label}</span></button>`).join('');
- el('bubbles').innerHTML=tabs.map((t,i)=>`<button class="bubble" data-orbit="${i}" aria-controls="view" aria-label="${t.label}">${navSprite(t.id)}<span class="txt">${t.label}</span></button>`).join('');
- const sideNodes=$$('[data-nav]'), bubbles=$$('.bubble');
- const whoKey='magicj.web.companion';
- let girl=localGet(whoKey,false)===true;
- function setCompanion(){
-   const p=el('partner');p.classList.toggle('girl',girl);
-   p.src=asset('relief/camp-'+(girl?'girl':'boy-smile')+'.webp');
-   el('swap').setAttribute('aria-label','切换伙伴，当前为'+(girl?'女生':'男生'));
- }
- setCompanion();
- el('swap').onclick=()=>{pause();girl=!girl;localSave(whoKey,girl);setCompanion();if(!reduced.matches) el('partner').animate([{opacity:.22,translate:'0 4%'},{opacity:1,translate:'0 0'}],{duration:360,easing:'ease-out'})};
- function fold(set){
-   body.classList.toggle('collapsed',set);
-   const b=el('fold');b.innerHTML=icon(set?'panel-left-open':'panel-left-close',18);
-   b.title=set?'展开导航':'收起导航';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',!set);
- }
- fold(false);el('fold').onclick=()=>fold(!body.classList.contains('collapsed'));
- function draw(p){
-   phase=p;
-   bubbles.forEach((node,i)=>{
-     const a=(i-p)*stepAngle;
-     const c=Math.cos(a);
-     node.style.left=(50-42*c)+'%';
-     node.style.top=(50-45*Math.sin(a))+'%';
-     node.style.transform='translate(-50%, -50%) scale('+(1+Math.pow(Math.max(c,0),6)*.116)+')';
-   });
- }
- function spinTo(target){
-   cancelAnimationFrame(anim);
-   const start=phase;
-   let diff=target-start;
-   diff-=Math.round(diff/tabCount)*tabCount;
-   if(Math.abs(diff)<.001 || reduced.matches) {draw(target);return}
-   const begin=performance.now(),duration=470+Math.abs(diff)*120;
-   function step(time){
-     const t=Math.min(1,Math.max((time-begin)/duration,0));
-     const k=t*t*(3-2*t);
-     draw(start+diff*k);
-     if(t<1)anim=requestAnimationFrame(step);else draw(target);
-   }
-   anim=requestAnimationFrame(step);
- }
- function pause(){
-   clearInterval(timer);
-   if(!playing)return;
-   playing=false;const b=el('auto');b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','自动轮播');b.title='自动轮播';b.innerHTML=icon('play',15);
- }
- function play(){
-   if(playing){pause();return}
-   playing=true;const b=el('auto');
-   b.setAttribute('aria-pressed','true');b.title='暂停轮播';b.setAttribute('aria-label','暂停轮播');b.innerHTML=icon('pause',15);
-   timer=setInterval(()=>{if(!document.hidden)select(current+1,'auto')},5200);
- }
- function select(index,from='control'){
-   if(from!=='auto')pause();
-   index=mod(index);
-   const wasMid=view.getBoundingClientRect().top<40;
-   const changed=current!==index;
-   current=index;
-   sideNodes.forEach((b,i)=>{if(i===index)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-   bubbles.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
-   el('current').textContent=tabs[index].label;
-   el('number').textContent=pad(index+1);
-   spinTo(index);
-   if(changed||from==='init')renderPanel();
-   if(tabs[index].id==='route'&&changed){goTop();return}
-   if((from==='side' && (wasMid||scrollY>100||window.innerHeight-view.getBoundingClientRect().top<160))||from==='content')goToContent();
- }
- function goToContent(){pause();view.scrollIntoView({behavior:behavior(),block:'start'})}
- function goTop(){pause();window.scrollTo({top:0,behavior:behavior()})}
- el('current').onclick=goToContent;
- el('prev').onclick=()=>select(current-1);
- el('next').onclick=()=>select(current+1);
- el('auto').onclick=play;
- $$('[data-home]').forEach(button=>button.onclick=()=>{select(0);goTop()});
- $('[data-top]').onclick=goTop;
- sideNodes.forEach((b,i)=>b.onclick=()=>select(i,'side'));
- bubbles.forEach((b,i)=>b.onclick=e=>{if(e.detail&&performance.now()<ignoreUntil)return;select(i)});
- window.addEventListener('scroll',()=>{
-   body.classList.toggle('scrolled',scrollY>260);
-   if(scrollY>100&&playing)pause();
- },{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
- document.addEventListener('keydown',e=>{
-   if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]'))return;
-   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-    e.preventDefault();
-    const delta=e.key==='ArrowLeft'?-1:1;
-    select(current+delta,scrollY>100?'side':'control');
-    if(e.target.matches('[data-nav]'))sideNodes[current].focus({preventScroll:true});
-    if(e.target.matches('[data-orbit]'))bubbles[current].focus({preventScroll:true});
-   }
- });
- // A shared fractional position keeps all navigation buttons on the ellipse through a drag.
- orbit.addEventListener('pointerdown',e=>{
-   if(e.button!==0||!e.isPrimary)return;
-   pause();
-   const r=orbit.getBoundingClientRect();
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx:r.left+r.width*.5,cy:r.top+r.height*.5,rx:r.width*.42,ry:r.height*.45,started:false,base:current,d:0};
-   const dx=(e.clientX-drag.cx)/drag.rx,dy=(e.clientY-drag.cy)/drag.ry;
-   drag.circular= Math.hypot(dx,dy)>.66;
-   drag.angle=Math.atan2(dy,dx);
- });
- orbit.addEventListener('pointermove',e=>{
-   if(!drag||drag.id!==e.pointerId)return;
-   const d=drag, dx=e.clientX-d.x,dy=e.clientY-d.y;
-   if(!d.started){
-     if(Math.hypot(dx,dy)<8)return;
-     if(e.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx)*1.4){drag=null;return}
-     d.started=true;cancelAnimationFrame(anim);orbit.setPointerCapture(e.pointerId);orbit.classList.add('drag')
-   }
-   if(d.circular){
-    const a=Math.atan2((e.clientY-d.cy)/d.ry,(e.clientX-d.cx)/d.rx);
-    const angle=a-d.angle;d.d-=Math.atan2(Math.sin(angle),Math.cos(angle))/stepAngle;d.angle=a;
-   }else d.d=-dx/d.rx/stepAngle*1.65;
-   draw(d.base+d.d);
- });
- function release(e){
-   if(!drag||drag.id!==e.pointerId)return;
-   const d=drag;drag=null;orbit.classList.remove('drag');
-   if(!d.started)return;
-   ignoreUntil=performance.now()+280;
-   if(e.type==='pointercancel')spinTo(current);else select(d.base+(Math.abs(d.d)>.19?Math.sign(d.d)*Math.max(1,Math.round(Math.abs(d.d))):0));
- }
- window.addEventListener('pointerup',release);
- window.addEventListener('pointercancel',release);
- function renderPanel(){
-   const t=tabs[current];
-   document.title='AI集训营 · 手账版 · '+t.label;view.dataset.panel=t.id;
-   el('title').textContent=t.label;el('tagline').textContent=headlines[current];
-   switch(t.id){
-     case 'route':renderRoute();break;
-     case 'courses':case 'harvest':renderStudy(t.id,content);break;
-     case 'mentor':renderMentor();break;
-     case 'works':renderWorks();break;
-     case 'pricing':renderPricing();break;
-     case 'consult':renderContact();break;
-   }
-   if(t.id!=='route'&&!reduced.matches)content.animate([{opacity:.45,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'});
- }
- function sectionsFor(i){return i===0?bladeSections:[routeChecklists[i-1]]}
- function renderRoute(){
-   const plans=[
-    ['用好 AI 工具','认识大模型、智能体和提示词','选一个工具，写出第一条指令'],
-    ['完成第一件作品','用 AI 写文案、排版、做配图','把一个想法做成可展示的作品'],
-    ['上线个人网站','用一句话说清网站的用途','搭建页面，发布自己的网址'],
-    ['制作个人短片','从个人经历中选一个故事','写脚本、做分镜，剪出短片'],
-    ['搭建 AI 工作流','找出每天重复做的一件事','串联工具，搭建个人工作站'],
-    ['试运营一人公司','明确服务对象和交付内容','跑通从获客到交付的流程']
-   ];
-   content.innerHTML=`<div class="poster">
-    <div class="cover">
-     <img class="boy" src="${asset('relief/camp-boy-smile.webp')}" alt="">
-     <div class="scribble">Start here !<svg viewBox="0 0 100 62"><path d="M6 11Q9 53 77 43L60 31M77 43L59 57"/></svg></div>
-     <div class="words"><div class="strip">从 0 基础到超级个体</div><h1><i>AI</i> 集训营</h1><div class="swash">6 周成长手账</div><p>每周一个目标，完成一件作品。</p></div>
-     <span class="shine">✦</span><span class="shine second">✧</span>
-    </div>
-    <div class="scraps">
-    ${milestones.map((stage,i)=>`<button type="button" class="milestone" data-stage="${i}" aria-haspopup="dialog" aria-label="${stage.title}，查看学习清单">
-      <span class="paper"></span><span class="tape"></span>
-      <span class="slip"><b>${i+1}</b><span>${stage.week} · ${stage.name}</span></span>
-      <strong>${plans[i][0]}</strong>
-      ${plans[i].slice(1).map(line=>`<span class="todo"><i>✓</i>${line}</span>`).join('')}
-      <span class="badge unstarted"></span>
-      ${sprite(i)}
-      <svg class="sketch" viewBox="0 0 90 48"><path d="${i%2?'M6 28Q42 59 82 10M65 12L82 10L79 27':'M6 33Q56 50 75 7L58 13M75 7L81 22'}"/></svg>
-    </button>`).join('')}
-    </div>
-    <div class="finish"><div><b>我的成长清单</b><span id="done-count"></span><div class="line"><div id="track"></div></div></div>
-    <button data-go="courses">查看课程介绍 ${icon('arrow-right',19)}</button></div>
-    <p class="sign">时间看得见，你的每一次进化。 ✧</p>
-   </div>`;
-   refreshBadges();
- }
- function refreshBadges(){
-   const done=studyChecks();
-   $$('.milestone').forEach((node,i)=>{
-     const items=sectionsFor(i).flatMap(sec=>sec.items),n=items.filter(x=>done.has(x.id)).length,b=node.querySelector('.badge');
-     b.classList.toggle('unstarted',!n);
-     b.innerHTML=n?icon('check',14)+' 已完成 '+n+' / '+items.length:'查看清单 '+icon('chevron-right',13)
-   })
-   const all=new Set(milestones.flatMap((_,i)=>sectionsFor(i).flatMap(g=>g.items.map(x=>x.id))));
-   const n=[...all].filter(x=>done.has(x)).length;
-   el('done-count').textContent=n+' / '+all.size;
-   el('track').style.width=n/all.size*100+'%';
- }
+ const dlg=document.getElementById('detail');
  function modal(title,html,extra=''){
-   pause();dlg.className=extra;
+   dlg.className=extra;
    dlg.firstElementChild.innerHTML=`<div class="dtop"><h2 id="detail-title">${esc(title)}</h2><button data-close aria-label="关闭">${icon('x',22)}</button></div><div class="dcontent">${html}</div>`;
    if(!dlg.open)dlg.showModal()
  }
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
- function showStage(i,sectionIndex=0){
-   const sections=sectionsFor(i),section=sections[sectionIndex],done=studyChecks();
-   modal(milestones[i].title,`<div class="d-intro">${esc(stages[i].join('，'))}。</div>
-   ${i===0?`<div class="seg" aria-label="学习清单">${sections.map((s,n)=>`<button data-tab="${n}" aria-pressed="${sectionIndex===n}">${s.title}</button>`).join('')}</div>`:''}
-   <div class="task-list">${section.items.map(x=>`<button data-task="${x.id}" aria-pressed="${done.has(x.id)}"><img alt="" src="${asset(x.icon)}"><span>${x.label}</span><small>${done.has(x.id)?section.doneLabel:section.pendingLabel}</small><i>${icon('check',16)}</i></button>`).join('')}</div>
-   <div class="d-status"><span class="task-count"></span><button class="primary" data-close>完成</button></div>`,'checklist');
-   function updateCount(){
-     const ids=studyChecks(),items=sections.flatMap(s=>s.items);
-     $('.task-count').textContent='本周已完成 '+items.filter(x=>ids.has(x.id)).length+' / '+items.length+' 项'
-   }
-   updateCount();
-   $$('.seg button').forEach((node,n)=>node.onclick=()=>{showStage(i,n);$('.seg [aria-pressed=true]').focus()});
-   $$('[data-task]').forEach(node=>node.onclick=()=>{
-     const value=toggleStudyCheck(node.dataset.task);node.setAttribute('aria-pressed',value);
-     node.querySelector('small').textContent=value?section.doneLabel:section.pendingLabel;
-     updateCount();refreshBadges();
-   });
+ const {mentor,projects,consultation,courses}=academy;
+ const el=id=>document.getElementById(id);
+ document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon,19));
+ document.querySelectorAll('[data-art]').forEach(img=>img.src=asset(img.dataset.art));
+
+ const menu=el('menu'),nav=el('nav');
+ function toggleMenu(open){
+   nav.classList.toggle('open',open);
+   menu.setAttribute('aria-expanded',String(open));
+   menu.innerHTML=icon(open?'x':'menu',23);
  }
+ menu.addEventListener('click',()=>toggleMenu(!nav.classList.contains('open')));
+ document.addEventListener('click',e=>{
+   if(nav.classList.contains('open')&&!e.composedPath().includes(menu))toggleMenu(false);
+ });
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&nav.classList.contains('open')){toggleMenu(false);menu.focus()}
+ });
+ const links=[...nav.querySelectorAll('a')];
+ function updateNav(){
+   const top=nav.parentElement.offsetHeight+45;
+   const atBottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+   const active=atBottom?links[links.length-1]:links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=top).pop()||links[0];
+   const current=nav.querySelector('[aria-current]');
+   if(current!==active){
+     current?.removeAttribute('aria-current');
+     active.setAttribute('aria-current','location');
+   }
+ }
+ window.addEventListener('scroll',updateNav,{passive:true});
+ window.addEventListener('resize',()=>{
+   if(window.innerWidth>930&&nav.classList.contains('open'))toggleMenu(false);
+   updateNav();
+ });
+
+ function renderCourses(){
+   el('outline').innerHTML=`<div class="tuition-table">
+    <div class="tuition-heading" aria-hidden="true"><span>课程主题</span><span>线上自学</span><span>线下实践</span></div>
+    <ol>${courses.map(course=>`<li>
+     <div class="tuition-topic"><img src="${asset('relief/course-'+course.id+'.webp')}" alt="" loading="lazy"><small>${course.period}</small><b>${esc(course.title)}</b></div>
+     <div><span class="tuition-kind">线上自学</span>${esc(course.online)}</div>
+     <div><span class="tuition-kind">线下实践</span>${esc(course.practice)}</div>
+    </li>`).join('')}</ol>
+   </div>`;
+   el('map').addEventListener('click',()=>openMap(document.querySelector('.st-body')));
+ }
+
  function renderMentor(){
-   content.innerHTML=`<article class="profile surface"><div class="profile-photo"><img alt="J先生" src="${asset(mentor.portrait)}"></div>
+   el('bio').innerHTML=`<article class="profile"><div class="profile-photo"><img loading="lazy" alt="J先生" src="${asset(mentor.portrait)}"></div>
    <div class="profile-body"><h3>J先生</h3>
-   <p class="role">投资分析师 · 商业分析师 · AI 应用导师</p>
+   <p class="role">投资分析师 · 商业分析师 · <span>AI 应用导师</span></p>
    <p>毕业于上海财经大学，2021 年创办 J先生财商学院，2026 年创办 J先生 AI 魔法学院。</p>
    <p>上海头马（AI）OPC 俱乐部创始会员，OPC 后台小程序开发者。</p>
    <div class="stats">${mentor.stats.map(s=>`<div><b>${s.value}<sup>+</sup></b><span>${s.label}</span></div>`).join('')}</div>
-   <div class="actions"><button class="primary" data-go="consult">免费交流</button><button data-go="works" class="secondary">查看 AI 作品</button><a class="light-link" href="${mentor.website}" target="_blank" rel="noopener noreferrer">个人网站 ${icon('external-link',16)}</a></div>
+   <div class="actions"><a href="#works" class="secondary">查看 AI 作品</a><a class="light-link" href="${mentor.website}" target="_blank" rel="noopener noreferrer">个人网站 ${icon('external-link',16)}</a></div>
    </div></article>`;
  }
- let myItems=(localGet(academy.storageKey,{})||{}).works;
- myItems=Array.isArray(myItems)?myItems.filter(w=>w&&w.title&&http(w.url)):[];
- function saveWorks(){
-   const old=localGet(academy.storageKey,{});
-   const ok=localSave(academy.storageKey,{...old,done:studyDone(),works:myItems});
-   if(!ok)notice('浏览器未允许保存，本次打开期间可查看。')
- }
  function renderWorks(){
-   content.innerHTML=`<div class="projects">${projects.map((p,i)=>`<button class="project surface" data-preview="${i}" aria-haspopup="dialog"><img alt="" src="${asset('showcase/project-'+p.id+'.jpg')}"><span class="project-info"><b>${p.title}</b><span>${p.description}</span><strong>${icon('zoom-in',16)}查看预览</strong></span></button>`).join('')}</div>
-   <section class="personal surface"><div class="personal-heading"><h3>我的作品</h3><button class="primary" data-add>${icon('plus',18)} 添加作品</button></div>
-   ${myItems.length?myItems.map((w,i)=>`<article class="saved-work"><a href="${esc(http(w.url))}" target="_blank" rel="noreferrer noopener">${icon('link-2',18)}${esc(w.title)}</a><button data-delete="${i}" aria-label="移除作品">${icon('trash-2',18)}</button></article>`).join(''):'<p>添加作品名称和链接，保存在当前浏览器中。</p>'}</section>`;
+   el('gallery').innerHTML=`${projects.map((p,i)=>`<button class="project surface" data-preview="${i}" aria-haspopup="dialog"><img loading="lazy" alt="" src="${asset('showcase/project-'+p.id+'.jpg')}"><span class="project-info"><b>${p.title}</b><span>${p.description}</span><strong>${icon('zoom-in',16)}查看预览</strong></span></button>`).join('')}`;
  }
  function preview(i){
    const p=projects[i];
    modal(p.title,`<div class="preview-body"><img alt="${p.title}" src="${asset('showcase/project-'+p.id+'.jpg')}"><p>${p.description}</p><a class="primary" href="${p.url}" target="_blank" rel="noreferrer noopener">访问作品 ${icon('external-link',17)}</a></div>`,'wide')
  }
- function newWork(){
-   modal('添加作品',`<form id="work-form"><label>作品名称<input required name="name" maxlength="65" placeholder="给作品起个名字"></label><label>作品链接<input required name="url" placeholder="https://" type="url" pattern="https?://.+" title="请填写完整的 http 或 https 网址"></label><div class="actions"><button class="secondary" type="button" data-close>取消</button><button type="submit" class="primary">保存作品</button></div></form>`);
-   const form=el('work-form');
-   form.elements.name.focus();form.onsubmit=e=>{
-     e.preventDefault();
-     const name=form.elements.name.value.trim(),url=http(form.elements.url.value);
-     if(!name||!url){form.elements.name.focus();return}
-     myItems.unshift({title:name,url});saveWorks();dlg.close();renderWorks()
-   }
- }
- function deleteWork(i){
-   modal('移除作品',`<p>从本机的作品列表移除「${esc(myItems[i].title)}」？</p><div class="actions"><button class="secondary" data-close>取消</button><button class="primary" id="confirm">移除</button></div>`);
-   el('confirm').onclick=()=>{myItems.splice(i,1);saveWorks();dlg.close();renderWorks()}
- }
- // Set the confirmed full-course tuition in yuan here. A null value keeps the inquiry option open.
- const tuitionCNY = null;
-
  function renderPricing(){
    const classes=academy.courses, units=academy.lessons;
    const online=units.filter(u=>u[0]==='线上自学').length;
    const practical=units.filter(u=>u[0]==='线下实践').length;
    const hasFee=Number.isFinite(tuitionCNY)&&tuitionCNY>=0;
    const amount=hasFee?'<small>¥</small>'+tuitionCNY.toLocaleString('zh-CN')+'<em> / 人</em>':'待定';
-   content.innerHTML=`<div class="price-wrap">
+   el('ticket').innerHTML=`<div class="price-wrap">
      <article class="tuition-ticket" aria-label="6周 AI集训营全程学费">
        <div class="ticket-course">
          <div class="ticket-watermark" aria-hidden="true">
@@ -1556,7 +807,7 @@ academy.lessons = academy.courses.flatMap(course => [
           </svg>
          </div>
          <div class="ticket-school">${icon('sparkle',17)} J先生 AI 魔法学院</div>
-         <h3>6周 AI集训营</h3>
+         <h3>6 周 AI 集训营</h3>
          <p>共 ${classes.length} 课 <span>·</span> ${units.length} 课时</p>
          <div class="ticket-units"><span>${icon('laptop',19)} 线上自学 ${online} 课时</span><span>${icon('presentation',19)} 线下实践 ${practical} 课时</span></div>
        </div>
@@ -1564,22 +815,11 @@ academy.lessons = academy.courses.flatMap(course => [
          <span class="fee-label">全程学费</span>
          <strong class="fee-amount">${amount}</strong>
          <button type="button" class="fee-cta" data-price-ask aria-haspopup="dialog">${icon('message-circle-more',19)} ${hasFee?'咨询报名':'微信询价'}</button>
-         <button type="button" class="fee-link" data-go="courses">查看课程介绍 ${icon('arrow-right',16)}</button>
+         <a class="fee-link" href="#courses">查看课程大纲 ${icon('arrow-right',16)}</a>
        </div>
      </article>
-     <section class="tuition-includes" aria-labelledby="inclusions">
-       <h3 id="inclusions">课程明细</h3>
-       <div class="tuition-table">
-         <div class="tuition-heading" aria-hidden="true"><span>课程</span><span>线上自学</span><span>线下实践</span></div>
-         <ol>${classes.map(course=>`<li>
-           <div class="tuition-topic"><small>${course.period}</small><b>${esc(course.title)}</b></div>
-           <div><span class="tuition-kind">线上自学</span>${esc(course.online)}</div>
-           <div><span class="tuition-kind">线下实践</span>${esc(course.practice)}</div>
-         </li>`).join('')}</ol>
-       </div>
-     </section>
    </div>`;
-   $('[data-price-ask]').onclick=askAboutPrice;
+   document.querySelector('[data-price-ask]').onclick=askAboutPrice;
  }
 
  function askAboutPrice(){
@@ -1609,26 +849,23 @@ academy.lessons = academy.courses.flatMap(course => [
      else status.textContent='已选中文字，请长按或用快捷键复制。';
    }
  }
-
  function renderContact(){
-   content.innerHTML=`<article class="contact surface"><button data-qr class="qr" aria-label="放大微信二维码"><img alt="J先生的微信二维码" src="${asset(consultation.qr)}"></button>
-    <div><h3>和 J先生聊聊</h3><p>用微信扫描二维码，添加好友。</p>
-    <b>${consultation.name}</b><div class="actions"><button class="primary" data-qr>${icon('zoom-in',18)} 放大二维码</button><button class="secondary" data-go="mentor">认识J先生</button></div></div></article>`
+   el('contact').innerHTML=`<article class="contact"><button data-qr class="qr" aria-label="放大微信二维码" aria-haspopup="dialog"><img alt="J先生的微信二维码" loading="lazy" src="${asset(consultation.qr)}"></button>
+    <div><b>${consultation.name}</b><p>微信扫码添加 J先生，了解开课时间和地点。</p>
+    <button class="secondary" data-qr aria-haspopup="dialog">${icon('zoom-in',18)} 放大二维码</button></div></article>`;
  }
  document.addEventListener('click',e=>{
-   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-   if('go' in d){const index=tabs.findIndex(t=>t.id===d.go);if(index>=0)select(index,'content')}
-   if('stage' in d)showStage(+d.stage);
+   const target=e.target.closest('button');
+   if(!target)return;
+   const d=target.dataset;
    if('preview' in d)preview(+d.preview);
-   if('add' in d)newWork();
-   if('delete' in d)deleteWork(+d.delete);
    if('qr' in d)modal('微信扫码添加 J先生',`<img src="${asset(consultation.qr)}" class="full-qr" alt="J先生的微信二维码">`);
  });
- view.addEventListener('pointerdown',pause);
- view.addEventListener('focusin',pause);
- view.addEventListener('click',pause);
- window.addEventListener('storage',()=>{updateBar();if(!document.querySelector('dialog[open]')&&current<3)renderPanel()});
- draw(0);select(0,'init');updateBar();
+ renderCourses();
+ renderWorks();
+ renderMentor();
+ renderContact();
+ renderPricing();
+ updateNav();
 })();
-
 </script></body></html>
