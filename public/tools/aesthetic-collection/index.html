@@ -1141,13 +1141,22 @@ dialog form {
   object-fit: contain;
   max-height: 73dvh;
 }
-.preview .prompt-tile {
-  font-size: 22px;
-  justify-content: center;
+.prompt-detail {
+  width: min(760px, calc(92vw / var(--page-scale)));
+  max-height: min(1000px, calc(90dvh / var(--page-scale)));
+  background: var(--active);
 }
-.preview .prompt-tile span {
-  display: block;
+.prompt-detail .overline {
+  padding-right: 36px;
   overflow-wrap: anywhere;
+}
+.prompt-body {
+  margin-top: 18px;
+  border-top: 1px solid #ffffff26;
+  padding-top: 18px;
+}
+.prompt-body p + p {
+  margin-top: 1em;
 }
 .detail-content {
   padding: 48px 32px 34px;
@@ -1736,9 +1745,6 @@ dialog form {
   .preview img,
   .preview video {
     max-height: 35dvh;
-  }
-  .preview .prompt-tile {
-    font-size: 17px;
   }
   .detail-content {
     padding-top: 24px;
@@ -2641,14 +2647,23 @@ function detail(id) {
   let x = get(id)
   if (!x) return
   modalId = id
-  openModal(
-    `<div class="detail-grid"><div class="preview">${photo(x, true)}</div><div class="detail-content">
+  const promptOnly = x.type === '提示词'
+  let body = ''
+  if (x.prompt && promptOnly) {
+    const paragraphs = x.prompt.split(/(?:\r?\n[ \t]*){2,}/)
+    body = `<div class="prompt-body">${paragraphs.map(part => `<p>${esc(part)}</p>`).join('')}</div>`
+  } else if (x.prompt) {
+    body = `<h4>提示词</h4><p>${esc(x.prompt)}</p>`
+  }
+  const content = `<div class="detail-content">
  <div class="overline">${esc(x.type)}　/　${esc(x.sc.join(' · ') || '待整理')}</div>
  <h2>${esc(x.title)}</h2><div class="row"><div class="muted">${esc(x.tags.join(' · '))}</div><div class="sm-tools">${itemActions(x)}</div></div>
  ${x.note ? `<h4>参考重点</h4><p>${esc(x.note)}</p>` : ''}
- ${x.prompt ? `<h4>提示词</h4><p>${esc(x.prompt)}</p>` : ''}
- <div class="btns">${b('joinOne', ico('Sparkles') + '加入创作台', 'action', id)}${x.prompt ? b('copy', ico('Copy') + '复制提示词', 'action soft', id) : ''}${x.type !== '提示词' ? ib('download', 'Download', '下载素材', id) : ''}</div></div></div>`,
-    'detail-modal',
+ ${body}
+ <div class="btns">${b('joinOne', ico('Sparkles') + '加入创作台', 'action', id)}${x.prompt ? b('copy', ico('Copy') + '复制提示词', 'action soft', id) : ''}${!promptOnly ? ib('download', 'Download', '下载素材', id) : ''}</div></div>`
+  openModal(
+    promptOnly ? content : `<div class="detail-grid"><div class="preview">${photo(x, true)}</div>${content}</div>`,
+    promptOnly ? 'detail-modal prompt-detail' : 'detail-modal',
   )
 }
 
