@@ -235,6 +235,63 @@ h2{font-size:clamp(30px,2.4vw,36px);line-height:1.3;font-weight:800;letter-spaci
 .ornament::before,.ornament::after{content:"";width:clamp(28px,6vw,78px);height:1px;background:linear-gradient(90deg,transparent,#c59252)}
 .ornament::after{transform:rotate(180deg)}
 .ornament span::before,.ornament span::after{content:"✦";font-size:.53em;color:#bf762c}
+/* Six weekly outcomes */
+.outcomes{
+ --rise:clamp(28px,2.45vw,36px);
+ --guide:1.5px dashed #b49f86;
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));--levels:5;
+ list-style:none;text-align:center;margin:10px 0 0;padding:0 1.8% 34px 0;
+}
+.outcomes li{
+ --offset:var(--level);
+ display:flex;flex-direction:column;min-width:0;
+ margin-top:calc(var(--offset)*var(--rise));
+ margin-bottom:calc((var(--levels) - var(--offset))*var(--rise));
+}
+.outcomes .step-number{
+ display:block;position:relative;padding-bottom:5px;
+ font:700 clamp(31px,2.6vw,40px)/1.1 "Trebuchet MS",sans-serif;
+ color:#937e66;border-bottom:var(--guide);
+}
+.outcomes li:not(:last-child) .step-number::after{
+ content:"";position:absolute;bottom:-1px;right:0;height:var(--rise);border-right:var(--guide)
+}
+.outcomes svg{width:43px;height:43px;margin:14px auto 8px;color:var(--tone);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.outcomes .tint{fill:currentColor;fill-opacity:.13}
+.outcomes h3{font-size:clamp(16px,1.28vw,19px);font-weight:700;line-height:1.4}
+.outcomes p{flex:1;font-size:clamp(13px,1vw,15px);line-height:1.55;margin:4px 4px 13px;color:var(--sub);text-wrap:balance}
+.outcomes .riser{
+ position:relative;display:block;line-height:var(--rise);background:var(--tone);color:white;
+ font-size:15px;font-weight:650;letter-spacing:.05em;
+ box-shadow:inset 0 -3px #35180d24,inset 0 1px #ffffff40;
+}
+.outcomes .riser::after{
+ content:"";position:absolute;top:100%;left:0;width:100%;height:38px;
+ background:linear-gradient(180deg,#43280932,transparent);transform:skewX(27deg);transform-origin:top left;pointer-events:none;
+}
+@media(min-width:931px) and (max-height:820px){
+ .outcomes{--rise:28px;padding-bottom:24px}
+ .outcomes svg{height:36px;width:36px;margin:10px auto 6px}
+ .outcomes .step-number{font-size:30px}
+ .outcomes p{margin:3px 3px 9px;font-size:13px}
+ .outcomes .riser::after{height:28px}
+}
+@media(max-width:930px){
+ .outcomes{--rise:30px;--levels:2;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:32px;padding-right:2.6%;padding-bottom:24px}
+ .outcomes li:nth-child(-n+3){--offset:calc(var(--level) - 3)}
+ .outcomes li:nth-child(3) .step-number::after{display:none}
+ .outcomes .riser::after{height:23px}
+}
+@media(max-width:580px){
+ .outcomes{--rise:27px;margin-top:18px;padding-right:3%;row-gap:26px}
+ .outcomes .step-number{font-size:26px;padding-bottom:4px}
+ .outcomes svg{width:34px;height:34px;margin:10px auto 6px}
+ .outcomes h3{font-size:clamp(14px,3.85vw,16px)}
+ .outcomes p{font-size:clamp(12px,3.3vw,14px);margin:4px 3px 8px}
+ .outcomes p span{display:block}
+ .outcomes .riser{font-size:13px;letter-spacing:0}
+ .outcomes .riser::after{height:19px}
+}
 .roadmap{margin-top:22px;background:#fffcf7;overflow:hidden;border-radius:18px;border:1px solid #e7d5be;box-shadow:0 8px 30px #6636080a}
 .roadmap table{width:100%;border-spacing:0;table-layout:fixed;text-align:left;line-height:1.55;font-size:clamp(15px,1.12vw,17px)}
 .roadmap :is(th,td){padding:13px 12px;text-wrap:pretty}
@@ -508,6 +565,44 @@ footer a{gap:6px}
  </section>
  <section id="route" class="wrap" aria-labelledby="route-heading">
   <h2 id="route-heading" class="ornament"><span>六周成长路线</span></h2>
+  <ol class="outcomes" aria-label="六周学习收获">
+   <li style="--level:5;--tone:#176776">
+    <span class="step-number" aria-hidden="true">1</span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path class="tint" d="M17 34c0-6-7-8-7-16a14 14 0 1 1 28 0c0 8-7 10-7 16Z"/><path d="M19 39h10m-8 4h6m-6-9-2-15 5 4 5-4-2 15M6 8 3 5m39 3 3-3M5 21H2m41 0h3"/></svg>
+    <h3>读懂 AI 术语</h3><p>用提示词<span>说清需求</span></p>
+    <span class="riser">第 1 周 · 入局</span>
+   </li>
+   <li style="--level:4;--tone:#147b79">
+    <span class="step-number" aria-hidden="true">2</span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect class="tint" x="7" y="12" width="34" height="28" rx="9"/><path d="M24 12V7M3 22v8m42-8v8M19 32q5 4 10 0"/><circle cx="24" cy="5" r="2" fill="currentColor"/><path d="M17 22v3m14-3v3" stroke-width="4"/></svg>
+    <h3>选好 AI 工具</h3><p>按需选择<span>模型与智能体</span></p>
+    <span class="riser">第 2 周 · 利器</span>
+   </li>
+   <li style="--level:3;--tone:#b95a11">
+    <span class="step-number" aria-hidden="true">3</span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect class="tint" x="4" y="10" width="35" height="32" rx="4"/><circle cx="14" cy="20" r="3"/><path d="m5 36 10-9 6 5 8-9 10 11"/><path d="M36 1q.8 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10Z" fill="currentColor" stroke="#fbf6ee" stroke-width="2"/></svg>
+    <h3>发布 AI 作品</h3><p>做出配图、<span>PPT 或简历</span></p>
+    <span class="riser">第 3 周 · 成品</span>
+   </li>
+   <li style="--level:2;--tone:#c44f36">
+    <span class="step-number" aria-hidden="true">4</span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect class="tint" x="3" y="6" width="42" height="35" rx="4"/><path d="M4 15h40M9 10.5h.2m5 0h.2m5 0h.2"/><circle cx="24" cy="28" r="9"/><path d="M15 28h18m-9-9q-7 9 0 18 7-9 0-18Z" stroke-width="2"/></svg>
+    <h3>上线个人网站</h3><p>用作品展示<span>个人品牌</span></p>
+    <span class="riser">第 4 周 · 立户</span>
+   </li>
+   <li style="--level:1;--tone:#ab4062">
+    <span class="step-number" aria-hidden="true">5</span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect class="tint" x="4" y="3" width="40" height="33" rx="4"/><path d="M24 36v8m-9 0h18M10 22l9-9 7 5 11-9m-6 0h6v6"/><path d="M12 29v-2m8 2v-7m8 7v-5m8 5V19" stroke-width="3.8"/></svg>
+    <h3>设计付费产品</h3><p>用智能看板<span>提供信息服务</span></p>
+    <span class="riser">第 5 周 · 破圈</span>
+   </li>
+   <li style="--level:0;--tone:#743b68">
+    <span class="step-number" aria-hidden="true">6</span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path class="tint" d="M14 24C19 10 29 5 43 4c0 14-6 25-20 30Z"/><circle cx="31" cy="16" r="4"/><path d="m18 16-8 1-7 8 11-1m17 6-1 8-8 7 1-11M10 30l-6 6m13 2-6 6m3-10-9 9"/></svg>
+    <h3>创建一人公司</h3><p>规划架构<span>与角色分工</span></p>
+    <span class="riser">第 6 周 · 蜕变</span>
+   </li>
+  </ol>
   <div class="roadmap">
    <table aria-labelledby="route-heading">
     <thead><tr><th scope="col">时间</th><th scope="col">阶段</th><th scope="col">主题</th><th scope="col">内容</th><th scope="col">案例</th></tr></thead>
