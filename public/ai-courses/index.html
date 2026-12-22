@@ -188,31 +188,78 @@ html:has(dialog[open]){overflow:hidden}
 html{scroll-behavior:smooth;scroll-padding-top:var(--bar);--bar:72px;--gold:#ffc979;--night:#1b100c}
 .wrap{width:min(1180px,88%);margin-inline:auto}
 .masthead{position:sticky;top:0;z-index:20;background:var(--night);color:#fff4e2;box-shadow:0 1px #ffda9a24}
-.bar,.brand,nav,.consult,.hero-actions,.hero-actions a,.formats,.formats span,.kicker,.primary,.secondary,.light-link,footer .wrap,footer a{display:flex;align-items:center}
+.bar,.brand,nav,.consult,.hero-actions,.hero-actions a,.formats,.formats span,.primary,.secondary,.light-link,footer .wrap,footer a{display:flex;align-items:center}
 .bar,footer .wrap{justify-content:space-between;gap:20px}
 .masthead :focus-visible,#home :focus-visible,footer :focus-visible{outline-color:var(--gold);outline-offset:2px}
 .bar{height:var(--bar);white-space:nowrap}
 .masthead a,.hero a,footer a{color:inherit}
 .brand{gap:10px;font-size:20px;font-weight:750;letter-spacing:.02em}
-nav{gap:clamp(18px,2.6vw,42px);height:100%;font-size:16px}
+nav{gap:clamp(18px,2.2vw,38px);height:100%;font-size:18px}
 nav a{position:relative;display:grid;align-items:center;height:100%;transition:color .18s}
 nav a[aria-current],.masthead a:hover,footer a:hover{color:var(--gold)}
 nav a[aria-current]::after{content:"";position:absolute;inset:auto 21% 0;height:3px;background:var(--gold);border-radius:4px}
 .bar .consult{gap:8px;font-size:15px;font-weight:600;border:1px solid #e9b674aa;color:#ffdb9f;border-radius:25px;padding:9px 18px}
 .consult:hover{background:#ffc97915}
 #menu{display:none}
-#home{position:relative;isolation:isolate;color:#fff2dc;background:radial-gradient(ellipse 42% 115% at 72% 70%,#78411e 0,#3f2314 40%,transparent 82%),radial-gradient(ellipse 40% 72% at 20% 54%,#41221288,transparent 100%),linear-gradient(160deg,#1b100c,#24130c 60%,#180e0a);overflow:hidden}
+#home{
+ position:relative;isolation:isolate;color:#fff2dc;overflow:hidden;
+ background:
+  radial-gradient(ellipse 27% 55% at 32% 47%,#ce772755,transparent),
+  radial-gradient(ellipse 64% 100% at 24% 46%,#66361c 0%,#3c2114 52%,transparent 88%),
+  linear-gradient(115deg,#301b12,#21120c 80%,#2d170e)
+}
 #home::after{content:"";position:absolute;inset:auto -2% -1px;height:20px;background:var(--bg);clip-path:polygon(0 38%,4% 44%,6% 33%,8% 47%,10% 37%,14% 52%,16% 35%,19% 50%,22% 33%,28% 41%,30% 30%,32% 45%,38% 38%,41% 57%,44% 42%,50% 70%,53% 51%,56% 61%,59% 38%,65% 58%,68% 41%,72% 59%,74% 37%,77% 53%,81% 32%,85% 37%,87% 17%,92% 38%,97% 24%,100% 36%,100% 100%,0 100%)}
-.hero{display:grid;grid-template-columns:52% 48%;align-items:center;position:relative;min-height:clamp(305px,23vw,356px)}
-.pitch{position:relative;z-index:2;padding-block:22px 34px}
-.kicker{font-weight:600;color:var(--gold);letter-spacing:.18em;gap:12px;font-size:clamp(16px,1.32vw,20px)}
-.kicker span{font-size:1.34em}
-.kicker::after{content:"";width:70px;height:1px;background:linear-gradient(90deg,#ffcb7fa8,transparent)}
-h1{font-weight:900;font-size:clamp(58px,4.8vw,74px);line-height:1.18;margin:.1em 0 .26em;letter-spacing:-.035em;width:fit-content;position:relative;text-shadow:0 5px 12px #15090566;white-space:nowrap}
-h1 em{font-style:normal;color:var(--gold);letter-spacing:-.05em}
-h1 svg{position:absolute;bottom:-.09em;left:0;width:36%;height:.16em;fill:#ffb558;transform:rotate(-2deg)}
-.intro{font-size:clamp(16px,1.31vw,19px);line-height:1.8;color:#f5e0cb;text-wrap:pretty}
-.formats{margin:11px 0 20px;font-size:16px;color:#f6d9ae}
+.camp-banner{position:relative;container-type:inline-size;width:min(100%,1200px);margin:auto}
+.camp-stage{position:relative;height:35cqw;isolation:isolate}
+.camp-sky{position:absolute;inset:0;width:100%;height:auto;overflow:visible;pointer-events:none;z-index:-1}
+.camp-sign{position:absolute;top:6%;left:4%;width:5.6%;color:#fff2d9}
+.camp-hint{position:absolute;left:8.1%;top:17%;font:italic 2.35cqw/1.2 Georgia,"Times New Roman",serif;transform:rotate(-10deg);color:#fff1d7}
+.camp-hint svg{width:6.8cqw;margin:.6cqw 0 0 2.5cqw}
+.camp-figure{position:absolute;top:5%;left:15.6%;width:25%;height:93%;isolation:isolate}
+.camp-figure::before,.camp-figure::after{content:"";position:absolute;z-index:-1;inset:-6% -45%;background:radial-gradient(ellipse closest-side,#f69a415c,transparent)}
+.camp-figure::after{inset:92% -10% -2%;background:radial-gradient(ellipse closest-side,#130603c9,#2e11067d 45%,#ffc46924 72%,transparent)}
+.camp-figure img{width:100%;height:100%;object-fit:contain;mask-image:radial-gradient(ellipse 21.5% 36% at 52.8% 37%,#000 100%,transparent 101%),linear-gradient(transparent 2%,#000 8%);filter:drop-shadow(0 .6cqw .6cqw #220d0799)}
+.camp-copy{
+ position:absolute;left:38.5%;width:56%;top:49.5%;transform:translateY(-50%) rotate(-2.5deg);text-align:center;
+ font-family:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-weight:800;white-space:nowrap
+}
+.camp-paper,.camp-pledge{position:relative;isolation:isolate;width:fit-content;margin-inline:auto;color:#311b0e}
+.camp-paper::before,.camp-pledge::before{
+ content:"";position:absolute;z-index:-1;inset:0;
+ clip-path:polygon(1% 7%,8% 2%,22% 4%,36% 0,55% 3%,79% 0,98% 6%,100% 13%,98.5% 23%,99.8% 31%,98% 47%,99.6% 54%,98.5% 66%,100% 80%,98% 88%,98.9% 96%,88% 99%,66% 96%,45% 100%,20% 97%,5% 100%,0 93%,1.7% 81%,.2% 70%,2% 55%,0 43%,1.8% 35%,.2% 24%,2% 16%);
+ background:linear-gradient(98deg,#f8dfb8,#fff4dc 25%,#ffefd1 76%,#f4d5a0)
+}
+.camp-paper{font-size:2.94cqw;letter-spacing:.16em;line-height:1.53;padding:0 2.9cqw;transform:rotate(-1deg)}
+#camp-name{
+ display:flex;justify-content:center;align-items:center;gap:.17em;font-size:9.55cqw;line-height:1.12;letter-spacing:.006em;
+ font-weight:850;color:#fff4df;
+ text-shadow:0 .022em 0 #bb894f,0 .055em 0 #2a1006,0 .09em .1em #130702ba;margin:.42cqw 0 1.2cqw
+}
+#camp-name span{
+ font:1000 1.19em/.95 "Arial Black","Noto Sans SC",Arial,sans-serif;letter-spacing:-.036em;
+ color:#ffb744;-webkit-text-stroke:.019em #fff1b8;text-shadow:none;
+ background:linear-gradient(#fff5b0 0%,#ffc444 30%,#fa8819 71%,#ffce5a);background-clip:text;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 0 .027em #ffbc4a) drop-shadow(0 .035em .065em #fb7103a3)
+}
+.camp-pledge{padding:0 2.8cqw;font-size:4.18cqw;line-height:1.53;letter-spacing:.016em;transform:skewX(-8deg) rotate(.7deg)}
+.camp-pledge::before{background:linear-gradient(100deg,#e59438,#ffcc6d 12%,#ffdf94 42%,#ffd784 68%,#e59a45 100%);box-shadow:inset 0 -.32em .6em #cf751433,inset 0 .16em .3em #ffefa473}
+.camp-line{margin-top:1cqw;font-size:2.04cqw;font-weight:600;line-height:1.5;letter-spacing:.075em;text-shadow:0 2px 5px #170603;transform:rotate(2.5deg)}
+@container (max-width:600px){
+ .camp-stage{height:72cqw}
+ .camp-sign{width:8%;top:4%;left:3%}
+ .camp-figure{top:2%;left:2%;width:36%;height:64%}
+ .camp-hint{left:48%;top:6%;font-size:4.2cqw;transform:rotate(-6deg)}
+ .camp-hint svg{position:absolute;right:105%;top:24%;width:9cqw;margin:0;transform:scaleX(-1) rotate(15deg)}
+ .camp-copy{inset:0;width:auto;transform:none}
+ .camp-paper,#camp-name,.camp-pledge,.camp-line{position:absolute;margin:0}
+ .camp-paper{top:19%;left:44%;width:45%;font-size:4.6cqw;letter-spacing:.12em;transform:rotate(-3deg)}
+ #camp-name{top:32%;left:36%;width:61%;font-size:11.6cqw;transform:rotate(-2deg)}
+ .camp-pledge{top:67%;left:5%;width:90%;font-size:6.75cqw;transform:skewX(-8deg) rotate(-1.6deg)}
+ .camp-line{top:85.5%;width:100%;font-size:4.65cqw;letter-spacing:.025em;transform:none}
+ .camp-sky{top:13%;left:4%;width:106%}
+}
+.hero{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px 44px;padding:10px 0 38px}
+.formats{font-size:16px;color:#f6d9ae}
 .formats span{gap:8px}
 .formats svg{color:#efb874}
 .formats span+span::before{content:"";height:14px;width:1px;background:#ffce894d;margin:0 12px 0 20px}
@@ -220,11 +267,44 @@ h1 svg{position:absolute;bottom:-.09em;left:0;width:36%;height:.16em;fill:#ffb55
 .hero-actions a{font-size:17px;font-weight:630;gap:12px;justify-content:center;min-height:46px;padding:0 23px;border-radius:11px;border:1px solid #f6cb926b;transition:transform .2s,background-color .2s}
 .hero-actions a:hover{transform:translateY(-3px);background-color:#ffffff0d}
 .hero-actions .gold{background:linear-gradient(115deg,#ffdc9f,#f5b665);border-color:transparent;color:#351c0c;box-shadow:0 5px 26px #b868232b,inset 0 1px #ffefc8}
-.art{position:relative;align-self:stretch;isolation:isolate;pointer-events:none}
-.art::before{content:"";position:absolute;inset:2% 0 0;background:radial-gradient(ellipse 55% 62% at 50% 57%,#ffb94c85,#e1792426 59%,transparent 74%)}
-.art img{position:absolute;inset:0 0 4%;margin:auto;width:100%;height:auto;max-height:92%;object-fit:contain;background:radial-gradient(ellipse 44% 4% at 50% 96%,#ffb14470,transparent);filter:drop-shadow(0 7px 7px #12060566)}
-.magic-dust,.magic-dust::before{position:absolute;inset:0 -40% 0 -140%;pointer-events:none;z-index:-1;background-image:radial-gradient(1.7px 1.7px at 24% 38%,#ffe59c,transparent),radial-gradient(1px 1px at 60% 50%,#ffce87,transparent),radial-gradient(2px 2px at 88% 79%,#ffb367cc,transparent);background-size:241px 167px,119px 103px,319px 247px;mask-image:linear-gradient(90deg,#0009,transparent 11% 36%,#000 62%)}
-.magic-dust::before{content:"";inset:0;transform:rotate(13deg);opacity:.52}
+/* Fixed course navigation */
+html{--rail:clamp(174px,14vw,216px)}
+main,footer{margin-left:var(--rail)}
+#side-nav{
+ position:fixed;z-index:15;inset:var(--bar) auto 0 0;width:var(--rail);overflow-y:auto;
+ display:flex;flex-direction:column;gap:10px;padding:clamp(20px,4vh,44px) 14px;
+ background:linear-gradient(165deg,#321d12,#21120c 50%,var(--night));border-right:1px solid #ffc97940;
+}
+#side-nav a{
+ display:flex;align-items:center;gap:13px;padding:0 clamp(13px,1.45vw,24px);flex:none;min-height:60px;
+ border-radius:12px;color:#fff0db;font-size:20px;font-weight:600;white-space:nowrap;
+ transition:background-color .18s,color .18s;
+}
+#side-nav svg{color:var(--gold)}
+#side-nav a:hover{background:#fff0db17}
+#side-nav a[aria-current]{color:#3a1d0d;background:linear-gradient(115deg,#ffdda2,#f6b864);font-weight:700}
+#side-nav a[aria-current] svg{color:inherit}
+#side-nav a:focus-visible{outline:2px solid #ffdb9f;outline-offset:1px}
+@media(min-width:1151px){
+ .bar{width:min(1600px,95%)}
+ main .wrap,footer .wrap{width:min(1180px,94%)}
+}
+@media(max-width:1150px){
+ html{--rail:104px}
+ #side-nav{padding:20px 7px;gap:7px}
+ #side-nav a{flex-direction:column;justify-content:center;gap:5px;min-height:72px;font-size:17px;padding:0}
+}
+@media(max-width:760px){
+ html{--rail:80px}
+ #side-nav{padding:14px 4px;gap:6px}
+ #side-nav a{font-size:16px;min-height:68px;border-radius:9px}
+ #side-nav svg{width:21px;height:21px}
+}
+@media(max-height:580px){
+ #side-nav{gap:3px;padding-block:6px}
+ #side-nav a{min-height:clamp(36px,(100dvh - var(--bar) - 28px)/6,48px)}
+ #side-nav svg{display:none}
+}
 h2{font-size:clamp(30px,2.4vw,36px);line-height:1.3;font-weight:800;letter-spacing:.035em}
 #route{padding-block:26px 42px}
 .ornament,.ornament span{display:flex;justify-content:center;align-items:center;gap:14px}
@@ -379,7 +459,7 @@ footer a{gap:6px}
 @media(max-width:1150px){
  .wrap{width:92%}
  .brand{font-size:17px;gap:7px}
- nav{font-size:15px;gap:1.85vw}
+ nav{font-size:16px;gap:1.7vw}
  .bar .consult{padding:8px 12px}
  .people>.wrap{gap:30px}
  .formats{font-size:14px}
@@ -387,10 +467,7 @@ footer a{gap:6px}
 }
 @media(min-width:1051px) and (max-height:820px){
  html{--bar:64px}
- .hero{min-height:284px}
- .pitch{padding:15px 0 26px}
- h1{font-size:clamp(54px,7.5vh,62px)}
- .formats{margin:9px 0 15px}
+ .hero{padding:6px 0 30px}
  #route{padding-block:20px 30px}
  #route h2{font-size:29px}
  .roadmap{margin-top:16px}
@@ -398,9 +475,6 @@ footer a{gap:6px}
 }
 @media(min-width:1180px) and (max-height:760px){
  html{--bar:60px}
- .hero{min-height:260px}
- .pitch{padding:12px 0 23px}
- .formats{margin:7px 0 12px}
  .hero-actions a{min-height:42px}
  #route{padding-top:15px}
  .roadmap{margin-top:12px}
@@ -409,7 +483,6 @@ footer a{gap:6px}
 }
 @media(max-width:1050px){
  .projects{grid-template-columns:repeat(2,minmax(0,1fr))}
- .intro span{display:block}
  .hero-actions a{padding:0 18px;font-size:16px}
  #bio .profile{align-items:flex-start}
 }
@@ -420,10 +493,10 @@ footer a{gap:6px}
  #menu{display:grid;place-content:center;min-width:38px;height:44px}
  #menu svg{width:24px;height:24px}
  nav{position:absolute;top:100%;left:0;right:0;background:var(--night);height:auto;display:none;grid-template-columns:repeat(2,1fr);gap:0;padding:8px 4% 22px;box-shadow:0 15px 25px #14050024}
- nav a{padding:14px 18px;text-align:center}
+ nav a{padding:14px 18px;text-align:center;font-size:18px}
  nav a[aria-current]::after{display:none}
  nav.open{display:grid}
- h1{font-size:6.35vw}
+ .hero{flex-direction:column}
  .formats{flex-wrap:wrap;gap:9px 0}
  .formats span{gap:5px}
  .formats span+span::before{margin:0 5px 0 9px}
@@ -440,24 +513,17 @@ footer a{gap:6px}
  .brand img{width:34px;height:34px}
  .bar .consult{font-size:13px;padding:7px 11px;gap:5px}
  .bar .consult svg{width:16px;height:16px}
- .hero{display:block;text-align:center}
- .pitch{padding:22px 0 0}
- .kicker,.formats,.hero-actions{justify-content:center}
- .kicker{font-size:14px;gap:8px}
- .kicker::after{content:"✦";width:auto;height:auto;background:none;font-size:1.34em}
- h1{margin:.18em auto .36em;font-size:clamp(39px,12.2vw,62px)}
- .intro{font-size:16px;text-wrap:balance;max-width:28em;margin:auto;line-height:1.65}
- .formats{font-size:13px;margin:14px 0 20px}
+ .hero{gap:13px;padding:8px 0 27px}
+ .formats{font-size:13px;justify-content:center}
  .formats svg{width:16px}
  .hero-actions a{min-height:45px;border-radius:9px;font-size:15px;padding:0 15px}
- .art{height:clamp(185px,53vw,270px);max-width:450px;margin:8px auto 0}
  #home::after{height:13px}
  h2{font-size:26px}
  .ornament,.ornament span{gap:10px}
  #route{padding-block:28px 22px}
  .block,.people{padding-block:36px}
  .section-title{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:18px}
- .section-title p{font-size:15px}
+ .section-title p{font-size:15px;text-wrap:balance}
  .section-title .secondary{padding:8px 14px;font-size:14px}
  .tuition-topic img{width:36px;height:36px}
  #outline .tuition-topic{gap:8px}
@@ -483,13 +549,31 @@ footer a{gap:6px}
  .st-map-head button{padding:0 6px}
  .st-map-head strong{font-size:14px}
 }
+@media(max-width:450px){
+ main .wrap,footer .wrap{width:94%}
+ .formats span:first-child i{display:none}
+ .hero-actions{gap:7px}
+ .hero-actions a{padding-inline:9px;gap:5px;white-space:nowrap}
+ .ornament,.ornament span{gap:6px;white-space:nowrap}
+ .ornament::before,.ornament::after{width:14px}
+ .outcomes{padding-right:10px}
+}
 @media(max-width:375px){
  .brand{font-size:14px;gap:4px}
  .brand img{width:28px;height:28px}
- .bar .consult svg,.formats svg{display:none}
- .hero-actions a{font-size:14px;padding:0 9px}
+ .bar .consult svg,.hero-actions svg{display:none}
+ .hero-actions a{font-size:14px;padding:0 8px}
+ .ornament{font-size:23px}
+ .outcomes h3{font-size:13px}
+ .outcomes .riser{font-size:12px;letter-spacing:0}
+ footer .wrap{gap:8px;font-size:13px}
  #contact .contact{flex-direction:column;align-items:flex-start}
  #contact .qr{width:155px}
+}
+@media(max-width:359px){
+ html{--rail:56px}
+ #side-nav a{white-space:normal;text-align:center;text-wrap:balance;line-height:1.1;gap:3px}
+ .formats span+span::before{margin:0 3px 0 6px}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
@@ -513,22 +597,53 @@ footer a{gap:6px}
   <button id="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="nav"><i data-icon="menu"></i></button>
  </div>
 </header>
+<div id="side-nav" role="navigation" aria-label="课程快捷导航"></div>
 <main>
  <section id="home" aria-labelledby="camp-name">
-  <div class="hero wrap">
-   <div class="pitch">
-    <p class="kicker"><span aria-hidden="true">✦</span> 从 0 基础到超级个体</p>
-    <h1 id="camp-name"><em>6 周</em> AI 集训营<svg aria-hidden="true" viewBox="0 0 240 20" preserveAspectRatio="none"><path d="M1 16 Q65 -4 237 5 Q129 4 4 19Z M23 19 Q138 0 239 9 L196 9 Q109 9 23 19Z"/></svg></h1>
-    <p class="intro">从掌握 AI 交流技巧，到发布个人作品，<span>再到搭建一人公司。</span></p>
-    <div class="formats"><span><i data-icon="book-open"></i>6 课 · 12 课时</span><span><i data-icon="laptop"></i>线上自学</span><span><i data-icon="presentation"></i>线下实践</span></div>
-    <div class="hero-actions">
-     <a class="gold" href="#route">查看六周路线 <i data-icon="arrow-right"></i></a>
-     <a href="#works"><i data-icon="images"></i> 浏览 AI 作品</a>
+  <div class="camp-banner">
+   <div class="camp-stage">
+    <svg class="camp-sky" aria-hidden="true" viewBox="0 0 1200 420" fill="#ffda86">
+     <defs>
+      <path id="camp-star" d="M0-16C2-4 4-2 16 0 4 2 2 4 0 16-2 4-4 2-16 0-4-2-2-4 0-16Z"/>
+     </defs>
+     <g fill="none" stroke="#ffc069" stroke-width="1.4">
+      <path opacity=".32" d="M-340 -20Q86 563 410 265M928 313Q1274 256 1510 -208"/>
+      <path opacity=".52" stroke-dasharray="3 10" d="M-340 8Q90 587 401 284M951 321Q1284 265 1530 -204"/>
+     </g>
+     <use href="#camp-star" transform="translate(68 208) scale(.5)"/>
+     <use href="#camp-star" transform="translate(128 343) scale(.92)"/>
+     <use href="#camp-star" transform="translate(185 214) scale(.94)"/>
+     <use href="#camp-star" transform="translate(462 145) scale(1.14)"/>
+     <use href="#camp-star" transform="translate(533 41) scale(.48)"/>
+     <use href="#camp-star" transform="translate(1114 64) scale(1.18)"/>
+     <use href="#camp-star" transform="translate(1131 166)" fill="none" stroke="#f8be5a" stroke-width="2.3"/>
+     <use href="#camp-star" transform="translate(1157 351) scale(.68)"/>
+     <use href="#camp-star" transform="translate(1006 36) scale(.37)"/>
+     <use href="#camp-star" transform="translate(533 349) scale(.37)"/>
+    </svg>
+    <svg class="camp-sign" aria-hidden="true" viewBox="0 0 72 65">
+     <path fill="currentColor" d="M52 10C43 16 38 44 26 55 14 67-3 60 4 49 7 44 14 42 19 45 12 45 7 54 12 56 25 63 30 24 43 14 34 15 28 10 25 15 22 19 28 20 30 18 27 25 17 22 20 15 24 6 40 15 52 10Z"/>
+     <use href="#camp-star" transform="translate(60 10) scale(.6)" fill="#ffce65"/>
+    </svg>
+    <div class="camp-hint" aria-hidden="true">Start here !
+     <svg viewBox="0 0 88 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 2Q18 40 82 21M67 10l16 11-16 12"/>
+     </svg>
+    </div>
+    <div class="camp-figure"><img src="media/e39d93c79e1e300c.webp" width="1024" height="1536" alt="" fetchpriority="high"></div>
+    <div class="camp-copy">
+     <p class="camp-paper">六维进化手账</p>
+     <h1 id="camp-name"><span>AI</span> 特训营</h1>
+     <p class="camp-pledge">6周，从0基础到超级个体</p>
+     <p class="camp-line">每周一个目标，六周做出自己的产品。</p>
     </div>
    </div>
-   <div class="art">
-    <img src="media/35158a432e67bb20.webp" width="1635" height="962" alt="银发少年背对观众坐在 AI 训练台前，练习对话、绘图、编程和数据分析" fetchpriority="high">
-    <div class="magic-dust"></div>
+  </div>
+  <div class="hero wrap">
+   <div class="formats"><span><i data-icon="book-open"></i>6 课 · 12 课时</span><span><i data-icon="laptop"></i>线上自学 + 线下实践</span></div>
+   <div class="hero-actions">
+    <a class="gold" href="#route">查看六周路线 <i data-icon="arrow-right"></i></a>
+    <a href="#works"><i data-icon="images"></i> 浏览 AI 作品</a>
    </div>
   </div>
  </section>
@@ -777,6 +892,7 @@ academy.lessons = academy.courses.flatMap(course => [
  document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon,19));
 
  const menu=el('menu'),nav=el('nav');
+ const sideNav=el('side-nav');
  function toggleMenu(open){
    nav.classList.toggle('open',open);
    menu.setAttribute('aria-expanded',String(open));
@@ -790,6 +906,12 @@ academy.lessons = academy.courses.flatMap(course => [
    if(e.key==='Escape'&&nav.classList.contains('open')){toggleMenu(false);menu.focus()}
  });
  const links=[...nav.querySelectorAll('a')];
+ const sectionIcons={'#home':'graduation-cap','#route':'route','#courses':'book-open','#works':'images','#mentor':'user-round','#pricing':'ticket'};
+ for(const link of links){
+   const item=link.cloneNode(true);
+   item.insertAdjacentHTML('afterbegin',icon(sectionIcons[link.hash],23));
+   sideNav.append(item);
+ }
  function updateNav(){
    const top=nav.parentElement.offsetHeight+45;
    const atBottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
@@ -798,6 +920,8 @@ academy.lessons = academy.courses.flatMap(course => [
    if(current!==active){
      current?.removeAttribute('aria-current');
      active.setAttribute('aria-current','location');
+     sideNav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+     sideNav.querySelector('[href="'+active.hash+'"]').setAttribute('aria-current','location');
    }
  }
  window.addEventListener('scroll',updateNav,{passive:true});
