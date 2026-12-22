@@ -1,0 +1,9 @@
+---
+import { sealView } from '../../scripts/travel-privacy.mjs';
+
+const guest = await Astro.slots.render('default', [false]);
+const page = Astro.url.pathname.replace(/\/$/, '');
+const owner = await sealView(page, () => Astro.slots.render('default', [true]));
+---
+<div data-travel-view style="display:contents" set:html={guest}></div>
+{owner && <script is:inline type="application/octet-stream" id="travel-private" data-page={page} set:html={owner} />}

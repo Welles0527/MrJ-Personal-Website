@@ -1,10 +1,11 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import travelPrivacy from './scripts/travel-privacy.mjs';
 
 export default defineConfig({
   output: 'static',
   base: '/officialwebsite',
-  integrations: [react()],
+  integrations: [react(), travelPrivacy()],
   vite: {
     server: {
       strictPort: true,

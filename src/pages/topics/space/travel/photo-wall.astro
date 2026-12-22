@@ -1,4 +1,6 @@
 ---
+import TravelAccess from '../../../../components/TravelAccess.astro';
+import { photoSource, travelAlbum } from '../../../../data/travel-privacy';
 import travelAlbums from '../../../../data/travel-2018-albums.json';
 import albumData from '../../../../data/jamaica-photo-album.json';
 import japanAlbumData from '../../../../data/japan-kanto-2015-album.json';
@@ -6,7 +8,7 @@ import sanyaAlbumData from '../../../../data/sanya-2016-album.json';
 import { sitePath } from '../../../../data/site';
 import { IconWorld } from '@tabler/icons-react';
 
-const albums = [
+const collection = [
   ...travelAlbums.map((data) => ({
     data,
     displayName: data.album.name,
@@ -47,14 +49,19 @@ const albums = [
     caption: '远方，也成为日常',
     insetIds: ['389ba8f246ec6399401778072e384e94f0483f3d', '4d50b87f485f64b1d38ef71c043fdf5ce276d8fe'],
   },
-].map((album, index) => ({
-  ...album,
-  number: String(index + 1).padStart(2, '0'),
-  href: sitePath(`/topics/space/travel/photo-wall/${album.data.album.slug}/`),
-  coverPhoto: album.data.photos.find((photo) => photo.id === album.data.album.coverId) ?? album.data.photos[0],
-  insets: album.insetIds.map((id) => album.data.photos.find((photo) => photo.id === id) ?? album.data.photos[0]),
-}));
-const photoCount = albums.reduce((total, album) => total + album.data.album.count, 0);
+];
+function getView(owner: boolean) {
+  const albums = collection.map(entry => ({ ...entry, data: travelAlbum(entry.data, owner) }))
+    .filter(entry => entry.data.photos.length).map((album, index) => ({
+      ...album,
+      number: String(index + 1).padStart(2, '0'),
+      href: sitePath(`/topics/space/travel/photo-wall/${album.data.album.slug}/`),
+      coverPhoto: album.data.photos.find((photo) => photo.id === album.data.album.coverId) ?? album.data.photos[0],
+      insets: album.insetIds.map((id, i) => album.data.photos.find((photo) => photo.id === id) ?? album.data.photos[(i + 1) % album.data.photos.length]),
+    }));
+  const photoCount = albums.reduce((total, album) => total + album.data.album.count, 0);
+  return { albums, photoCount };
+}
 ---
 
 <!doctype html>
@@ -185,6 +192,9 @@ const photoCount = albums.reduce((total, album) => total + album.data.album.coun
         <span class="sr-only">进入世界地图</span>
       </a>
     </header>
+    <TravelAccess>{(owner: boolean) => {
+      const { albums, photoCount } = getView(owner);
+      return (<>
     <main>
       <header class="cover-intro">
         <h1 class="sr-only">旅行相册 · 把时间装进相册</h1>
@@ -206,7 +216,7 @@ const photoCount = albums.reduce((total, album) => total + album.data.album.coun
           <a class="album-card" href={album.href} data-region={album.region} aria-label={`打开${album.displayName}相册，共${album.data.album.count}张照片`}>
             <img class="paper" src={sitePath('/images/photo-wall/editorial/open-pages-v1.png')} alt="" width="1409" height="1117" aria-hidden="true" />
             <div class="photo-page">
-              <img class="main-photo" src={sitePath(album.data.album.cover)} alt={album.displayName} width={album.coverPhoto.width} height={album.coverPhoto.height} loading="lazy" decoding="async" />
+              <img class="main-photo" {...photoSource(album.data.album.cover)} alt={album.displayName} width={album.coverPhoto.width} height={album.coverPhoto.height} loading="lazy" decoding="async" />
               <span class="photo-kicker">J's journal</span>
               <span class="folio">{album.number}</span>
             </div>
@@ -216,7 +226,7 @@ const photoCount = albums.reduce((total, album) => total + album.data.album.coun
               <p class="editorial-copy">{album.note}</p>
               <p class="page-caption">{album.caption}</p>
               <div class="inset-photos" aria-hidden="true">
-                {album.insets.map((photo) => <img src={sitePath(photo.src)} alt="" width={photo.width} height={photo.height} loading="lazy" decoding="async" />)}
+                {album.insets.map((photo) => <img {...photoSource(photo.src)} alt="" width={photo.width} height={photo.height} loading="lazy" decoding="async" />)}
               </div>
               <div class="page-footer"><span>{album.data.album.count.toLocaleString('en-US')} PHOTOS</span><span class="open-album">翻开相册</span></div>
             </div>
@@ -229,7 +239,11 @@ const photoCount = albums.reduce((total, album) => total + album.data.album.coun
       <span>把时间装进相册</span>
       <a href={sitePath('/')}>返回主站</a>
     </footer>
+      </>);
+    }}</TravelAccess>
     <script>
+      import { openTravelView } from '../../../../scripts/travel-access';
+      await openTravelView();
       const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-button'));
       const albumCards = Array.from(document.querySelectorAll<HTMLElement>('.album-card'));
       const filterStatus = document.querySelector<HTMLElement>('#filter-status');

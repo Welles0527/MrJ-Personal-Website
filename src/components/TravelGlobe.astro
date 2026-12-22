@@ -1,41 +1,47 @@
 ---
+import TravelAccess from './TravelAccess.astro';
+import { photoSource } from '../data/travel-privacy';
 import { sitePath } from '../data/site';
 interface Location { id: string; name: string; markerName: string; mapLabel?: string; mapGroup?: string; country: string; region: string; count: number; latitude: number; longitude: number; href: string; cover: string }
 interface MapPlace { id: string; label: string; latitude: number; longitude: number; albumIds: string[]; count: number; provinceId?: string; isProvince?: boolean }
-interface Props { locations: Location[]; provinces: { id: string; label: string; placeIds: string[] }[] }
-const { locations, provinces } = Astro.props;
-const total = locations.reduce((sum, album) => sum + album.count, 0);
-const countries = new Set(locations.map((album) => album.country));
-const placesById = new Map<string, MapPlace>();
-for (const album of locations) {
-  const id = album.mapGroup ?? album.id;
-  const place = placesById.get(id);
-  if (place) {
-    place.albumIds.push(album.id);
-    place.count += album.count;
-  } else {
-    const { latitude, longitude, count } = album;
-    placesById.set(id, { id, label: album.mapLabel ?? album.markerName, latitude, longitude, count, albumIds: [album.id] });
+interface Props { getLocations: (owner: boolean) => Location[]; provinces: { id: string; label: string; placeIds: string[] }[] }
+const { getLocations, provinces } = Astro.props;
+function getView(owner: boolean) {
+  const locations = getLocations(owner);
+  const total = locations.reduce((sum, album) => sum + album.count, 0);
+  const countries = new Set(locations.map((album) => album.country));
+  const placesById = new Map<string, MapPlace>();
+  for (const album of locations) {
+    const id = album.mapGroup ?? album.id;
+    const place = placesById.get(id);
+    if (place) {
+      place.albumIds.push(album.id);
+      place.count += album.count;
+    } else {
+      const { latitude, longitude, count } = album;
+      placesById.set(id, { id, label: album.mapLabel ?? album.markerName, latitude, longitude, count, albumIds: [album.id] });
+    }
   }
+  for (const { id, label, placeIds } of provinces) {
+    const members = [...placesById.values()].filter(place => placeIds.includes(place.id));
+    if (!members.length) continue;
+    for (const place of members) place.provinceId = id;
+    placesById.set(id, {
+      id, label, isProvince: true,
+      latitude: members.reduce((sum, place) => sum + place.latitude, 0) / members.length,
+      longitude: members.reduce((sum, place) => sum + place.longitude, 0) / members.length,
+      albumIds: members.flatMap(place => place.albumIds),
+      count: members.reduce((sum, place) => sum + place.count, 0),
+    });
+  }
+  const places = [...placesById.values()];
+  for (const place of places) place.label = place.label.replace('德国捷克', '德国+捷克');
+  const fallbackPlaces = places.filter(place => !place.provinceId && !place.isProvince);
+  const placeLabel = (place: MapPlace) => place.albumIds.length > 1
+    ? `${place.label}，查看 ${place.albumIds.length} 本相册`
+    : `在地球上定位${place.label}`;
+  return { locations, total, countries, places, fallbackPlaces, placeLabel };
 }
-for (const { id, label, placeIds } of provinces) {
-  const members = [...placesById.values()].filter(place => placeIds.includes(place.id));
-  if (!members.length) continue;
-  for (const place of members) place.provinceId = id;
-  placesById.set(id, {
-    id, label, isProvince: true,
-    latitude: members.reduce((sum, place) => sum + place.latitude, 0) / members.length,
-    longitude: members.reduce((sum, place) => sum + place.longitude, 0) / members.length,
-    albumIds: members.flatMap(place => place.albumIds),
-    count: members.reduce((sum, place) => sum + place.count, 0),
-  });
-}
-const places = [...placesById.values()];
-for (const place of places) place.label = place.label.replace('德国捷克', '德国+捷克');
-const fallbackPlaces = places.filter(place => !place.provinceId && !place.isProvince);
-const placeLabel = (place: MapPlace) => place.albumIds.length > 1
-  ? `${place.label}，查看 ${place.albumIds.length} 本相册`
-  : `在地球上定位${place.label}`;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -48,6 +54,9 @@ const placeLabel = (place: MapPlace) => place.albumIds.length > 1
     <script is:inline src="/officialwebsite/account-entry.js" defer></script>
   </head>
   <body>
+    <TravelAccess>{(owner: boolean) => {
+      const { locations, total, countries, places, fallbackPlaces, placeLabel } = getView(owner);
+      return (<>
     <main class="atlas" data-atlas>
       <header class="topbar"><a class="other-projects" href="/#projects">查看其他AI项目</a><h1 class="brand">J先生 旅行影像志</h1></header>
       <aside class="journal">
@@ -63,7 +72,7 @@ const placeLabel = (place: MapPlace) => place.albumIds.length > 1
         <nav class="album-list" aria-label="旅行相册">
           {locations.map((album, index) => <div class="album-row" data-album-row={album.id} data-region={album.country === '中国' ? 'domestic' : 'international'}>
             <button type="button" class="album-focus" data-focus={album.id} aria-label={`在地球上定位${album.markerName}`} aria-pressed="false">
-              <img src={sitePath(album.cover)} width="56" height="56" alt={`${album.markerName}相册封面`} />
+              <img {...photoSource(album.cover)} width="56" height="56" alt={`${album.markerName}相册封面`} />
               <span><strong>{album.name}</strong><small>{album.country} · {album.count.toLocaleString()} 张照片</small></span><em>{String(index+1).padStart(2,'0')}</em>
             </button>
             <a class="album-open" href={album.href} aria-label={`打开${album.markerName}相册`}>↗</a>
@@ -107,6 +116,8 @@ const placeLabel = (place: MapPlace) => place.albumIds.length > 1
       <script id="cesium-albums" type="application/json" is:inline set:html={JSON.stringify(locations.map(a=>({...a,cover:sitePath(a.cover)})))} />
       <script id="cesium-places" type="application/json" is:inline set:html={JSON.stringify(places)} />
     </main>
+      </>);
+    }}</TravelAccess>
     <script>import '../scripts/travel-globe';</script>
   </body>
 </html>

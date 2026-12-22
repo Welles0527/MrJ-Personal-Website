@@ -1,8 +1,10 @@
 import { Viewer, TileMapServiceImageryProvider, ArcGisMapServerImageryProvider, ImageryLayer, Cartesian3, Cartesian2, Color, DirectionalLight, Matrix4, PerspectiveFrustum, Rectangle, SceneTransforms, SceneMode } from 'cesium';
+import { openTravelView, readAlbumPreview, showPhoto, watchPhotos } from './travel-access';
 import { attachStarMapSky } from './starmap-sky';
 
 type Album = { id: string; name: string; markerName: string; mapGroup?: string; country: string; region: string; count: number; latitude: number; longitude: number; href: string; cover: string };
 type MapPlace = { id: string; label: string; latitude: number; longitude: number; albumIds: string[]; provinceId?: string; isProvince?: boolean };
+await openTravelView();
 const albums: Album[] = JSON.parse(document.querySelector('#cesium-albums')?.textContent || '[]');
 const places: MapPlace[] = JSON.parse(document.querySelector('#cesium-places')?.textContent || '[]');
 const albumsById = new Map(albums.map(album => [album.id, album]));
@@ -52,7 +54,8 @@ selectionButtons.forEach(button => {
     images.style.cssText = 'display:flex;gap:5px';
     items.slice(0,3).forEach(album => {
       const image = document.createElement('img');
-      image.src = album.cover;
+      const cover = document.querySelector<HTMLImageElement>('[data-album-row="' + CSS.escape(album.id) + '"] img');
+      if (cover) showPhoto(image, cover);
       image.alt = album.name + '相册封面';
       image.style.cssText = 'width:0;flex:1;min-width:0;height:125px;object-fit:cover;border-radius:7px';
       images.append(image);
@@ -92,6 +95,7 @@ const closeSelection = () => {
   const restoreFocus = panel.contains(document.activeElement);
   albumRequest?.abort();
   panel.hidden = true;
+  watchPhotos(panelGallery, false);
   panelGallery.replaceChildren();
   if (restoreFocus) {
     const trigger = selectionTrigger?.getClientRects().length ? selectionTrigger : homeButton;
@@ -110,6 +114,7 @@ async function loadPanelPhotos(album: Album) {
   const request = new AbortController();
   albumRequest = request;
   panelScroll.scrollTop = 0;
+  watchPhotos(panelGallery, false);
   panelGallery.replaceChildren();
   panelStatus.hidden = false;
   panelStatus.textContent = '正在加载照片…';
@@ -120,13 +125,16 @@ async function loadPanelPhotos(album: Album) {
     // Read the published gallery markup without mounting it or loading its images.
     const template = document.createElement('template');
     template.innerHTML = await response.text();
+    await readAlbumPreview(template);
     if (request.signal.aborted) return;
 
     const fragment = document.createDocumentFragment();
     let groupLabel: string | undefined;
     let photos: HTMLDivElement | undefined;
-    for (const card of template.content.querySelectorAll<HTMLElement>('.photo-card[data-src]')) {
-      const src = new URL(card.dataset.src!, response.url);
+    for (const card of template.content.querySelectorAll<HTMLElement>('.photo-card')) {
+      const source = card.querySelector('img');
+      if (!source) continue;
+      const src = new URL(source.dataset.privatePhoto || source.getAttribute('src') || '', response.url);
       if (src.origin !== location.origin || !src.pathname.includes('/images/photo-wall/')) continue;
       const label = card.dataset.day || card.closest('section')?.querySelector('h2, h3')?.textContent?.trim() || '';
       if (!photos || groupLabel !== label) {
@@ -151,12 +159,14 @@ async function loadPanelPhotos(album: Album) {
       image.loading = 'lazy';
       image.decoding = 'async';
       image.alt = card.getAttribute('aria-label') || '查看照片';
-      image.src = src.href;
+      if (source.dataset.privatePhoto) image.dataset.privatePhoto = src.pathname;
+      else image.src = src.href;
       photo.append(image);
       photos.append(photo);
     }
     if (!photos) throw new Error('No photos in album preview');
     panelGallery.replaceChildren(fragment);
+    watchPhotos(panelGallery);
     panelStatus.hidden = true;
   } catch {
     if (!request.signal.aborted) panelStatus.textContent = '照片暂时无法加载，可打开完整相册查看。';
@@ -233,6 +243,7 @@ function selectPlace(place: MapPlace, moveFocus = false) {
     row.append(button);
     list.append(row);
   }
+  watchPhotos(panelGallery, false);
   panelGallery.replaceChildren(list);
   panelScroll.scrollTop = 0;
   if (moveFocus) panel.focus({ preventScroll: true });

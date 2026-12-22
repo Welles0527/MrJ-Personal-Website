@@ -1,9 +1,10 @@
 ---
+import { travelAlbum } from '../../../../data/travel-privacy';
 import TravelGlobe from '../../../../components/TravelGlobe.astro';
-import jamaicaAlbumData from '../../../../data/jamaica-photo-album.json';
-import japanAlbumData from '../../../../data/japan-kanto-2015-album.json';
-import sanyaAlbumData from '../../../../data/sanya-2016-album.json';
-import travelAlbums from '../../../../data/travel-2018-albums.json';
+import rawJamaicaAlbumData from '../../../../data/jamaica-photo-album.json';
+import rawJapanAlbumData from '../../../../data/japan-kanto-2015-album.json';
+import rawSanyaAlbumData from '../../../../data/sanya-2016-album.json';
+import rawTravelAlbums from '../../../../data/travel-2018-albums.json';
 import { sitePath } from '../../../../data/site';
 
 const travelCoordinates = {
@@ -37,59 +38,65 @@ const travelCoordinates = {
   'naked-valley-2018': { country: '中国', region: '中国 · 浙江 · 裸心谷', latitude: 30.562559, longitude: 119.86982 },
   'huzhou-2018': { country: '中国', region: '中国 · 浙江 · 湖州', latitude: 30.959429, longitude: 120.102669 },
 };
-const locations = [
-  ...travelAlbums.map((data) => ({
-    id: data.album.slug,
-    name: data.album.name,
-    markerName: data.title,
-    ...travelCoordinates[data.album.slug as keyof typeof travelCoordinates],
-    count: data.album.count,
-    href: sitePath(`/topics/space/travel/photo-wall/${data.album.slug}/`),
-    cover: data.album.cover,
-  })),
-  {
-    id: 'sanya',
-    name: '2016 海南三亚',
-    markerName: '三亚（2016年）',
-    mapLabel: '三亚',
-    country: '中国',
-    region: '中国 · 海南',
-    count: sanyaAlbumData.album.count,
-    latitude: 18.2528,
-    longitude: 109.5119,
-    href: sitePath('/topics/space/travel/photo-wall/sanya-2016'),
-    cover: sanyaAlbumData.album.cover,
-  },
-  {
-    id: 'jamaica',
-    name: '(2004-2005)牙买加',
-    markerName: '牙买加',
-    country: '牙买加',
-    region: '加勒比海 · 牙买加',
-    count: jamaicaAlbumData.album.count,
-    latitude: 18.1096,
-    longitude: -77.2975,
-    href: sitePath('/topics/space/travel/photo-wall/jamaica'),
-    cover: jamaicaAlbumData.album.cover,
-  },
-  {
-    id: 'japan-kanto',
-    name: '2015年日本（关东）',
-    markerName: '东京',
-    mapLabel: '关东',
-    country: '日本',
-    region: '日本 · 关东',
-    count: japanAlbumData.album.count,
-    latitude: 35.6762,
-    longitude: 139.6503,
-    href: sitePath('/topics/space/travel/photo-wall/japan-kanto-2015'),
-    cover: japanAlbumData.album.cover,
-  },
-];
+const getLocations = (owner: boolean) => {
+  const jamaicaAlbumData = travelAlbum(rawJamaicaAlbumData, owner);
+  const japanAlbumData = travelAlbum(rawJapanAlbumData, owner);
+  const sanyaAlbumData = travelAlbum(rawSanyaAlbumData, owner);
+  const travelAlbums = rawTravelAlbums.map(data => travelAlbum(data, owner));
+  return [
+    ...travelAlbums.map((data) => ({
+      id: data.album.slug,
+      name: data.album.name,
+      markerName: data.title,
+      ...travelCoordinates[data.album.slug as keyof typeof travelCoordinates],
+      count: data.album.count,
+      href: sitePath(`/topics/space/travel/photo-wall/${data.album.slug}/`),
+      cover: data.album.cover,
+    })),
+    {
+      id: 'sanya',
+      name: '2016 海南三亚',
+      markerName: '三亚（2016年）',
+      mapLabel: '三亚',
+      country: '中国',
+      region: '中国 · 海南',
+      count: sanyaAlbumData.album.count,
+      latitude: 18.2528,
+      longitude: 109.5119,
+      href: sitePath('/topics/space/travel/photo-wall/sanya-2016'),
+      cover: sanyaAlbumData.album.cover,
+    },
+    {
+      id: 'jamaica',
+      name: '(2004-2005)牙买加',
+      markerName: '牙买加',
+      country: '牙买加',
+      region: '加勒比海 · 牙买加',
+      count: jamaicaAlbumData.album.count,
+      latitude: 18.1096,
+      longitude: -77.2975,
+      href: sitePath('/topics/space/travel/photo-wall/jamaica'),
+      cover: jamaicaAlbumData.album.cover,
+    },
+    {
+      id: 'japan-kanto',
+      name: '2015年日本（关东）',
+      markerName: '东京',
+      mapLabel: '关东',
+      country: '日本',
+      region: '日本 · 关东',
+      count: japanAlbumData.album.count,
+      latitude: 35.6762,
+      longitude: 139.6503,
+      href: sitePath('/topics/space/travel/photo-wall/japan-kanto-2015'),
+      cover: japanAlbumData.album.cover,
+    },
+  ].filter(location => location.count > 0);
+};
 const provinces = [
   { id: 'zhejiang', label: '浙江', placeIds: ['xinchang-2024', 'hangzhou-2024', 'qiandao-lake-2020', 'naked-valley-2018', 'huzhou-2018'] },
   { id: 'jiangsu', label: '江苏', placeIds: ['yixing-yaohu-2025', 'wuxi-2025', 'nanjing-2021'] },
 ];
 
 ---
-<TravelGlobe locations={locations} provinces={provinces} />
+<TravelGlobe getLocations={getLocations} provinces={provinces} />

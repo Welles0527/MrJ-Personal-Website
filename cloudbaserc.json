@@ -6,6 +6,7 @@
   "functions": [
     {"name": "codex-reset", "type": "Event", "runtime": "Nodejs20.19", "handler": "index.main", "timeout": 15, "memorySize": 128, "description": "Live reset prediction for GET /api/codex-reset."},
     {"name": "moji-weather", "type": "Event", "runtime": "Nodejs20.19", "handler": "index.main", "timeout": 40, "memorySize": 128, "description": "Read and cache public Moji daily weather forecasts; GET /api/moji-weather."},
+    {"name": "travel-photo-access", "type": "Event", "runtime": "Nodejs20.19", "handler": "index.main", "timeout": 15, "memorySize": 128, "description": "Owner-only key for encrypted travel photos. No HTTP mapping."},
     {"name": "family-health", "type": "Event", "runtime": "Nodejs20.19", "handler": "index.main", "timeout": 60, "memorySize": 256, "description": "Private account health archives and immutable attachment chunks. No HTTP mapping."},
     {
       "name": "referee-likes",

@@ -1,26 +1,32 @@
 ---
+import TravelAccess from '../../../../../components/TravelAccess.astro';
+import { photoSource, travelAlbum } from '../../../../../data/travel-privacy';
 import albums from '../../../../../data/travel-2018-albums.json';
 
 export function getStaticPaths() {
   return albums.map((albumData) => ({ params: { album: albumData.album.slug }, props: { albumData } }));
 }
-const { albumData } = Astro.props;
+const { albumData: original } = Astro.props;
 import { sitePath } from '../../../../../data/site';
 
 const photoWallHref = sitePath('/topics/space/travel/photo-wall');
-const coverPhoto = albumData.photos.find((photo) => photo.id === albumData.album.coverId) ?? albumData.photos[0];
-const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-const days = albumData.album.dayOrder.map((dayKey, index) => {
-  const [year, month, day] = dayKey.split('-').map(Number);
-  return {
-    key: dayKey,
-    index: index + 1,
-    label: `${month}月${day}日`,
-    fullLabel: `${year}年${month}月${day}日`,
-    weekday: weekdays[new Date(`${dayKey}T12:00:00Z`).getUTCDay()],
-    photos: albumData.photos.filter((photo) => photo.dayKey === dayKey),
-  };
-});
+function getView(owner: boolean) {
+  const albumData = travelAlbum(original, owner);
+  const coverPhoto = albumData.photos.find((photo) => photo.id === albumData.album.coverId) ?? albumData.photos[0];
+  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const days = albumData.album.dayOrder.map((dayKey, index) => {
+    const [year, month, day] = dayKey.split('-').map(Number);
+    return {
+      key: dayKey,
+      index: index + 1,
+      label: `${month}月${day}日`,
+      fullLabel: `${year}年${month}月${day}日`,
+      weekday: weekdays[new Date(`${dayKey}T12:00:00Z`).getUTCDay()],
+      photos: albumData.photos.filter((photo) => photo.dayKey === dayKey),
+    };
+  });
+  return { albumData, coverPhoto, days };
+}
 ---
 
 <!doctype html>
@@ -30,8 +36,8 @@ const days = albumData.album.dayOrder.map((dayKey, index) => {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#184e57" />
     <meta name="robots" content="noindex" />
-    <meta name="description" content={`${albumData.album.name}相册，共${albumData.album.count}张照片。`} />
-    <title>{albumData.album.name} · J先生个人空间</title>
+    <meta name="description" content={original.album.name + "旅行相册"} />
+    <title>{original.album.name} · J先生个人空间</title>
     <style is:global>
       :root {
         color-scheme: dark;
@@ -146,6 +152,9 @@ const days = albumData.album.dayOrder.map((dayKey, index) => {
   <script is:inline src="/officialwebsite/account-entry.js" defer></script>
 </head>
   <body>
+    <TravelAccess>{(owner: boolean) => {
+      const { albumData, coverPhoto, days } = getView(owner);
+      return (<>
     <div class="shell">
       <nav class="topbar" aria-label="相册导航">
         <a class="back-link" href={photoWallHref}><span aria-hidden="true">←</span> 返回照片墙</a>
@@ -164,7 +173,7 @@ const days = albumData.album.dayOrder.map((dayKey, index) => {
             </div>
           </div>
           <div class="hero-cover">
-            <img src={sitePath(coverPhoto.src)} alt={`${albumData.album.name}相册封面`} width={coverPhoto.width} height={coverPhoto.height} fetchpriority="high" />
+            {coverPhoto && <img {...photoSource(coverPhoto.src)} alt={`${albumData.album.name}相册封面`} width={coverPhoto.width} height={coverPhoto.height} fetchpriority="high" />}
             <div class="cover-note"><span>{albumData.album.dateRange}</span><span>{albumData.title}</span></div>
           </div>
         </header>
@@ -182,18 +191,21 @@ const days = albumData.album.dayOrder.map((dayKey, index) => {
             </header>
             <div class="gallery">
               {day.photos.map((photo, index) => (
-                <button class="photo-card" type="button" data-src={sitePath(photo.src)} data-day={day.fullLabel} aria-label={`查看${day.fullLabel}第${index + 1}张照片`}>
-                  <img src={sitePath(photo.src)} alt={`${day.fullLabel}旅行照片 ${index + 1}`} width={photo.width} height={photo.height} loading={day.index === 1 && index < 4 ? 'eager' : 'lazy'} decoding="async" />
+                <button class="photo-card" type="button" data-day={day.fullLabel} aria-label={`查看${day.fullLabel}第${index + 1}张照片`}>
+                  <img {...photoSource(photo.src)} alt={`${day.fullLabel}旅行照片 ${index + 1}`} width={photo.width} height={photo.height} loading={day.index === 1 && index < 4 ? 'eager' : 'lazy'} decoding="async" />
                 </button>
               ))}
             </div>
           </section>
         ))}
+        {!albumData.photos.length && <p>这本相册暂无公开照片。</p>}
       </main>
 
       <footer><span>{albumData.album.name} · 按拍摄日期编排</span><span>{albumData.album.count} 张照片 · {albumData.album.dayCount} 天</span></footer>
     </div>
 
+      </>);
+    }}</TravelAccess>
     <dialog id="lightbox" aria-label="照片预览">
       <div class="lightbox-stage">
         <img id="lightbox-image" src="" alt="" />
@@ -205,6 +217,8 @@ const days = albumData.album.dayOrder.map((dayKey, index) => {
     </dialog>
 
     <script>
+      import { openTravelView, showPhoto } from '../../../../../scripts/travel-access';
+      await openTravelView();
       const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.photo-card'));
       const dialog = document.querySelector<HTMLDialogElement>('#lightbox');
       const image = document.querySelector<HTMLImageElement>('#lightbox-image');
@@ -214,7 +228,7 @@ const days = albumData.album.dayOrder.map((dayKey, index) => {
       const update = () => {
         const card = cards[currentIndex];
         if (!card || !image || !day || !position) return;
-        image.src = card.dataset.src || '';
+        showPhoto(image, card.querySelector('img')!);
         image.alt = card.getAttribute('aria-label') || '旅行照片';
         day.textContent = card.dataset.day || '';
         position.textContent = `${currentIndex + 1} / ${cards.length}`;
