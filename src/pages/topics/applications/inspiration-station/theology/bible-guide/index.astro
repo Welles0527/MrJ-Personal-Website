@@ -523,12 +523,12 @@ const subcollections = [
 </script>
 
 <style>
-  :global(html) {
+  :global(html:has(.guide-page)) {
     background: #080704;
     scroll-behavior: smooth;
   }
 
-  :global(body) {
+  :global(body:has(.guide-page)) {
     margin: 0;
     background: #080704;
   }
@@ -1871,7 +1871,11 @@ const subcollections = [
   .guide-book-card > .guide-book-detail { padding-inline: 24px; font-size: 16px; }
 
   @media (min-width: 901px) {
-    .guide-page { zoom: 0.75; }
+    .guide-page {
+      --guide-zoom: 0.75;
+      zoom: var(--guide-zoom);
+      min-height: calc(100vh / var(--guide-zoom));
+    }
   }
 
   @media (max-width: 900px) {

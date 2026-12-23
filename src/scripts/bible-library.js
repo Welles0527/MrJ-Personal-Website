@@ -13,7 +13,6 @@ const readerStore = createBibleReaderCloudStore({
 const books = new Map([...document.querySelectorAll('[data-books] a[data-code]')].map(link => [
   link.dataset.code, {
     name: link.textContent,
-    cover: link.dataset.cover,
     author: link.dataset.author,
     status: link.dataset.status,
     testament: link.dataset.testament,
@@ -22,7 +21,7 @@ const books = new Map([...document.querySelectorAll('[data-books] a[data-code]')
 ]));
 const elements = {
   tabs: [...document.querySelectorAll('[data-type]')],
-  filters: document.querySelector('[data-filters]'),
+  testaments: [...document.querySelectorAll('[data-testament-filter]')],
   search: document.querySelector('[data-search]'),
   book: document.querySelector('[data-book]'),
   chapter: document.querySelector('[data-chapter]'),
@@ -40,7 +39,8 @@ const elements = {
   toast: document.querySelector('[data-toast]')
 };
 
-const filter = { type: 'all', query: '', book: 'all', chapter: 'all', verse: 'all' };
+const initialFilter = { type: 'all', testament: '', query: '', book: 'first', chapter: 'all', verse: 'all' };
+const filter = { ...initialFilter };
 let records = [];
 let visibleRecords = [];
 let bibleChapters = {};
@@ -110,43 +110,52 @@ function updateOptions(field, label, options) {
   control.value = filter[field];
 }
 
-function renderSummary(volumes) {
-  const groups = { '旧约': [], '新约': [] };
-  for (const [code, book] of books) {
-    const items = volumes.get(code);
-    if (!items) continue;
-    const bookmarks = items.filter(item => item.bookmark).length;
-    const notes = items.filter(item => item.note).length;
-    const totals = [
-      bookmarks && filter.type !== 'note' ? `${bookmarks} 条收藏` : '',
-      notes && filter.type !== 'bookmark' ? `${notes} 篇笔记` : ''
-    ].filter(Boolean).join(' · ');
-    groups[book.testament].push(`<button type="button" class="plate volume" data-volume="${code}"
-      aria-pressed="${filter.book === code}" aria-controls="book-pages">
-      <img src="${book.cover}" alt="" loading="lazy">
-      <span>${book.name}<small>${totals}</small></span>
-    </button>`);
+function renderSummary(codes) {
+  const totals = new Map(codes.map(code => [code, { bookmarks: 0, notes: 0 }]));
+  for (const record of records) {
+    const count = totals.get(record.book);
+    if (!count) continue;
+    if (record.bookmark) count.bookmarks++;
+    if (record.note) count.notes++;
   }
-  elements.summary.innerHTML = Object.entries(groups).filter(([, cards]) => cards.length)
-    .map(([testament, cards]) => `<section class="collection">
-      <h2><span>${testament}全书</span></h2><div class="volume-grid">${cards.join('')}</div>
-    </section>`).join('');
+  elements.summary.innerHTML = codes.map(code => {
+    const name = bookName(code);
+    const { bookmarks, notes } = totals.get(code);
+    return `<button type="button" class="plate volume" data-volume="${code}"
+      aria-label="${name}，${bookmarks} 条收藏，${notes} 篇笔记"
+      aria-pressed="${filter.book === code}" aria-controls="book-pages">
+      <span class="${name.length > 5 ? 'long-title' : ''}">${name}</span>
+      <small>${bookmarks}⭐️ ${notes}📒</small>
+    </button>`;
+  }).join('');
 }
 
 function filterRecords() {
   let matches = records.filter(matchesLibraryContext);
-  const volumes = new Map();
-  for (const item of matches) {
-    if (!volumes.has(item.book)) volumes.set(item.book, []);
-    volumes.get(item.book).push(item);
-  }
-  const options = new Map();
+  const counts = new Map();
+  for (const item of matches) counts.set(item.book, (counts.get(item.book) || 0) + 1);
+  const groups = { '旧约': [], '新约': [] };
   for (const [code, book] of books) {
-    if (volumes.has(code)) options.set(code, `${book.name} (${volumes.get(code).length})`);
+    if (counts.has(code)) groups[book.testament].push(code);
   }
-  updateOptions('book', '全部经卷', options);
-  renderSummary(volumes);
-  if (filter.book !== 'all') matches = matches.filter(item => item.book === filter.book);
+  if (!filter.testament && matches.length) {
+    filter.testament = groups['旧约'].length ? '旧约' : '新约';
+    filter.book = 'first';
+  }
+  for (const button of elements.testaments) {
+    const name = button.dataset.testamentFilter;
+    button.setAttribute('aria-pressed', String(filter.testament === name));
+    button.querySelector('small').textContent = `${groups[name].length} 卷`;
+  }
+  const codes = groups[filter.testament] || [];
+  if (filter.book !== 'all' && !codes.includes(filter.book)) {
+    filter.book = codes[0] || 'all';
+    filter.chapter = filter.verse = 'all';
+  }
+  updateOptions('book', '全部经卷', new Map(codes.map(code => [code, `${bookName(code)} (${counts.get(code)})`])));
+  renderSummary(codes);
+  matches = matches.filter(item => books.get(item.book).testament === filter.testament &&
+    (filter.book === 'all' || item.book === filter.book));
   for (const [key, unit] of [['chapter', '章'], ['verse', '节']]) {
     const numbers = [...new Set(matches.map(item => item[key]))].sort((a, b) => a - b);
     updateOptions(key, `全部${unit}`, new Map(numbers.map(n => [String(n), `第 ${n} ${unit}`])));
@@ -205,26 +214,23 @@ function render() {
     tab.querySelector('[data-tab-count]').textContent = ownerId ? counts[tab.dataset.type] : '';
   }
   visibleRecords = filterRecords();
-  elements.filters.hidden = elements.library.hidden = !records.length;
+  elements.library.hidden = !records.length;
   elements.shelves.hidden = Boolean(records.length);
   elements.export.disabled = !visibleRecords.length;
-  elements.count.textContent = visibleRecords.length ? `共 ${visibleRecords.length} 段经文` : '';
+  elements.count.textContent = visibleRecords.length ? `当前显示 ${visibleRecords.length} 段经文` : '';
   elements.list.replaceChildren();
   if (!records.length) return;
   if (!visibleRecords.length) {
-    elements.list.innerHTML = '<div class="empty-state">没有符合条件的经文。<button type="button" data-show-all>查看全部资料</button></div>';
-    return;
-  }
-  if (filter.book === 'all' && !filter.query && filter.chapter === 'all' && filter.verse === 'all') {
-    elements.count.textContent = `共 ${elements.book.options.length - 1} 卷 · ${visibleRecords.length} 段经文，点选经卷查看全文`;
+    elements.list.innerHTML = `<div class="empty-state">${filter.testament}没有符合条件的经文。<button type="button" data-show-all>重置筛选</button></div>`;
     return;
   }
   renderPages();
 }
 
 function resetFilters() {
-  Object.assign(filter, { type: 'all', query: '', book: 'all', chapter: 'all', verse: 'all' });
+  Object.assign(filter, initialFilter);
   elements.search.value = '';
+  elements.summary.scrollTop = 0;
   render();
 }
 
@@ -272,8 +278,28 @@ for (const tab of elements.tabs) {
   });
 }
 
+function showSelection(fromVolume = false) {
+  if ((fromVolume && window.matchMedia('(max-width: 760px)').matches) || elements.list.getBoundingClientRect().top < 0) {
+    elements.list.scrollIntoView({ block: 'start' });
+  }
+}
+
+for (const button of elements.testaments) {
+  button.addEventListener('click', () => {
+    filter.testament = button.dataset.testamentFilter;
+    filter.book = filter.query ? 'all' : 'first';
+    filter.chapter = filter.verse = 'all';
+    elements.summary.scrollTop = 0;
+    render();
+    showSelection();
+  });
+}
+
 elements.search.addEventListener('input', () => {
   filter.query = elements.search.value.trim();
+  filter.book = filter.query ? 'all' : 'first';
+  filter.chapter = filter.verse = 'all';
+  elements.summary.scrollTop = 0;
   render();
 });
 for (const field of ['book', 'chapter', 'verse']) {
@@ -282,6 +308,7 @@ for (const field of ['book', 'chapter', 'verse']) {
     if (field === 'book') filter.chapter = 'all';
     if (field !== 'verse') filter.verse = 'all';
     render();
+    showSelection();
   });
 }
 elements.reset.addEventListener('click', resetFilters);
@@ -302,8 +329,8 @@ elements.summary.addEventListener('click', event => {
   Object.assign(filter, { book: volume.dataset.volume, chapter: 'all', verse: 'all', query: '' });
   elements.search.value = '';
   render();
-  elements.list.focus({ preventScroll: true });
-  elements.list.scrollIntoView({ block: 'start' });
+  elements.summary.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  showSelection(true);
 });
 
 elements.list.addEventListener('click', event => {

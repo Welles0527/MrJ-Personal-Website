@@ -12,14 +12,14 @@ const bookIds = [
   '1th','2th','1ti','2ti','tit','phm','heb','jas','1pe','2pe','1jn','2jn','3jn','jud','rev'
 ];
 const sections = [
-  { name: '摩西五经', folder: 'pentateuch', cover: 'pentateuch/exodus', categories: ['摩西五经'] },
-  { name: '历史书', folder: 'history', cover: 'history/judges', categories: ['历史书'] },
-  { name: '诗歌智慧书', folder: 'wisdom', cover: 'wisdom/psalms', categories: ['诗歌智慧书'] },
-  { name: '先知书', folder: 'prophets', cover: 'prophets/jeremiah', categories: ['大先知书', '小先知书'] },
-  { name: '福音书与使徒行传', folder: 'gospels', cover: 'gospels/john', categories: ['福音书', '教会历史'] },
-  { name: '保罗书信', folder: 'epistles', cover: 'epistles/romans', categories: ['保罗书信'] },
-  { name: '普通书信', folder: 'epistles', cover: 'epistles/first-peter', categories: ['普通书信'] },
-  { name: '启示录', folder: 'epistles', cover: 'epistles/revelation', categories: ['启示文学'] }
+  { name: '摩西五经', cover: 'pentateuch/exodus', categories: ['摩西五经'] },
+  { name: '历史书', cover: 'history/judges', categories: ['历史书'] },
+  { name: '诗歌智慧书', cover: 'wisdom/psalms', categories: ['诗歌智慧书'] },
+  { name: '先知书', cover: 'prophets/jeremiah', categories: ['大先知书', '小先知书'] },
+  { name: '福音书与使徒行传', cover: 'gospels/john', categories: ['福音书', '教会历史'] },
+  { name: '保罗书信', cover: 'epistles/romans', categories: ['保罗书信'] },
+  { name: '普通书信', cover: 'epistles/first-peter', categories: ['普通书信'] },
+  { name: '启示录', cover: 'epistles/revelation', categories: ['启示文学'] }
 ].map(section => ({
   ...section,
   books: guide.books.filter(book => section.categories.includes(book.category))
@@ -38,7 +38,7 @@ const tabs = [
     <meta name="description" content="查看微读圣经中的个人收藏与笔记，按经卷、章、节查找经文。" />
     <title>经文收藏与笔记 · 微读圣经</title>
     <link rel="icon" type="image/png" href={`${root}/icons/bible-orange.png`} />
-    <link rel="stylesheet" href={`${root}/demos/bible-library-demo/styles.css`} />
+    <link rel="stylesheet" href={`${root}/demos/bible-library-demo/styles.css?v=book-index`} />
   </head>
   <body>
     <a class="skip-link" href="#library-results">跳到经文</a>
@@ -65,20 +65,31 @@ const tabs = [
         </div>
       </div>
       <section id="library-results" aria-label="经文资料" tabindex="-1">
-        <div class="filters" hidden data-filters>
-          <label class="search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m16 16 5 5" /></svg>
-            <input type="search" aria-label="搜索经文或笔记" placeholder="搜索经文或笔记" data-search />
-          </label>
-          <select aria-label="经卷" data-book></select>
-          <select aria-label="章节" data-chapter></select>
-          <select aria-label="节" data-verse></select>
-          <button type="button" data-reset>重置筛选</button>
-          <button type="button" data-export>导出 CSV</button>
-        </div>
-        <div data-library hidden>
-          <p class="result-count" aria-live="polite" data-result-count></p>
-          <div class="book-summary" data-summary aria-label="按经卷汇总"></div>
+        <div class="library-layout" data-library hidden>
+          <nav class="library-index" aria-label="经卷目录">
+            <div class="testament-tabs" role="group" aria-label="按旧约、新约筛选">
+              {['旧约', '新约'].map(name => (
+                <button type="button" data-testament-filter={name} aria-controls="volume-grid book-pages">
+                  {name}<small></small>
+                </button>
+              ))}
+            </div>
+            <div class="filters">
+              <label class="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m16 16 5 5" /></svg>
+                <input type="search" aria-label="搜索经文或笔记" placeholder="搜索经文或笔记" data-search />
+              </label>
+              <select aria-label="经卷" data-book></select>
+              <select aria-label="章节" data-chapter></select>
+              <select aria-label="节" data-verse></select>
+            </div>
+            <div class="volume-grid" id="volume-grid" data-summary></div>
+            <div class="index-actions">
+              <button type="button" data-reset>重置筛选</button>
+              <button type="button" data-export>导出 CSV</button>
+            </div>
+            <p class="result-count" aria-live="polite" data-result-count></p>
+          </nav>
           <div id="book-pages" data-record-list tabindex="-1"></div>
         </div>
         <div class="shelves" data-shelves aria-label="选择经卷开始阅读">
@@ -109,8 +120,7 @@ const tabs = [
           {group.books.map(book => (
             <a href={`${reader}?book=${bookIds[book.order - 1]}&chapter=1#bible-reader`}
               data-code={bookIds[book.order - 1]} data-testament={book.testament}
-              data-author={attributions[book.slug][1]} data-status={statuses[attributions[book.slug][0]]}
-              data-cover={`${artwork}/${group.folder}/${book.slug}.webp`}>{book.title}</a>
+              data-author={attributions[book.slug][1]} data-status={statuses[attributions[book.slug][0]]}>{book.title}</a>
           ))}
         </div>
       ))}
