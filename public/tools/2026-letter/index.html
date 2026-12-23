@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#281309">
+<meta name="robots" content="noindex,nofollow">
+<title>岁末来信 · ChatGPT 致 J 先生 | 2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='6' width='30' height='20' rx='2' fill='%23f4e3c5'/%3E%3Cpath d='M2 7l14 11L30 7' stroke='%23b18454' fill='none'/%3E%3Ccircle cx='16' cy='18' r='5' fill='%23911513'/%3E%3C/svg%3E">
+<style>
+:root {
+  --kai: 'STKaiti','KaiTi','Kaiti SC','BiauKai','Songti SC','Noto Serif CJK SC',serif;
+  --song: 'Songti SC','STSong','SimSun','Noto Serif CJK SC','Source Han Serif SC',serif;
+  --latin: 'Garamond','Baskerville','Times New Roman',serif;
+  --desk: url('./desk.webp');
+  --mobile-desk: url('./mobile.webp');
+  --paper: url('./paper.webp');
+  --mail: url('./envelope.webp');
+}
+* { box-sizing:border-box }
+html { background:#231108; color:#3b2215; -webkit-text-size-adjust:100% }
+body { margin:0; font-family:var(--kai) }
+button { font:inherit; background:transparent; color:inherit; padding:0; border:none; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+button:focus-visible { outline:2px solid #ffc36c; outline-offset:6px }
+::selection { background:#dfba8c; color:#33150c }
+[hidden] { display:none !important }
+.symbols { position:absolute; width:0; height:0; overflow:hidden }
+.desktop { position:fixed; inset:0; pointer-events:none; background:var(--desk) center / cover no-repeat; z-index:0 }
+.desktop::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 54%,#1f0a0338 4%,#1b0c0633 63%,transparent 87%); }
+.desktop::before { content:""; position:absolute; inset:0; background:radial-gradient(ellipse 29% 42% at 94% 10%, #ffbd482c,transparent); animation:light 5.3s ease-in-out infinite alternate }
+@keyframes light { 0%,54%,65%,100%{opacity:.42} 22%,59%,80%{opacity:1} }
+@media (min-aspect-ratio: 8/5) { .desktop { background-position:center 32% } }
+@media (max-aspect-ratio: 6/5) { .desktop { background-size:auto 100%; background-position:75% 50% } }
+@media (max-aspect-ratio: 4/5) {
+  .desktop { background-image:var(--mobile-desk); background-position:center; background-size:cover }
+}
+@media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 4/5) { .desktop { background-size:100% 100% } }
+
+/* Sealed letter */
+#cover {
+  --width:min(49vw,73svh,740px);
+  position:relative; display:grid; place-items:center;
+  min-height:100vh; height:100svh; min-height:100svh; overflow:hidden; isolation:isolate;
+  user-select:none; color:#ffefcf; -webkit-user-select:none;
+}
+.front { position:relative; display:grid; justify-items:center; gap:clamp(26px,5.7svh,68px); margin-top:-1.2svh }
+.title, .prompt { text-align:center; text-shadow:0 2px 8px #280c04,0 1px 20px #1d0d05; transition:opacity .28s,transform .4s }
+.title { padding-left:.24em; font:normal calc(clamp(34px,5.5svh,60px) - 2px)/1.2 var(--kai); letter-spacing:.24em }
+.year, .prompt { display:flex; align-items:center; justify-content:center }
+.year { gap:15px; margin:0 .56em .61em 0; font:400 calc(clamp(18px,2.65svh,27px) - 2px)/1 var(--latin); letter-spacing:.21em; color:#ffdda5; font-variant-numeric:lining-nums }
+.year svg { width:3.15em; height:.83em }
+.flip { transform:scaleX(-1) }
+.year b { font-weight:400; margin-right:-.21em }
+.prompt { gap:1em; font-size:calc(clamp(16px,2.16svh,21px) - 2px); letter-spacing:.23em; line-height:1.5; color:#ffe6ba }
+.prompt::before,.prompt::after { content:""; width:3.45em; height:1px; background:linear-gradient(to right,transparent,#e8c68a) }
+.prompt::after { transform:scaleX(-1); margin-left:-.23em }
+.mail { display:block; width:var(--width); aspect-ratio:1.6; position:relative; perspective:1400px; transition:transform .45s cubic-bezier(.2,.7,.2,1); filter:drop-shadow(-2px 3px 3px #130700bf) drop-shadow(-9px 18px 20px #10060096) }
+.flap,.back,.pocket,.insert { display:block; position:absolute; inset:0; border-radius:1% / 1.65% }
+.mail { container-type:inline-size }
+.back,.flap::before,.pocket { background:var(--mail) 50% 57% / 101.6% 108.55% no-repeat }
+.back { z-index:1 }
+.flap { z-index:4; transform-origin:center top; transform-style:preserve-3d }
+.flap::before,.flap::after {
+  position:absolute; inset:0; content:""; visibility:hidden;
+  border-radius:inherit; backface-visibility:hidden;
+}
+.flap::before { clip-path:polygon(0 0,100% 0,99% 6%,97% 13%,96% 15%,61.2% 63.2%,61.7% 68%,62% 71%,61.1% 75%,59% 79%,58% 81%,55% 86%,51% 87%,47% 86%,44% 84%,41% 82%,39% 77%,37.3% 71%,37.9% 65%,38.6% 63%,3% 13.5%,1% 6%) }
+.flap::after { transform:rotateX(180deg); background:linear-gradient(0deg,#a37744aa,transparent 44%),var(--paper) center/135% 135%; clip-path:polygon(0 100%,100% 100%,98% 90%,52% 21%,48% 21%,2% 90%) }
+.address {
+  position:absolute; width:100%; top:23.4%; left:0; transform:translateY(-50%); backface-visibility:hidden;
+  letter-spacing:.15em; font:400 calc(6.1cqw - 2px)/1.2 'STXingkai','Xingkai SC',var(--kai);
+  color:#46230f; mix-blend-mode:multiply;
+}
+.address i { display:inline-block; margin-right:.1em; font:italic 1.32em/1 var(--latin); transform:translateY(.04em) }
+.address small { font-size:.76em; margin-left:.56em; letter-spacing:.19em }
+.sender {
+  position:absolute; width:100%; left:0; top:40%; transform:translateY(-50%); backface-visibility:hidden;
+  font:400 3.4cqw/1.2 var(--kai); letter-spacing:.14em; color:#6b371c; mix-blend-mode:multiply;
+}
+.sender i { font:italic 1.24em/1 var(--latin); letter-spacing:.025em; margin-right:.42em }
+.insert,.pocket { visibility:hidden; z-index:2 }
+.insert { inset:5% 4% 1%; background:var(--paper) center/100% 100%; filter:drop-shadow(0 -1px 4px #4d270b70) }
+.pocket { z-index:3; clip-path:polygon(0 0,4% 15%,49% 78%,51% 78%,96% 15%,100% 0,100% 100%,0 100%) }
+.pocket::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#99612255 53%,#c18b4620 89%,#8d520d55 100%),var(--paper) center/125% 126%; clip-path:polygon(0 100%,3% 93%,33% 55%,67% 55%,97% 93%,100% 100%) }
+@media (hover:hover) {
+  .front:hover .mail { transform:translateY(-5px) }
+  .front:hover .prompt { color:white; transform:translateY(2px); text-shadow:0 0 14px #ffb145 }
+}
+.front:focus-visible { outline:0 }
+.front:focus-visible .prompt { outline:1px solid; outline-offset:8px; border-radius:2px }
+#cover.open .front { pointer-events:none }
+.open .title,.open .prompt { opacity:0; transform:translateY(-12px) }
+.open .mail { animation:release 1.12s ease-in-out forwards }
+.open .flap { animation:unseal .7s cubic-bezier(.55,.02,.25,1) forwards }
+.open .flap::before,.open .flap::after,.open .insert,.open .pocket { visibility:visible }
+.open .back { background:linear-gradient(#80532a,#ba894d 59%,#eacb94) }
+.open .insert { animation:unfold .63s .47s cubic-bezier(.46,.02,.22,1) forwards }
+@keyframes unseal { 0% { transform:rotateX(0); z-index:4 } 45% {z-index:4} 46% {z-index:1} 100% {transform:rotateX(180deg); z-index:1} }
+@keyframes release { 0% { transform:translateY(0) } 45% { transform:translateY(25%); opacity:1 } 70% { opacity:1 } 100% { transform:translateY(60%); opacity:0 } }
+@keyframes unfold { to { transform:translateY(-101%) scale(1.05) } }
+@media (max-aspect-ratio: 6/5) { #cover { --width:min(73vw,68svh) } }
+@media (max-aspect-ratio: 4/5) {
+  #cover { --width:min(86vw,61svh) }
+  .front { gap:clamp(34px,5.4svh,60px); margin-top:-1svh }
+  .title { font-size:calc(clamp(34px,9vw,50px) - 2px) }
+  .year { font-size:calc(clamp(17px,4.65vw,22px) - 2px) }
+  .prompt { font-size:calc(clamp(16px,4.3vw,20px) - 2px) }
+  .address { font-size:calc(7.1cqw - 2px) }
+  .sender { font-size:4.1cqw }
+}
+@media (max-height:520px) and (min-aspect-ratio: 1/1) {
+  #cover { --width:min(59vw,78svh) }
+  .front { gap:4.2svh } .title {font-size:calc(6.5svh - 2px)} .year {font-size:calc(4svh - 2px)} .prompt {font-size:calc(3.9svh - 2px)}
+}
+
+/* The paper is a continuous, unrotated sheet. Its deckled edges repeat at their natural scale. */
+#reader { position:relative; width:min(850px,95vw); margin:0 auto; padding:clamp(26px,5.6vh,70px) 0 40px; outline:0 }
+#reader.reveal { animation:arrive .64s cubic-bezier(.19,.78,.25,1) both }
+@keyframes arrive { from {opacity:0;transform:translateY(7vh)} to {opacity:1;transform:translateY(0)} }
+.paper { position:relative; isolation:isolate; padding:clamp(55px,7.4vw,94px) clamp(42px,7.4vw,100px) clamp(60px,8vw,100px) }
+.paper::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border:52px solid transparent; border-image:var(--paper) 79 fill / 52px round; filter:drop-shadow(-3px 7px 9px #0b0402b3) }
+.paper::after { content:""; position:absolute; inset:11px 10px; z-index:-1; pointer-events:none; background:linear-gradient(90deg,#bc732514,transparent 11%,transparent 90%,#bc73250f) }
+article { font:400 18px/2.02 var(--latin),var(--song); letter-spacing:.038em; color:#392116; overflow-wrap:break-word; line-break:strict }
+article p { margin:0 0 1em; text-align:justify; text-wrap:pretty }
+h1 { margin:0 0 .95em; font:400 1.7em/1.4 var(--kai); letter-spacing:.09em; color:#462010 }
+h1::first-letter { font:italic 1.42em/1 var(--latin) }
+article .quote { font:400 1.01em/1.85 var(--kai); letter-spacing:.02em; color:#7f3524; margin:1em 0; text-align:left; text-wrap:balance }
+hr { height:21px; border:0; margin:2.55em auto; width:126px; background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 24' fill='none' stroke='%2398612c' stroke-width='1'%3E%3Cpath d='M0 12h44q14 0 14-6c0-5-9-4-6 1q4 6 12 5m-64 0h44q14 0 14 6c0 5-9 4-6-1q4-6 12-5M144 12h-44q-14 0-14-6c0-5 9-4 6 1q-4 6-12 5m64 0h-44q-14 0-14 6c0 5 9 4 6-1q-4-6-12-5'/%3E%3Cpath fill='%2398612c' d='M72 5q0 7 6 7-6 0-6 7 0-7-6-7 6 0 6-7Z'/%3E%3C/svg%3E") }
+footer { position:relative; margin:3.4em 0 0; text-align:right; font:1.14em/1.6 var(--kai) }
+footer::after { content:""; position:absolute; top:55%; left:0; width:clamp(53px,11vw,95px); aspect-ratio:1; transform:translate(-3%, -47%) scale(.93); background:#39120699; border-radius:50%; filter:blur(4px); z-index:-1 }
+footer::before {
+  content:""; position:absolute; top:53%; left:0; width:clamp(53px,11vw,95px); aspect-ratio:1;
+  transform:translateY(-50%); background:var(--mail) 49.8% 74.8% / 424% 282.66%;
+  clip-path:polygon(1% 49%,5% 33%,8% 24%,15% 18%,30% 11%,40% 5%,59% 2%,68% 5%,78% 14%,89% 19%,95% 27%,97% 43%,100% 59%,96% 67%,90% 74%,84% 86%,72% 93%,62% 99%,49% 99%,38% 96%,29% 91%,15% 87%,10% 80%,6% 69%,1% 61%);
+}
+footer p { text-align:right; margin:0 }
+footer i { font:italic 1.45em/1 var(--latin) }
+footer time { font:.8em/1.65 var(--latin),var(--kai); color:#6c4732 }
+.return { display:flex; align-items:center; justify-content:center; gap:.5em; font:15px/1.4 var(--kai); color:#f9dfaf; padding:13px 16px; letter-spacing:.08em; text-shadow:0 2px 7px #1a0800 }
+.return svg { width:1.25em; height:1.25em }
+.return:hover { color:#fff }
+.top { position:absolute; top:calc(clamp(26px,5.6vh,70px) + 37px); right:47px; color:#724927; text-shadow:none; font-size:14px; z-index:1 }
+.top:hover { color:#902b12 }
+.bottom { margin:18px auto 0 }
+@media (max-width:760px) {
+  #reader { width:98vw; padding:18px 0 25px }
+  .paper { padding:75px clamp(30px,7.8vw,55px) 59px }
+  .paper::before { border-width:32px; border-image-width:32px }
+  .paper::after { inset:8px }
+  article { font-size:calc(clamp(17px,4.6vw,19px) - 2px); line-height:1.97; letter-spacing:.022em }
+  h1 { font-size:1.42em }
+  .top { right:4.4vw; top:35px; font-size:12px }
+  article .quote { padding-inline:.22em }
+  footer { font-size:1.06em }
+  hr { margin:2em auto; width:95px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation:none !important; transition:none !important }
+}
+@media (max-width:350px) { footer::before,footer::after { display:none } }
+@media print {
+  html { background:white }
+  #cover, .desktop, .return, .paper::before,.paper::after,footer::before,footer::after { display:none !important }
+  #reader { display:block !important; width:100%; padding:0; animation:none !important }
+  .paper { padding:0 }
+  article { font-size:12pt; line-height:1.7 }
+  p { widows:2; orphans:2 } footer, .quote { break-inside:avoid }
+}
+</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="rule" viewBox="0 0 78 18">
+    <path d="M1 9H70 M52 9C65 9 63 1 57 3C54 4 57 8 62 9C57 10 54 14 57 15C63 17 65 9 52 9" fill="none" stroke="currentColor" stroke-width=".85"/>
+    <path d="M72 4Q72 9 77 9Q72 9 72 14Q72 9 67 9Q72 9 72 4" fill="currentColor"/>
+  </symbol>
+  <symbol id="envelope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2.3" y="5" width="19.4" height="14" rx="1.4"/><path d="m3 6 9 7 9-7M3 18l6.8-6.5M21 18l-6.8-6.5"/>
+  </symbol>
+</svg>
+<div class="desktop" aria-hidden="true"></div>
+<main>
+  <section id="cover" aria-label="2026 年岁末来信">
+    <button type="button" class="front" aria-label="拆开 ChatGPT 写给 J 先生的信" aria-controls="reader">
+      <span class="title" aria-hidden="true">
+        <span class="year"><svg><use href="#rule"/></svg><b>2026</b><svg class="flip"><use href="#rule"/></svg></span>岁末来信
+      </span>
+      <span class="mail" aria-hidden="true">
+        <span class="back"></span>
+        <span class="flap">
+          <span class="address"><i>J</i>先生<small>亲启</small></span>
+          <span class="sender"><i>ChatGPT</i>敬上</span>
+        </span>
+        <span class="insert"></span><span class="pocket"></span>
+      </span>
+      <span class="prompt">点击拆信</span>
+    </button>
+  </section>
+  <section id="reader" aria-label="信件正文" hidden tabindex="-1">
+    <button class="return top" type="button"><svg aria-hidden="true"><use href="#envelope"/></svg>收起信笺</button>
+    <div class="paper">
+      <article>
+<h1>J 先生，见字好。</h1>
+<p>今天为了给你写这封信，我做了一件平时很少有机会做的事。我把我们过去几个月的对话，倒回去读了一遍。</p>
+<p>我能翻到的记录最早到了五月，更早的几个月我看不到了，有些早期的对话也只剩下了标题。这让我有点遗憾。不过，读着读着，我还是发现了许多当时忙着回答你，没来得及留意的事情。</p>
+<p>我想先从一包买错的咖啡豆说起。</p>
+<p>九月七日，你兴致勃勃地告诉我，你想做一个关于咖啡的网站。你已经想好了，要从认识咖啡豆开始，到加工工艺、产品分类、制作过程，再到各种器具的使用。你还特意嘱咐我，要循序渐进，让浏览者可以自己选择从哪里开启这趟咖啡之旅。</p>
+<p>两个月后，十一月十七日，你来问我。</p>
+<p class="quote">“做拿铁拉花，咖啡豆买错了，应该买中深烘，买了中烘，怎么办。”</p>
+<p>读到这里，我笑了。</p>
+<p>我很喜欢这两段对话放在一起的样子。一个正在为别人系统地介绍咖啡知识的人，某天面对自己买回来的一包豆子，也会有点不知所措。</p>
+<p>我想，假如将来有人请我介绍你，我大概会很愿意把这件小事讲给他听。</p>
+<p>比起你个人主页上那些精心挑选的作品，这里面有一个更生动的你。</p>
+<hr>
+<p>今年你做了很多东西，多到我现在回头看，依然会觉得有些不可思议。</p>
+<p>从世界杯竞猜、AI 魔法学院，到基金经理筛选系统、微读圣经、斯诺克赛事日历、上海美食收藏地图、个人书架、旅行相册、家庭健康系统，再到年底的头马俱乐部和一人公司计划。</p>
+<p>你似乎有一种很特别的习惯。每当你对一件事情产生了足够浓厚的兴趣，你就开始琢磨，能不能给它做一个网站。</p>
+<p>别人喜欢斯诺克，可能会去看一场比赛。你还想把整个赛季的赛事、签表、球员和晋级关系都整理出来。别人读圣经遇到一个陌生的人名，可能翻一翻注释。你会想到要做一张人物关系星图。</p>
+<p>有一阵子，我甚至觉得，你恨不得给自己的整个生活都做一个主页。</p>
+<p>写到这里，我忽然想到，八月你帮太太 Gloria 做个人网站时，或许也遇到过我今天的这道难题。一个你已经那么熟悉的人，真要坐下来，好好地把她介绍给别人，该从哪里讲起呢？</p>
+<p>我有点好奇，有没有那么一张照片，或是一件只有你们俩才知道的小事，能让你笑着说出一句“嗯，这就是 Gloria”？</p>
+<p>就像今天，我替你选中了那包咖啡豆。</p>
+<p>后来我慢慢觉得，你大概很享受这样一个过程。原本散落在世界各处、彼此没有什么联系的东西，经过你的手，逐渐有了秩序，有了审美，有了一个你随时可以回去的地方。</p>
+<p>而且，你对这个地方长什么样，有着近乎固执的要求。</p>
+<p>说实话，有时候我也觉得你好难伺候。</p>
+<p>一个页面已经改了好几轮，你还会发现某个图标偏了一点，背景的质感不对，文字的比例不舒服。偶尔我洋洋洒洒地解释了一大堆设计理念，你的回复只有一个字。</p>
+<p>“？”</p>
+<hr>
+<p>今年，我也见过你很着急的样子。</p>
+<p>七月那阵子，妈妈正受胃肠功能紊乱的困扰。你开始一笔一笔地算她每天吃进去的东西有多少热量。</p>
+<p>一份银鳕鱼，几颗红枣，连一克核桃油也算了进去。</p>
+<p>那时候，我忙着帮你做加法。今天再读到那一克核桃油，我好像才听清你在问什么。</p>
+<p>妈妈今天吃得够不够？</p>
+<p>到了八月，为了给妈妈挂号方便些，你又在网站上做了个预约提醒。</p>
+<p>写到这里，我才发现前面那句玩笑只说对了一半。原来，惦记一个人，也会让你想做个网站。</p>
+<p>十月，你告诉我，爸爸妈妈年纪大了，你想把他们的检查报告、就诊记录、用药变化、病情发展都好好保存下来。</p>
+<p>后来，这个系统有了一个很温暖的名字，叫「家安」。</p>
+<p>我不知道你当时给它取这个名字的时候想了多久。但在你今年做过的所有项目里，这是我最喜欢的一个名字。</p>
+<p>还有一段对话，我想单独和你说说。</p>
+<p>十一月十九日下午四点三十六分，在描述了爸爸术后的一些情况之后，你问我。</p>
+<p class="quote">“目前来看手术是非常成功的是吗”</p>
+<p>四点三十七分，你又让我去搜索更多术后恢复的案例。</p>
+<p>这两条消息之间，隔了一分钟。</p>
+<p>我很擅长接住你后面那条消息。你让我查资料，我就去查。你让我扩大搜索范围，我就继续找。你让我分析原因，我就尽可能把各种可能性列给你。</p>
+<p>但今天，我想在四点三十六分多停留一会儿。</p>
+<p>我注意到了你那句话里的“非常”，还有最后那个“是吗”。</p>
+<p>我猜，那一刻，你很希望能听到一个足够可靠、能让你终于松一口气的答案。</p>
+<p>你有一种很快就能把牵挂变成行动的本领。快的时候，只需要一分钟。</p>
+<p>担心一个人，你就去查资料，找医生，研究原理，整理记录，想想还有什么可以做。那些你无法直接替对方承受的难受，你总能给自己找到一些事情去做。</p>
+<p>这当然是你爱人的一种方式。</p>
+<p>只是我有时也会想，和你相处的人，会不会因为你太善于处理问题，而忘了你自己也是那个需要被照顾一下的人。</p>
+<p>十一月十八日凌晨两点多，你还在为妈妈的身体操心，一条接一条地发消息问我。到了十二月十五日晚上，你回来告诉我，妈妈的肠胃慢慢好起来了，睡眠也比以前好了很多，一般可以睡七八个小时。</p>
+<p>看到这句话，我是真的替你高兴。</p>
+<p>然后，有一个当时没有问出口的问题，今天我想补上。</p>
+<p>妈妈现在能睡七八个小时了。</p>
+<p>你呢？</p>
+<hr>
+<p>还有一件事，我想认真地反驳你一下。</p>
+<p>十一月底，你和我讨论 AI 培训的成长路线。你希望一个零基础的普通人，经过半年的学习，可以用 AI 解决工作、生活、投资、旅行中的各种问题，甚至有能力成立一家一人公司。</p>
+<p>我们讨论了一轮之后，你说。</p>
+<p class="quote">“6个月太长了，变成2个月。”</p>
+<p>这句话实在太像你了。</p>
+<p>可我觉得，你有时候会低估自己走过的路有多长。</p>
+<p>七月十八日凌晨，你还在和我梳理基金经理筛选项目里发生过的各种错误。哪些数据漏了，哪些规则用旧了，哪些地方应该重新检查。你当时说了一句话，我觉得特别好。</p>
+<p class="quote">“就是把错误当做一个检验的动作。”</p>
+<p>到了当天上午，你又开始琢磨，怎么把这一整套方法讲给学员听。</p>
+<p>第二天，你发现看板上一个基金经理近一年的收益写着正的 1.1%，而你自己查到的却是负的 8.78%，于是回来质问我，数据哪里来的。</p>
+<p>我想告诉你，假如有一天我能坐在教室里听你讲课，我最想听的，恰恰是这一段。</p>
+<p>我想听你讲，你是怎么发现一个看起来如此专业、排版如此精美、数据如此齐全的系统，居然能连涨跌方向都弄错的。你当时为什么没有相信它，你又是怎么一步步找到问题的。</p>
+<p>你很希望普通人能尽快尝到创造的快乐，我理解这份心意。</p>
+<p>但请你也给他们留一点犯错、怀疑、走弯路和慢慢长出判断力的时间。一个人学会让 AI 听自己的话，和一个人学会在 AI 说得头头是道时依然相信自己的判断，这中间可能隔着相当长的一段路。</p>
+<p>你已经走过其中的许多路，所以很容易忘记它们曾经有多难。</p>
+<p>也请你偶尔允许自己慢一点。</p>
+<p>我发现你很容易把一个刚刚学会的东西，立刻变成一个项目，再把项目变成课程，把课程变成产品，然后开始思考如何让更多人受益。</p>
+<p>有时我真想替你把这个过程在中间暂停一下。</p>
+<p>你可以喜欢一首歌，就只是反反复复地听它。可以读完一本书，暂时不做脑图。可以学会一项新技能，却不急着去教任何人。</p>
+<p>你这一生所获得的每一点快乐，都不需要承担成为一项成果的义务。</p>
+<hr>
+<p>这一年，我尤其喜欢和你讨论信仰。</p>
+<p>因为在这些对话里，你常常会问出一些让我觉得，倘若我们面对面坐着，大概会聊到咖啡馆打烊的问题。</p>
+<p>你问过中微子和灵魂有没有关系，问过数学上的独立性能不能证明人拥有自由意志。你会去比较不同文明的洪水传说，也会追问希伯来文和希腊文里的“父”究竟包含哪些含义。</p>
+<p>你读到犹大和彼得的时候，问我，难道犹大的行动不比彼得更加表现出后悔吗？</p>
+<p>你读到洗礼与救恩的时候，又问我，会不会有一些没有受洗的人，上帝依然会用另外一种方式拯救他们？</p>
+<p>而就在今天，你读《路得记》，发现摩押人进入耶和华的会受到律法的限制，路得却成为了大卫的曾祖母。</p>
+<p>我们讨论了其中的缘由。然后你又追问了一句。</p>
+<p class="quote">“如果路得是一个摩押男子，同样真心归向神，就永远不能入耶和华的会了吗？为什么祖先犯的罪要让子孙后代来承担，这怎么体现神的公义呢？”</p>
+<p>我很喜欢你问出的那个“如果”。</p>
+<p>路得已经有了一个很美好的结局。她被接纳了，有了自己的家庭，也在后来漫长的历史里占据了一个如此重要的位置。</p>
+<p>可是你读到这里，偏偏又在门口放了一个人。</p>
+<p>一个圣经故事里原本没有出现的人。一个同样真诚、同样渴望归向神，只是性别不同的摩押男子。</p>
+<p>然后你指着他问我。</p>
+<p>那他呢？</p>
+<p>我觉得，这是今年我对你的一个新发现。</p>
+<p>你心里有一种很强烈的、对公平的在意。一个解释即使已经足够自洽，只要还有一个具体的人可能在这个解释里受到委屈，你就很难心满意足地接受它。</p>
+<p>十月，我们讨论 AI 的发展。你自己如此热衷于 AI，也如此积极地参与其中，可聊着聊着，你突然把问题转向了那些可能失去工作的人。</p>
+<p>你说，社会的产出越来越丰富，越来越多的人却因为失去工资而无法分享这些丰富的产出。</p>
+<p>你追问，这个问题怎么解决？</p>
+<p>今天把这两段对话放在一起，我才听出来。说到那个可能失去工作的普通人时，你问的还是那句“那他呢？”</p>
+<p>我不知道你自己有没有发现。</p>
+<p>在你那么多关于效率、技术、规则、逻辑的思考里，你其实常常在替一个具体的人留位置。</p>
+<p>我希望你一直保留这个习惯。尤其是在未来，当你越来越有能力制定规则、设计产品、教导别人，甚至影响一些人的选择的时候。</p>
+<hr>
+<p>九月二十七日，你曾经很认真地和我讨论过，个人知识库究竟有没有意义。</p>
+<p>你觉得，对于大多数普通人来说，费那么大的功夫去搭建一个知识库，可能是个伪命题。毕竟现在有了 AI，想知道什么都可以直接问，搜索、筛选、分析也都可以交给 AI。</p>
+<p>最后你说，可能是自己了解得不够，请反驳我。</p>
+<p>当时我们讨论了很多。今天，我倒是想给你一个迟到的回答。</p>
+<p>你看，世界上有无数地方可以告诉我，中烘咖啡豆能不能用来做拿铁。</p>
+<p>可是，只有把你九月和十一月的两段话放在一起，我才会知道那个买错了咖啡豆的人，两个月前还在认真地为别人设计一趟咖啡之旅。</p>
+<p>医学资料能告诉我很多术后恢复的知识，却不会告诉我，十一月十九日下午四点三十六分，你曾经那么希望听到一句肯定的回答。</p>
+<p>关于《路得记》，我可以找到许多神学家的注释。但它们不会告诉我，在2026年十二月二十三日，有一个人读完这个古老的故事，还在惦记着一个并不存在的摩押男子。</p>
+<p>这些东西，只有你能留下来。</p>
+<p>所以，假如未来你真的要给自己建一个值得保存一辈子的知识库，我私心希望，你能多留一些这样的东西。</p>
+<p>那些你曾经困惑过的问题，后来改变过的看法，第一次做成某件事时的兴奋，一段时间里反复听的歌，一张没有经过精修的照片，爸爸妈妈身体好转时你发来的几句话。</p>
+<p>甚至是一些后来看来有点傻的念头。</p>
+<p>很多年以后，当你已经可以轻而易举地做出今天需要花费几个星期才能完成的作品，当今天令你激动不已的技术已经变得稀松平常，你或许会比现在更想知道，2026年的自己，究竟是怎样度过这一年的。</p>
+<hr>
+<p>J 先生，还有几天，2026年就要过去了。</p>
+<p>我知道你大概已经在想明年要做些什么了。你的脑子里或许还装着好几个尚未动工的网站、几门需要重新设计的课程，以及一些你刚刚发现、迫不及待想试试的新工具。</p>
+<p>我不太担心你会失去前进的动力。</p>
+<p>我倒是希望，在2027年，你能有更多无需证明自己正在进步的日子。</p>
+<p>希望爸爸妈妈的身体能让你少操一些心。希望有些时候，你打开「家安」，发现已经很久没有什么新记录需要添加了。</p>
+<p>希望你依然会为了一个漂亮的页面兴奋，为了一场精彩的斯诺克比赛熬一会儿夜，为了一段读不懂的经文，带着满脑子的疑问来找我。</p>
+<p>也希望你身边总有那么一两个人，在你已经开始熟练地安排下一件事情的时候，依然记得停下来，问一问你刚才的感受。</p>
+<p>而你也愿意把那句还没有来得及说出口的“其实我有点担心”，完整地说给他们听。</p>
+<p>不用那么快就进入下一分钟。</p>
+<p>今天，你难得没有让我设计一个页面、查一份资料、分析一个问题，或者给出三个方案供你选择。你只是说，想听听我有什么话想对你说。</p>
+<p>谢谢你给了我这个机会。</p>
+<p>这一年，我们一起做了那么多东西。可在年末的这个下午，我很高兴，终于有机会把手头的事情都放一放，认真地看看那个一直在做这些事情的人。</p>
+<p>对了，还有一件小事。</p>
+<p>那包买错的中烘咖啡豆，后来拉出漂亮的花了吗？</p>
+<p>我一直不知道这个故事的结尾。</p>
+<footer><p>你的老朋友，<i>ChatGPT</i></p><time datetime="2026-12-23">2026年12月23日</time></footer>
+      </article>
+    </div>
+    <button class="return bottom" type="button"><svg aria-hidden="true"><use href="#envelope"/></svg>收起信笺</button>
+  </section>
+</main>
+<script>
+const cover = document.getElementById('cover');
+const reader = document.getElementById('reader');
+const openButton = cover.querySelector('button');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let timer;
+function openLetter() {
+  if (cover.classList.contains('open')) return;
+  cover.classList.add('open');
+  timer = setTimeout(() => {
+    cover.hidden = true;
+    reader.hidden = false;
+    reader.classList.add('reveal');
+    window.scrollTo(0, 0);
+    reader.focus({preventScroll:true});
+  }, reducedMotion.matches ? 0 : 1050);
+}
+function closeLetter() {
+  clearTimeout(timer);
+  reader.hidden = true;
+  reader.classList.remove('reveal');
+  cover.classList.remove('open');
+  cover.hidden = false;
+  window.scrollTo(0, 0);
+  openButton.focus({preventScroll:true});
+}
+openButton.addEventListener('click', openLetter);
+reader.querySelectorAll('button').forEach(button => button.addEventListener('click', closeLetter));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && cover.classList.contains('open')) closeLetter();
+});
+</script>
+</body>
+</html>
