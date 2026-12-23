@@ -165,11 +165,14 @@ function filterRecords() {
 }
 
 function renderRecord(item, index) {
+  const noteIcon = item.bookmark && item.note ? `<svg class="note-icon" viewBox="0 0 24 24" role="img" aria-label="查看笔记">
+    <rect x="4" y="2" width="18" height="20" rx="3" />
+    <path d="M3 7h4M3 12h4M3 17h4M11 8h7M11 12h5" />
+  </svg>` : '';
   return `<button type="button" class="verse-entry" data-record="${index}" aria-haspopup="dialog">
     <span class="verse-number">${item.bookmark ? '<span aria-label="已收藏">★</span> ' : ''}第 ${item.verse} 节</span>
-    <span class="verse-text">${escapeHtml(verseText(item))}</span>
-    ${item.note ? `<span class="note-text"><b>笔记</b>${escapeHtml(item.note)}</span>` : ''}
-    <span class="record-meta">${formatDate(item.updatedAt)}</span>
+    <span class="verse-text">${escapeHtml(verseText(item))}${noteIcon}</span>
+    ${item.note && !item.bookmark ? `<span class="note-text"><b>笔记</b>${escapeHtml(item.note)}</span>` : ''}
   </button>`;
 }
 

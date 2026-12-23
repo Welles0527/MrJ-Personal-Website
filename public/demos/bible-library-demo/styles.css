@@ -14,11 +14,8 @@
 [hidden] { display: none !important; }
 body, h1, h2, p, blockquote { margin: 0; }
 body {
-  max-width: 1540px;
-  margin: 0 auto;
   background: #f4dfbd var(--paper) center top / 640px;
   min-height: 100vh;
-  box-shadow: 0 0 60px #0008;
 }
 button, input, select { color: inherit; font: inherit; }
 button, select { cursor: pointer; }
@@ -81,16 +78,20 @@ body #mj-login button { border-radius: 2px; }
 body #mj-login button[type="submit"] { background: var(--wine); }
 body #mj-login [role="alert"] { color: var(--wine); }
 .masthead {
+  --desk: url("./library-desk.webp");
   position: relative;
   display: grid;
   place-items: center;
-  height: clamp(220px, 21vw, 325px);
+  height: clamp(220px, 21vw, 380px);
   padding-bottom: clamp(26px, 2.7vw, 42px);
   text-align: center;
   color: var(--cream);
-  background: #241709 url("./library-desk.webp") center / 100% 100% no-repeat;
+  background: #241709 var(--desk) center / 100% 100% no-repeat;
   border-bottom: 2px solid #6c3c1d;
   box-shadow: 0 3px 8px #511e0b55;
+}
+@media (min-width: 1810px) {
+  .masthead { border-image: var(--desk) 0 32% fill / 0 580px; }
 }
 .title-block { text-shadow: 1px 2px 5px #000; }
 .title-block p {
@@ -152,7 +153,7 @@ h1 {
 .scroll::after { left: auto; right: 0; transform: scaleX(-1); }
 .ribbon-text button, .empty-state button { color: var(--wine); text-decoration: underline; text-underline-offset: 4px; font-weight: bold; }
 #library-results {
-  --gutter: clamp(20px, 4.6vw, 78px);
+  --gutter: clamp(16px, 1.5vw, 28px);
   padding: 52px var(--gutter) 36px;
   background: linear-gradient(90deg, #6c370c29, transparent 7% 93%, #6c370c29);
 }
@@ -250,8 +251,6 @@ footer a:hover, .read-link:hover, .index-actions [data-export]:hover { backgroun
   display: grid;
   grid-template-columns: clamp(320px, 31vw, 442px) minmax(0, 1fr);
   gap: clamp(18px, 2.2vw, 36px);
-  max-width: 1316px;
-  margin-inline: auto;
   align-items: start;
 }
 .library-index {
@@ -351,14 +350,13 @@ input::placeholder { color: #75593e; }
 /* Extend only the plain middle of the binding as more chapters are added. */
 #book-pages {
   container-type: inline-size;
-  width: min(100%, 840px);
-  margin-inline: auto;
   scroll-margin-top: 18px;
 }
 .folio {
-  min-height: 60cqw;
-  padding: 0 11cqw 12cqw;
-  border-image: url("./folio-frame.webp") 27% 16% fill / 27cqw 16cqw stretch round;
+  --frame-width: min(100cqw, 1040px);
+  min-height: calc(.6 * var(--frame-width));
+  padding: 0 calc(.11 * var(--frame-width)) calc(.12 * var(--frame-width));
+  border-image: url("./folio-frame.webp") 27% 16% fill / calc(.27 * var(--frame-width)) calc(.16 * var(--frame-width)) stretch round;
   box-shadow: 0 6px 18px #51281061;
   text-align: center;
   font-size: clamp(16px, 2.45cqw, 20px);
@@ -366,12 +364,12 @@ input::placeholder { color: #75593e; }
 .folio + .folio { margin-top: 24px; }
 .folio h3 {
   margin: 0;
-  height: 20cqw;
+  height: calc(.2 * var(--frame-width));
   display: grid;
   place-items: center;
   color: #f6d89e;
   text-shadow: 0 2px 2px #210d02;
-  font-size: 5.3cqw;
+  font-size: calc(.053 * var(--frame-width));
   line-height: 1.1;
   letter-spacing: .12em;
 }
@@ -405,6 +403,7 @@ input::placeholder { color: #75593e; }
   display: flow-root;
   width: 100%;
   text-align: left;
+  text-wrap: pretty;
   padding-block: .55em;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -413,6 +412,15 @@ input::placeholder { color: #75593e; }
 .verse-entry:hover .verse-number { text-decoration: underline; text-underline-offset: 4px; }
 .verse-number { color: var(--wine); font-weight: bold; font-size: .82em; margin-right: .75em; white-space: nowrap; }
 .verse-text, .note-text { white-space: pre-wrap; }
+.note-icon {
+  width: 1em;
+  height: 1em;
+  margin-left: .12em;
+  vertical-align: .3em;
+  fill: #b51e21;
+  stroke: #fff1d7;
+}
+.verse-entry:hover .note-icon { fill: #851016; }
 .note-text {
   display: block;
   margin-top: .55em;
@@ -422,12 +430,11 @@ input::placeholder { color: #75593e; }
   color: #5c361e;
 }
 .note-text b { color: var(--wine); margin-right: .7em; }
-.record-meta { display: block; margin-top: .4em; color: #795035; font: 13px Georgia, serif; }
 .chapter:last-of-type .verse-entry:last-of-type::before {
   content: "";
   float: right;
   margin: 0 0 .4em .7em;
-  width: 31%;
+  width: min(31%, 260px);
   aspect-ratio: 4 / 3;
   background: url("./folio-books.webp") center / contain no-repeat;
 }
