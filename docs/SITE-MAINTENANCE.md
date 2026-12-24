@@ -1,5 +1,9 @@
 # MagicJ 网站维护交接
 
+## 2026-12-24 · 工作站的 AI 魔法学院链接
+
+已核对 `ce73ae8f` 中的 `public/workstation.html` 与修改前的线上页面一致。[工作站](https://www.magicj.cn/officialwebsite/workstation.html) 的学院卡片和同页 AI 导师配置均从 `/aiacademy/` 改为指向 [课程首页](https://www.magicj.cn/officialwebsite/ai-courses/)，保留新标签页打开方式。已在 1440×900 和 390×844 本地验证点击跳转。
+
 更新日期：2026-10-24（Asia/Shanghai）。这是当前文件状态记录，不代表已提交、已发布或永久有效的线上版本。
 
 ## 最新发布准备记录（2026-10-24，尚未发布）
