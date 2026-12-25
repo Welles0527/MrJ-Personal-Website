@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b3b3b" />
+  <title>沪上健康气象站｜上海流行病与出行安全 Demo</title>
+  <meta name="description" content="查看上海当季流行病、每周趋势、全年高发月份与安全出行提示。" />
+  <style>
+    :root {
+      --ink:#12302f; --muted:#667b79; --paper:#f4f7f3; --card:#ffffff;
+      --deep:#0b3b3b; --teal:#0a8f85; --mint:#d8eee8; --lime:#dfff8b;
+      --orange:#ff875e; --red:#d85145; --yellow:#f1bd45; --line:#dce7e2;
+      --shadow:0 20px 50px rgba(25,68,63,.09); --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:16px;line-height:1.55}
+    button{font:inherit;color:inherit}
+    button:focus-visible,a:focus-visible{outline:3px solid rgba(10,143,133,.35);outline-offset:3px}
+    .shell{max-width:1440px;margin:auto;padding:22px 32px 44px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em}
+    .logo{width:40px;height:40px;border-radius:13px;background:var(--deep);color:var(--lime);display:grid;place-items:center;font-size:21px;transform:rotate(-4deg)}
+    .brand small{display:block;color:var(--muted);font-size:12px;font-weight:500;letter-spacing:.08em}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .place,.refresh{border:1px solid var(--line);background:#fff;border-radius:13px;padding:9px 13px;box-shadow:0 5px 18px rgba(25,68,63,.04)}
+    .refresh{width:42px;cursor:pointer;padding:9px}
+    .hero{background:var(--deep);color:#fff;border-radius:30px;padding:28px 30px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+    .hero:after{content:"";position:absolute;width:330px;height:330px;border-radius:50%;right:-105px;top:-160px;border:72px solid rgba(223,255,139,.1)}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(310px,.75fr);gap:30px;position:relative;z-index:1}
+    .eyebrow{display:flex;align-items:center;gap:8px;color:#bad5d1;font-size:14px;margin-bottom:10px}
+    .live-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 6px rgba(223,255,139,.11)}
+    h1{font-size:clamp(28px,3.2vw,48px);line-height:1.12;margin:0 0 12px;letter-spacing:-.04em}
+    .hero p{max-width:660px;color:#c5d9d5;margin:0}
+    .risk-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}
+    .risk-pill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:15px;padding:10px 14px}
+    .risk-pill strong{font-size:18px}.risk-pill span{font-size:13px;color:#b9d1cd}
+    .risk-dot{width:11px;height:11px;border-radius:50%;background:var(--yellow)}
+    .risk-dot.low{background:var(--lime)}
+    .signal{align-self:stretch;background:var(--lime);color:var(--deep);border-radius:23px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:205px}
+    .signal-label{font-size:13px;font-weight:700;letter-spacing:.08em}
+    .signal-main{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+    .signal-main strong{font-size:42px;line-height:1;letter-spacing:-.05em}
+    .signal-icon{width:64px;height:64px;border-radius:50%;background:var(--deep);color:var(--lime);display:grid;place-items:center;font-size:28px}
+    .signal small{font-size:13px;max-width:280px;line-height:1.5}
+    .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.85fr);gap:18px;margin-top:18px}
+    .card{background:var(--card);border:1px solid rgba(207,223,218,.7);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+    .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
+    .card h2{font-size:20px;margin:0 0 3px;letter-spacing:-.02em}.sub{font-size:13px;color:var(--muted)}
+    .legend{display:flex;gap:14px;font-size:13px;color:var(--muted);white-space:nowrap}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+    .chart{width:100%;height:255px;display:block;overflow:visible}
+    .chart text{font-family:inherit;fill:#788c89;font-size:11px}.grid-line{stroke:#e7efec;stroke-width:1}.axis{stroke:#cbdad6;stroke-width:1}
+    .line-covid{fill:none;stroke:var(--teal);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.line-flu{fill:none;stroke:var(--orange);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+    .chart-point{stroke:#fff;stroke-width:3}.chart-tip{font-size:11px;font-weight:700;fill:var(--ink)!important}
+    .note{font-size:12px;color:var(--muted);background:#f7faf8;border-radius:12px;padding:10px 12px;margin-top:4px}
+    .season-list{display:grid;gap:10px}
+    .disease{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:13px;border-radius:16px;background:#f7faf8;border:1px solid transparent}
+    .disease.hot{background:#fff3ed;border-color:#ffe0d4}.disease-icon{width:42px;height:42px;border-radius:13px;background:#e8f3ef;display:grid;place-items:center;font-size:20px}.disease.hot .disease-icon{background:#ffe2d6}
+    .disease b{display:block;font-size:15px}.disease small{color:var(--muted);font-size:12px}.trend{font-size:13px;font-weight:800}.up{color:var(--red)}.down{color:var(--teal)}
+    .section{margin-top:18px}.wide{padding:24px}
+    .months{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:18px}
+    .month{border:1px solid var(--line);background:#fafcfb;border-radius:14px;padding:10px 4px;min-height:74px;cursor:pointer;transition:.2s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+    .month:hover{transform:translateY(-2px);border-color:#9ec7c0}.month.active{background:var(--deep);color:#fff;border-color:var(--deep);box-shadow:0 10px 25px rgba(11,59,59,.2)}
+    .month span{font-weight:800}.month em{font-style:normal;font-size:11px;color:var(--muted)}.month.active em{color:#c8dcd8}
+    .month-risk{height:5px;width:28px;border-radius:10px;background:#a7c7c1}.month-risk.high{background:var(--orange)}.month-risk.mid{background:var(--yellow)}
+    .month-detail{display:grid;grid-template-columns:180px 1fr auto;gap:22px;align-items:center;background:#eef6f2;border-radius:18px;margin-top:12px;padding:18px 20px}
+    .month-detail h3{margin:0;font-size:23px}.month-detail p{margin:0;color:#4c6764}.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}.chip{background:#fff;border:1px solid #d7e6e1;padding:7px 10px;border-radius:99px;font-size:13px;font-weight:700}
+    .travel-layout{display:grid;grid-template-columns:260px 1fr;gap:22px;margin-top:16px}
+    .scene-tabs{display:grid;gap:8px}.scene{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between}.scene.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+    .advice{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:center;background:#f7faf8;border-radius:18px;padding:20px}.gauge{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--yellow) 0 58%,#e3ece9 58%);position:relative}.gauge:after{content:"";position:absolute;inset:12px;background:#f7faf8;border-radius:50%}.gauge strong{z-index:1;font-size:14px;text-align:center}.advice h3{margin:0 0 7px;font-size:21px}.advice p{margin:0 0 11px;color:var(--muted)}.tips{display:flex;flex-wrap:wrap;gap:7px}.tips span{background:#fff;border:1px solid var(--line);padding:7px 10px;border-radius:10px;font-size:13px}
+    footer{display:flex;justify-content:space-between;gap:20px;padding:20px 4px 0;color:var(--muted);font-size:12px}
+    @media(max-width:920px){.hero-grid,.grid{grid-template-columns:1fr}.months{grid-template-columns:repeat(6,1fr)}.month-detail{grid-template-columns:1fr}.chips{justify-content:flex-start}.travel-layout{grid-template-columns:1fr}.scene-tabs{grid-template-columns:repeat(4,1fr)}.scene{justify-content:center;text-align:center}.scene span:last-child{display:none}}
+    @media(max-width:620px){.shell{padding:15px 14px 30px}header{align-items:flex-start}.brand small{display:none}.hero{padding:22px 18px;border-radius:24px}.hero-grid{gap:18px}.signal{min-height:180px}.card,.wide{padding:17px}.card-head{display:block}.legend{margin-top:10px}.months{grid-template-columns:repeat(4,1fr)}.month{min-height:66px}.month-detail{padding:16px}.travel-layout{gap:12px}.scene-tabs{grid-template-columns:repeat(2,1fr)}.advice{grid-template-columns:1fr}.gauge{width:82px;height:82px}footer{display:block}.top-actions .place{font-size:13px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="logo">沪</div><div>沪上健康气象站<small>SHANGHAI HEALTH WATCH</small></div></div>
+      <div class="top-actions"><div class="place">上海 · 全市</div></div>
+    </header>
+
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="live-dot"></span>示例数据 · 非实时 · 2026 年第 36 周</div>
+          <h1 id="main-title">新冠退潮，<br>流感仍在上升</h1>
+          <p>上海所在南方区域的呼吸道病毒整体处于中等活跃期。户外活动可以放宽，密闭拥挤场景仍建议做好防护。</p>
+          <div class="risk-row">
+            <div class="risk-pill"><i class="risk-dot"></i><div><span>流感</span><br><strong>18.4% ↗</strong></div></div>
+            <div class="risk-pill"><i class="risk-dot low"></i><div><span>新冠</span><br><strong>14.0% ↘</strong></div></div>
+            <div class="risk-pill"><i class="risk-dot"></i><div><span>综合判断</span><br><strong>中等风险</strong></div></div>
+          </div>
+        </div>
+        <aside class="signal" aria-label="今日出行信号">
+          <div class="signal-label">示例 · 出行信号</div>
+          <div class="signal-main"><strong>谨慎<br>通行</strong><div class="signal-icon">◑</div></div>
+          <small>低峰时段、公园和户外街区较合适；地铁高峰及多人聚餐建议戴贴合口罩。</small>
+        </aside>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="trend-title">
+        <div class="card-head"><div><h2 id="trend-title">上海每周流行趋势</h2><div class="sub">门急诊流感样病例送检样本阳性率（趋势参考）</div></div><div class="legend"><span><i style="background:#0a8f85"></i>新冠</span><span><i style="background:#ff875e"></i>流感</span></div></div>
+        <svg class="chart" id="trendChart" viewBox="0 0 720 255" role="img" aria-label="第31至36周新冠与流感阳性率折线图"></svg>
+        <div class="note">注意：阳性率来自已就诊并采样的人群，不等于上海全市人口感染率。本页为产品 Demo，需接入官方周报后更新。</div>
+      </section>
+
+      <section class="card" aria-labelledby="season-title">
+        <div class="card-head"><div><h2 id="season-title">当季关注</h2><div class="sub">9月 · 开学季与换季</div></div><div class="sub">3 项活跃</div></div>
+        <div class="season-list">
+          <div class="disease hot"><div class="disease-icon">流</div><div><b>季节性流感</b><small>A(H3N2) 占比增加</small></div><div class="trend up">上升 ↑</div></div>
+          <div class="disease"><div class="disease-icon">冠</div><div><b>新型冠状病毒</b><small>主要株 NB.1.8.1</small></div><div class="trend down">下降 ↓</div></div>
+          <div class="disease"><div class="disease-icon">手</div><div><b>手足口病</b><small>儿童聚集场景留意</small></div><div class="trend">季节性</div></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card wide section" aria-labelledby="calendar-title">
+      <div class="card-head"><div><h2 id="calendar-title">全年易发疾病月历</h2><div class="sub">点击月份，查看上海常见季节性健康风险</div></div><div class="legend"><span><i style="background:#ff875e"></i>较高</span><span><i style="background:#f1bd45"></i>中等</span><span><i style="background:#a7c7c1"></i>常规</span></div></div>
+      <div class="months" id="months"></div>
+      <div class="month-detail" id="monthDetail" aria-live="polite"></div>
+    </section>
+
+    <section class="card wide section" aria-labelledby="travel-title">
+      <div class="card-head"><div><h2 id="travel-title">安全出行指南</h2><div class="sub">选择你要去的场景，查看场景建议</div></div></div>
+      <div class="travel-layout">
+        <div class="scene-tabs" id="sceneTabs"></div>
+        <div class="advice" id="advice" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer><span>数据口径参考：中国疾控中心急性呼吸道传染病哨点监测、国家流感中心</span><span>仅供健康风险提示，不替代医学诊断</span></footer>
+  </main>
+
+  <script>
+    const trendData=[
+      {w:'第31周',covid:22.3,flu:13.3},{w:'第32周',covid:21.1,flu:14.3},{w:'第33周',covid:21.2,flu:15.8},
+      {w:'第34周',covid:19.5,flu:16.2},{w:'第35周',covid:15.8,flu:17.7},{w:'第36周',covid:14.0,flu:18.4}
+    ];
+    const monthData=[
+      {m:'1月',risk:'high',tag:'冬季高峰',title:'冬季呼吸道感染高发',text:'低温与室内聚集增加传播机会，老人和慢病人群需特别留意。',items:['流感','新冠','肺炎支原体']},
+      {m:'2月',risk:'high',tag:'假期聚集',title:'聚会与返程叠加风险',text:'家庭聚餐、春运返程和通风不足，让呼吸道感染仍保持活跃。',items:['流感','新冠','诺如病毒']},
+      {m:'3月',risk:'mid',tag:'春季过敏',title:'感染与过敏容易混淆',text:'气温波动明显，花粉增加，注意区分过敏症状与感染发热。',items:['流感','过敏性鼻炎','水痘']},
+      {m:'4月',risk:'mid',tag:'花粉活跃',title:'春季传染病与过敏期',text:'学校和集体场所需关注水痘、手足口病，同时减少花粉暴露。',items:['手足口病','水痘','过敏性鼻炎']},
+      {m:'5月',risk:'mid',tag:'肠道抬头',title:'肠道传染病逐渐活跃',text:'气温升高后注意手卫生、食物保存和儿童集体场所卫生。',items:['手足口病','感染性腹泻','登革热输入风险']},
+      {m:'6月',risk:'high',tag:'梅雨闷热',title:'梅雨季重点防肠道感染',text:'高温高湿有利于病原繁殖，熟食及时冷藏，避免交叉污染。',items:['感染性腹泻','手足口病','细菌性痢疾']},
+      {m:'7月',risk:'high',tag:'暑热高湿',title:'高温与空调房双重风险',text:'注意热相关疾病，也要留意密闭空调环境中的呼吸道传播。',items:['中暑','感染性腹泻','新冠']},
+      {m:'8月',risk:'high',tag:'暑期出行',title:'旅行、聚集与蚊媒风险',text:'出行人流增加，室内空调空间停留时间长；户外注意防蚊。',items:['新冠','登革热输入风险','感染性腹泻']},
+      {m:'9月',risk:'mid',tag:'开学换季',title:'流感接棒，开学季需留意',text:'当前新冠回落但流感上升，学校与通勤场景的近距离接触增加。',items:['流感','新冠','手足口病']},
+      {m:'10月',risk:'mid',tag:'秋游聚集',title:'秋季呼吸道风险抬头',text:'早晚温差增大、假期出行频繁，建议提前评估流感疫苗接种。',items:['流感','支原体肺炎','诺如病毒']},
+      {m:'11月',risk:'high',tag:'入冬前期',title:'呼吸道感染进入活跃期',text:'室内活动增多，学校、养老机构等集体场所应加强通风。',items:['流感','肺炎支原体','新冠']},
+      {m:'12月',risk:'high',tag:'冬季高峰',title:'多种呼吸道病原叠加',text:'关注老人、儿童和慢病患者，出现持续高热或呼吸困难及时就医。',items:['流感','新冠','呼吸道合胞病毒']}
+    ];
+    const scenes=[
+      {name:'户外公园',icon:'低',level:'较低风险',score:22,color:'#0a8f85',text:'当前适合正常活动，保持基本手卫生即可。',tips:['优先白天','保持自然通风','不必过度担心']},
+      {name:'商场超市',icon:'中',level:'中等风险',score:52,color:'#f1bd45',text:'选择工作日非高峰，缩短在拥挤区域停留时间。',tips:['避开晚间高峰','人多时戴口罩','回家后洗手']},
+      {name:'地铁通勤',icon:'慎',level:'中高风险',score:70,color:'#ff875e',text:'密闭、拥挤且接触时间长，当前流感上升期建议加强防护。',tips:['KN95/N95','错峰乘车','减少摘口罩']},
+      {name:'聚餐就医',icon:'高',level:'较高风险',score:84,color:'#d85145',text:'长时间近距离、无法持续戴口罩；医院候诊区也有更高暴露机会。',tips:['缩短聚餐时间','候诊全程口罩','出现症状暂缓聚会']}
+    ];
+
+    function drawChart(){
+      const svg=document.querySelector('#trendChart'),W=720,H=255,p={l:42,r:22,t:20,b:42},max=25;
+      const x=i=>p.l+i*(W-p.l-p.r)/(trendData.length-1), y=v=>p.t+(max-v)*(H-p.t-p.b)/max;
+      let html='';
+      [0,5,10,15,20,25].forEach(v=>{const yy=y(v);html+=`<line class="grid-line" x1="${p.l}" y1="${yy}" x2="${W-p.r}" y2="${yy}"/><text x="7" y="${yy+4}">${v}%</text>`});
+      trendData.forEach((d,i)=>html+=`<text x="${x(i)}" y="${H-13}" text-anchor="middle">${d.w}</text>`);
+      const points=k=>trendData.map((d,i)=>`${x(i)},${y(d[k])}`).join(' ');
+      html+=`<polyline class="line-covid" points="${points('covid')}"/><polyline class="line-flu" points="${points('flu')}"/>`;
+      trendData.forEach((d,i)=>{
+        html+=`<circle class="chart-point" cx="${x(i)}" cy="${y(d.covid)}" r="5" fill="#0a8f85"/><circle class="chart-point" cx="${x(i)}" cy="${y(d.flu)}" r="5" fill="#ff875e"/>`;
+        if(i===trendData.length-1)html+=`<text class="chart-tip" x="${x(i)-8}" y="${y(d.covid)-12}" text-anchor="end">${d.covid}%</text><text class="chart-tip" x="${x(i)-8}" y="${y(d.flu)+20}" text-anchor="end">${d.flu}%</text>`;
+      }); svg.innerHTML=html;
+    }
+    function renderMonths(active=8){
+      const box=document.querySelector('#months');box.innerHTML=monthData.map((d,i)=>`<button class="month ${i===active?'active':''}" data-i="${i}" aria-pressed="${i===active}"><span>${d.m}</span><em>${d.tag}</em><i class="month-risk ${d.risk}"></i></button>`).join('');
+      const d=monthData[active];document.querySelector('#monthDetail').innerHTML=`<div><div class="sub">${d.m}健康提示</div><h3>${d.tag}</h3></div><p><strong>${d.title}</strong><br>${d.text}</p><div class="chips">${d.items.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;
+      box.querySelectorAll('button').forEach(b=>b.onclick=()=>renderMonths(+b.dataset.i));
+    }
+    function renderScenes(active=2){
+      const tabs=document.querySelector('#sceneTabs');tabs.innerHTML=scenes.map((s,i)=>`<button class="scene ${i===active?'active':''}" data-i="${i}" aria-pressed="${i===active}"><span>${s.name}</span><span>${s.icon}</span></button>`).join('');
+      const s=scenes[active];document.querySelector('#advice').innerHTML=`<div class="gauge" style="background:conic-gradient(${s.color} 0 ${s.score}%,#e3ece9 ${s.score}%)"><strong>${s.level}</strong></div><div><h3>${s.name} · ${s.level}</h3><p>${s.text}</p><div class="tips">${s.tips.map(t=>`<span>✓ ${t}</span>`).join('')}</div></div>`;
+      tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>renderScenes(+b.dataset.i));
+    }
+
+    drawChart();renderMonths();renderScenes();
+  </script>
+</body>
+</html>
