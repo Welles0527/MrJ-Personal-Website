@@ -4,6 +4,7 @@
   "envId": "magicj-web-d5g9yvowj6862f7a2",
   "functionRoot": "cloudfunctions",
   "functions": [
+    {"name":"shanghai-cdc","type":"Event","runtime":"Nodejs20.19","handler":"index.main","timeout":15,"memorySize":128,"description":"Shanghai CDC public notices GET /api/shanghai-cdc"},
     {"name":"year-end-letter-access","type":"Event","runtime":"Nodejs20.19","handler":"index.main","timeout":15,"memorySize":128,"description":"Owner-only access key for the encrypted 2026 year-end letter. No HTTP mapping."},
     {"name": "codex-reset", "type": "Event", "runtime": "Nodejs20.19", "handler": "index.main", "timeout": 15, "memorySize": 128, "description": "Live reset prediction for GET /api/codex-reset."},
     {"name": "moji-weather", "type": "Event", "runtime": "Nodejs20.19", "handler": "index.main", "timeout": 40, "memorySize": 128, "description": "Read and cache public Moji daily weather forecasts; GET /api/moji-weather."},
