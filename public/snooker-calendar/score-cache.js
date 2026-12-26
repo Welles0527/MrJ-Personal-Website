@@ -1,4 +1,4 @@
-/* Public WST snapshots only. Account and favorite data are never stored here. */
+/* Public snooker snapshots only. Account and favorite data are never stored here. */
 (() => {
   'use strict';
   const key = 'magicj.snooker-scores.v1';
@@ -19,6 +19,14 @@
       }
       for (const name of ['rankings', 'maximums']) {
         if (snapshot[name] && newer(snapshot[name], result[name])) result[name] = snapshot[name];
+      }
+      if (snapshot.honours) {
+        result.honours ||= {};
+        for (const name of ['titles', 'weeks', 'crown', 'fastest', 'seasons']) {
+          const book = snapshot.honours[name], last = result.honours[name];
+          if (!book || (last && Date.parse(last.checkedAt) > Date.parse(book.checkedAt))) continue;
+          result.honours[name] = book.failed && last?.rows ? { ...last, checkedAt: book.checkedAt, failed: true } : book;
+        }
       }
       if (!result.checkedAt || Date.parse(snapshot.checkedAt) > Date.parse(result.checkedAt)) {
         result.checkedAt = snapshot.checkedAt;

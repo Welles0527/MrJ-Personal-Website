@@ -12,6 +12,7 @@ test('official 147 list updates counts and rejects incomplete upstream pages', (
   const html = `<script>window.__NUXT__={content:'<p>Steve Davis made the first ever official 147</p><p>${lines}</p>',imageKey:n}</script>`;
   const result = cloudSync.normalizeMaximums(html, '2026-10-22T00:00:00Z');
   assert.equal(result.total, 246);
+  assert.deepEqual(cloudSync.normalizeMaximums(html.replace('imageKey:n', 'contentDouble:n,imageKey:n'), result.fetchedAt), result);
   assert.deepEqual(result.players[0], { name: "Ronnie O'Sullivan", count: 245 });
   assert.throws(() => cloudSync.normalizeMaximums(html.replace('<strong>246.</strong>', ''), result.fetchedAt));
 });
@@ -30,6 +31,36 @@ test('147 refresh persists when the separate tournament feed fails', async () =>
   await cloudSync.refreshSnookerScores(db, { now: new Date('2026-10-22T00:00:00Z'), fetchImpl });
   assert.equal(saved.maximums.total, 246);
   assert.ok(saved.failures.source);
+});
+
+test('five failed refresh cycles still persist the last official score', async () => {
+  const match = { id: 'final', status: 'ended', score1: 9, score2: 7 };
+  let saved = { events: { example: { matches: [match] } } };
+  const db = { createCollection: async () => {}, collection: () => ({ doc: () => ({
+    get: async () => ({ data: [{ snapshot: saved }] }), set: async record => { saved = record.snapshot; }
+  }) }) };
+  const fetchImpl = async () => ({ ok: false, status: 503 });
+  for (let i = 0; i < 5; i++) {
+    const now = new Date(Date.UTC(2026, 11, 26, 0, 5 * i));
+    await cloudSync.refreshSnookerScores(db, { now, fetchImpl });
+    assert.equal(saved.checkedAt, now.toISOString());
+    assert.deepEqual(saved.events.example.matches, [match]);
+  }
+});
+
+test('WPBSA titles refresh daily and retain their last verified rows on failure', async () => {
+  const rows = Array.from({ length: 84 }, (_, i) => '<tr><td>Player ' + i + '</td><td>' + (84 - i) + '</td></tr>').join('');
+  const html = 'Updated following the Test Open)<table id="tablepress-1"><tr><th>Name</th><th>Titles</th></tr>' + rows + '</table>';
+  const start = Date.UTC(2026, 11, 26);
+  const first = await cloudSync.refreshHonours({}, new Date(start), async () => ({ ok: true, text: async () => html }));
+  assert.equal(first.titles.rows.length, 84);
+  const offline = async () => ({ ok: false, status: 503 });
+  const early = await cloudSync.refreshHonours(first, new Date(start + 86400000 - 1), offline);
+  assert.deepEqual(early.titles, first.titles);
+  const due = await cloudSync.refreshHonours(early, new Date(start + 86400000), offline);
+  assert.equal(due.titles.failed, true);
+  assert.equal(due.titles.fetchedAt, first.titles.fetchedAt);
+  assert.deepEqual(due.titles.rows, first.titles.rows);
 });
 
 test('additional five-minute timer refreshes snooker without increasing the shared football schedule', () => {

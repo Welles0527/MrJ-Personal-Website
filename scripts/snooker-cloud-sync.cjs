@@ -19,7 +19,9 @@ const normalizeMaximums = (html, fetchedAt, minimum = 246) => {
   const page = String(html || '');
   const introduction = page.indexOf('Steve Davis made the first ever official 147');
   const contentStart = page.lastIndexOf("content:'", introduction);
-  const contentEnd = page.indexOf("',imageKey:", introduction);
+  const boundary = /',(?:contentDouble:[^,]+,)?imageKey:/g;
+  boundary.lastIndex = Math.max(0, introduction);
+  const contentEnd = boundary.exec(page)?.index ?? -1;
   if (introduction < 0 || contentStart < 0 || contentEnd < 0) {
     throw new Error('WST 147 list content missing');
   }
@@ -48,6 +50,153 @@ const normalizeMaximums = (html, fetchedAt, minimum = 246) => {
   const players = [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   return { fetchedAt, source: MAXIMUMS_URL, total: rows.length, players };
 };
+// Use the existing five-minute timer. Refresh one honours source per run, after live results.
+const association = 'https://www.wpbsa.com';
+const tour = 'https://www.wst.tv';
+const cleanText = text => text.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ')
+  .replace(/&rsquo;|&#8217;|[‘’]/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const totals = names => {
+  const counts = new Map();
+  for (const name of names) counts.set(name, (counts.get(name) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1]);
+};
+
+function tableRows(page, id, headings) {
+  const table = page.split('id="' + id + '"')[1]?.split('</table>')[0] || '';
+  const rows = [...table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(row =>
+    [...row[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(cell => cleanText(cell[1])));
+  if (rows.shift()?.join(' ') !== headings || rows.some(row => row.length !== 2 || !row[0] || !row[1])) {
+    throw new Error('Unexpected WPBSA table: ' + id);
+  }
+  return rows;
+}
+
+function countTable(page, id, headings, minimum) {
+  const rows = tableRows(page, id, headings).map(([name, value]) => [name, Number(value.replace(/\*$/, ''))]);
+  if (rows.length < minimum || new Set(rows.map(row => row[0])).size !== rows.length || rows.some(([, n], i) =>
+    !Number.isInteger(n) || n < 1 || (i && n > rows[i - 1][1]))) throw new Error('Invalid count table');
+  return rows;
+}
+
+function champions(page, firstYear) {
+  const list = page.match(/Roll of Honour.{0,160}?body:"([^"]+)"/i)?.[1];
+  const years = list?.split(/<br\s*\/?>/i).map(line => cleanText(line).match(/^(\d{4}) (.+)$/)).reverse();
+  if (!years || years.length < 2027 - firstYear || years.some((m, i) => !m || +m[1] !== firstYear + i)) {
+    throw new Error('Incomplete WST roll of honour');
+  }
+  return years.map(m => m[2]);
+}
+
+// WST writes the record in words ("five minutes and eight seconds").
+function clockNumber(value) {
+  if (/^\d+$/.test(value)) return +value;
+  const units = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+  const [first, second] = value.toLowerCase().split(/[- ]/);
+  const tens = ['twenty', 'thirty', 'forty', 'fifty'].indexOf(first);
+  const ones = units.indexOf(second);
+  if (tens === -1) return second ? NaN : units.indexOf(first);
+  if (second && (ones <= 0 || ones > 9)) return NaN;
+  return 20 + tens * 10 + (second ? ones : 0);
+}
+
+const honourSources = {
+  async titles(get) {
+    const html = await get(association + '/about-us/history/ranking-event-winners/');
+    const event = html.match(/Updated following (?:the )?([^<)]+)\)/i)?.[1];
+    if (!event) throw new Error('Missing WPBSA update reference');
+    return { label: cleanText(event), rows: countTable(html, 'tablepress-1', 'Name Titles', 84) };
+  },
+  async weeks(get) {
+    const html = await get(association + '/rankings/ranking-records/');
+    const date = html.match(/Total Weeks Spent As World Number One \(updated (\d\d)\/(\d\d)\/(\d{4})\)/i);
+    const seasons = tableRows(html, 'season-number-one', 'Season Player');
+    if (!date || seasons.length < 50 || seasons.some(([s], i) => parseInt(s, 10) !== 1976 + i)) {
+      throw new Error('Incomplete WPBSA ranking history');
+    }
+    return { label: date[3] + '-' + date[2] + '-' + date[1], rows: countTable(html, 'total-weeks', 'Name Weeks', 12),
+      season: seasons.at(-1)[0], leaders: totals(seasons.map(row => row[1])) };
+  },
+  async crown(get) {
+    const lists = await Promise.all(['worldchampionship', 'ukchampionship', 'themasters'].map(async (path, index) =>
+      champions(await get(tour + '/' + path + '/'), index === 2 ? 1975 : 1977)));
+    const years = lists.map((names, i) => names.length + (i === 2 ? 1974 : 1976));
+    // The Crucible roll starts in 1977. The only Triple Crown member with an earlier world title won in 1972.
+    lists[0].push('Alex Higgins');
+    const counts = lists.map(names => new Map(totals(names)));
+    const rows = [...counts[0].keys()].filter(name => counts.every(table => table.has(name))).map(name => {
+      const wins = counts.map(table => table.get(name));
+      return [name, wins.reduce((sum, n) => sum + n, 0), ...wins];
+    }).sort((a, b) => b[1] - a[1]);
+    if (rows.length < 11) throw new Error('Incomplete Triple Crown membership');
+    return { rows, years };
+  },
+  async fastest(get) {
+    const page = await get(tour + '/147s/fascinatingfactsabout147s/');
+    const line = cleanText(page.match(/fastest ever 147\?",body:"([^"]+)/i)?.[1] || '');
+    const match = line.match(/(\d{4}) ([^,]+), (.+?) made a 147 in (?:just )?([\w-]+) minutes? and ([\w-]+(?: [a-z]+)?) seconds?/i);
+    if (!match) throw new Error('Unrecognised WST timing');
+    const minutes = clockNumber(match[4]), remainder = clockNumber(match[5]);
+    const seconds = minutes * 60 + remainder;
+    if (!Number.isInteger(seconds) || minutes < 1 || remainder < 0 || remainder >= 60 || seconds > 308 || match[3].length > 60) {
+      throw new Error('Invalid WST time');
+    }
+    return { rows: [[match[3], seconds, +match[1], match[2]]] };
+  },
+};
+
+// Only players with five or more career titles can reach the single-season list.
+// Check one profile at a time and revisit it when the published career total changes.
+async function checkSeason(books, get, now) {
+  const previous = books.seasons || { reviewed: {}, rows: [] };
+  const player = books.titles?.rows?.find(([name, count]) => count >= 5 && previous.reviewed[name]?.count !== count &&
+    !(now - Date.parse(previous.reviewed[name]?.checkedAt) < 86400000));
+  if (!player) return;
+  const [name, count] = player;
+  const checkedAt = now.toISOString();
+  const reviewed = { ...previous.reviewed, [name]: { checkedAt } };
+  const slug = name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-');
+  try {
+    const page = await get(association + '/player/' + slug + '/');
+    const list = page.match(/WST Ranking Event Titles\s*\((\d+)\)<\/h\d>\s*<ul[^>]*>([\s\S]*?)<\/ul>/i);
+    if (+list?.[1] !== count) throw new Error('Profile has not caught up');
+    const years = [...list[2].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(m => {
+      const [, season, titles] = cleanText(m[1]).match(/^(\d{4}\/\d{2}):\s*(.+)$/) || [];
+      if (!season) throw new Error('Missing season');
+      return [name, titles.split(/,\s*/).length, season];
+    });
+    if (years.reduce((sum, row) => sum + row[1], 0) !== count) throw new Error('Incomplete player history');
+    reviewed[name].count = count;
+    books.seasons = { checkedAt, reviewed, rows: previous.rows.filter(row => row[0] !== name).concat(years.filter(row => row[1] >= 5)) };
+  } catch {
+    books.seasons = { ...previous, reviewed };
+  }
+}
+
+async function refreshHonours(previous, now, fetchImpl) {
+  const books = { ...previous };
+  const checkedAt = now.toISOString();
+  const get = url => requestText(url, fetchImpl);
+  for (const [key, load] of Object.entries(honourSources)) {
+    const last = books[key];
+    if (now - Date.parse(last?.checkedAt) < (last?.failed ? 3600000 : 86400000)) continue;
+    try {
+      const result = await load(get);
+      if (result.rows.length < (last?.rows?.length || 0) || (key === 'weeks' && result.label < last?.label) ||
+          (key === 'titles' && result.rows[0][1] < last?.rows?.[0]?.[1]) ||
+          (key === 'fastest' && result.rows[0][1] > last?.rows?.[0]?.[1]) ||
+          (key === 'crown' && result.years.some((year, i) => year < last?.years?.[i]))) {
+        throw new Error('Older honours data');
+      }
+      books[key] = { ...result, fetchedAt: checkedAt, checkedAt };
+    } catch {
+      books[key] = { ...last, checkedAt, failed: true };
+    }
+    return books;
+  }
+  await checkSeason(books, get, now);
+  return books;
+}
+
 const CALENDAR_URL = "https://www.magicj.cn/officialwebsite/snooker-calendar/index.html";
 const COLLECTION = "snookerLiveScores";
 const INTERVAL_MS = 5 * 60 * 1000;
@@ -280,6 +429,13 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
   } catch (error) {
     next.failures.source = { checkedAt: fetchedAt, message: error.message };
   }
+  if (deadline - Date.now() > 6500) {
+    try {
+      next.honours = await refreshHonours(previous.honours, now, fetchImpl);
+    } catch {
+      next.failures.honours = { checkedAt: fetchedAt, message: 'Honours refresh unavailable' };
+    }
+  }
   await db.collection(COLLECTION).doc(SNAPSHOT_ID).set({
     snapshot: next,
     updatedAt: fetchedAt,
@@ -304,4 +460,4 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
 const scheduledRefreshAction = event => event?.TriggerName === 'refresh-snooker-every-5-minutes'
   ? 'refreshSnookerScores' : 'refreshAll';
 
-module.exports = { findTournament, normalizeTournament, normalizeRankings, normalizeMaximums, readEvents, readSnookerSnapshot, refreshSnookerScores, scheduledRefreshAction };
+module.exports = { refreshHonours, findTournament, normalizeTournament, normalizeRankings, normalizeMaximums, readEvents, readSnookerSnapshot, refreshSnookerScores, scheduledRefreshAction };
