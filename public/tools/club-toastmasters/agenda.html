@@ -246,7 +246,7 @@ dialog::backdrop{background:rgba(22,17,25,.34);backdrop-filter:blur(2px)}
 .preview .sticky{position:static}
 .preview .row:hover,.preview .late{background:white}
 .preview .late time{color:inherit}
-.preview #sheet button{pointer-events:none}
+.preview #sheet button:disabled{pointer-events:none;opacity:1}
 .preview .schedule-top{justify-content:flex-start}
 .preview .summary{margin-left:auto;margin-right:0}
 .preview .badge{display:none}
@@ -469,23 +469,121 @@ dialog::backdrop{background:rgba(22,17,25,.34);backdrop-filter:blur(2px)}
 .paper .field:empty{display:none}
 @media screen and (min-width:911px){.wrap{width:calc(100% - 34px)}#sheet{padding-top:17px}}
 @media screen and (max-width:580px){.preview .banner:has(.logo.empty) .identity{grid-column:1/3}}
-  </style>
+
+/* Meeting editions and publication controls */
+[hidden],body:not(.admin-ready) .admin,.preview .cloud-bar{display:none!important}
+body.admin-ready:not(.preview){--bar:116px}
+.toolbar .bar-content{height:64px;gap:13px}
+.toolbar .brand{white-space:nowrap}
+#issues{min-width:0;max-width:min(370px,35vw);height:35px;padding:0 27px 0 11px;text-overflow:ellipsis;border-radius:7px;background:white;border:1px solid #dddce2;color:var(--ink);font-size:14px}
+.issue-state{flex:none;white-space:nowrap;font-size:12px;font-weight:600;padding:4px 9px;background:#fff4db;color:#926112;border-radius:6px}
+.issue-state.live{color:#267556;background:#e8f5ef}
+.cloud-bar{height:51px;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.cloud-bar .save-state{display:flex;margin-right:auto}
+.cloud-bar .btn{height:33px;font-size:13px;padding:0 12px;gap:6px}
+.cloud-bar .btn svg{width:16px;height:16px}
+.loading #sheet{opacity:.68;pointer-events:none}
+.blank{min-height:min(70vh,590px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;isolation:isolate;flex-direction:column;padding:40px 22px 90px;text-align:center}
+.blank img{width:min(84%,560px);position:absolute;bottom:-3%;z-index:-1;opacity:.62}
+.blank h1{font-size:23px;margin:17px 0 9px;letter-spacing:0}
+.blank p{color:#73727b;max-width:34em;line-height:1.8}
+.blank button{margin-top:23px}
+.empty-symbol{width:61px;height:61px;display:grid;place-items:center;border-radius:18px;color:var(--wine);background:var(--blush)}
+.empty-symbol svg{width:31px;height:31px;stroke-width:1.6}
+.form-body textarea{resize:vertical;padding:8px 10px;border-radius:7px;border:1px solid #dcdbe0;font-weight:400;font-size:14px;line-height:1.5}
+.form-body textarea:focus-visible{outline:2px solid #bd7586;outline-offset:2px}
+.grid{grid-template-columns:30px 11% minmax(0,1fr) 5.7% 5.7% 7.8% 18% 15% 32px}
+.col-6,.row-note{padding-left:12px}
+.row-note{color:#696973;font-size:13px;overflow-wrap:anywhere}
+.row-note .field{width:100%;min-height:1.5em}
+.row-note .field:empty:before{font-size:12px}
+.preview .grid{grid-template-columns:11% minmax(0,1fr) 6% 6% 7% 18% 17%;padding-left:12px;padding-right:12px}
+.preview .row-note{font-size:13px}
+.preview .person .dot.state-null{display:none}
+.preview .row .item-name,.preview .row .person{min-width:0}
+.person .field{min-width:0}
+.form-body textarea,.field,.row,.group-title,.red input{scroll-margin-top:calc(var(--bar) + 142px)}
+@media screen and (max-width:1080px) {
+  .grid{grid-template-columns:25px 12% minmax(0,1fr) 5.6% 5.6% 8% 19% 14.5% 30px}
+  .row-note,.col-6{padding-left:8px}
+  .col-5,.person{padding-right:0}
+  .row-note .field:empty:before{font-size:11px}
+  #issues{max-width:30vw}
+}
+@media screen and (max-width:900px) {
+  .toolbar .bar-content{gap:8px}
+  .issue-state{font-size:11px;padding:4px 6px}
+  .toolbar .tools .btn{padding:0 9px}
+  .toolbar .tools .divider{margin:0 4px}
+  .toolbar .tools .i-down{display:none}
+  .toolbar .brand{font-size:0;gap:0}
+  .toolbar .brand:after{content:none}
+  .toolbar #issues{max-width:none;flex:1}
+}
+@media screen and (max-width:760px) {
+  .toolbar .bar-content{height:52px}
+  :root{--bar:53px}
+  body.admin-ready:not(.preview){--bar:102px}
+  .cloud-bar{height:49px;gap:5px}
+  .cloud-bar .btn{padding:0 8px;gap:4px;font-size:12px;height:31px}
+  .cloud-bar .save-state{font-size:11px;gap:3px}
+  .cloud-bar .save-state svg{display:none}
+  .grid{grid-template-columns:23px 13% minmax(0,1fr) 6% 6% 8% 18% 14% 27px}
+  .row-note .field:empty:before{content:"备注"}
+  .preview .grid{grid-template-columns:14% minmax(0,1fr) 6% 6% 7% 18% 15%;padding:6px}
+  .toolbar .brand:only-child{font-size:15px}
+  .blank h1{font-size:19px}
+  .blank p{font-size:13px}
+}
+@media screen and (max-width:580px) {
+  .toolbar .tools .btn{padding:0 8px;font-size:12px;gap:3px}
+  .toolbar .brand-mark,.toolbar .tools .divider,.toolbar .tools .btn .ico,.cloud-bar .btn svg{display:none}
+  .toolbar .tools{gap:3px}
+  .toolbar .bar-content{gap:5px}
+  .toolbar #issues{width:0;font-size:13px;padding:0 3px 0 6px;height:31px}
+  .toolbar .history{width:25px}
+  .toolbar .history svg{width:16px}
+  .toolbar:not(:has([data-act=export]:not([hidden]))) .brand{font-size:16px;gap:8px}
+  .toolbar:not(:has([data-act=export]:not([hidden]))) .brand-mark{display:inline-flex}
+  .issue-state{font-size:10px;padding:3px 4px}
+  .cloud-bar .btn{padding:0 7px}
+  .cloud-bar .save-state{white-space:normal;line-height:1.35}
+  .grid{grid-template-columns:20% minmax(0,1fr) 10% 10% 14% 27px}
+  .preview .grid{grid-template-columns:21% minmax(0,1fr) 11% 11% 12%;padding:6px 4px}
+  .col-6{display:none}
+  .row-note,.preview .row-note{grid-column:2/-1;grid-row:3;padding:3px 3px 0 0;font-size:12px}
+  .row-note:not(:has(.field:empty)):before{content:"备注";font-size:11px;color:var(--wine);margin-right:6px;vertical-align:middle}
+  .row-note .field{width:auto;max-width:calc(100% - 36px)}
+  .row-note .field:empty:before{content:"＋ 添加备注";color:var(--wine);opacity:.7}
+  .preview .row-note:has(.field:empty){display:none}
+}
+@media screen and (max-width:355px) {
+  .issue-state{display:none}
+}
+</style>
 </head>
-<body>
+<body class="preview loading">
   <header class="toolbar">
     <div class="wrap bar-content">
-      <div class="brand"><span class="brand-mark" data-icon="book"></span>OPC 会议流程编辑器</div>
-      <span class="save-state" role="status"></span>
+      <div class="brand"><span class="brand-mark" data-icon="book"></span>会议流程</div>
+      <select id="issues" aria-label="切换期次" hidden></select>
+      <span class="issue-state" hidden></span>
       <div class="tools">
-        <button class="icon-btn history" data-act="undo" title="撤销 (Ctrl+Z)" aria-label="撤销" data-icon="undo"></button>
-        <button class="icon-btn history" data-act="redo" title="重做 (Ctrl+Y)" aria-label="重做" data-icon="redo"></button>
-        <i class="divider"></i>
-        <button class="btn" data-act="preview"></button>
-        <button class="btn primary" data-act="export"><span data-icon="download"></span>导出<span data-icon="down"></span></button>
+        <button class="icon-btn history admin" data-act="undo" title="撤销 (Ctrl+Z)" aria-label="撤销" data-icon="undo"></button>
+        <button class="icon-btn history admin" data-act="redo" title="重做 (Ctrl+Y)" aria-label="重做" data-icon="redo"></button>
+        <i class="divider admin"></i>
+        <button class="btn admin" data-act="preview"></button>
+        <button class="btn" data-act="export" hidden><span data-icon="download"></span>导出<span data-icon="down"></span></button>
       </div>
     </div>
+    <div class="wrap cloud-bar admin">
+      <span class="save-state" role="status"></span>
+      <button class="btn" data-act="copy-issue"><span data-icon="copy"></span>复制为新一期</button>
+      <button class="btn" data-act="save"><span data-icon="save"></span>保存草稿</button>
+      <button class="btn primary" data-act="publish"><span data-icon="upload"></span>发布</button>
+    </div>
   </header>
-  <main class="wrap" id="sheet"></main>
+  <main class="wrap" id="sheet" aria-busy="true"></main>
   <div id="menu" popover="auto"></div>
   <dialog id="dialog"></dialog>
   <div id="toast" role="status" hidden></div>
@@ -495,56 +593,6 @@ dialog::backdrop{background:rgba(22,17,25,.34);backdrop-filter:blur(2px)}
 (() => {
   const start = 15 * 60;
   const limit = 17 * 60 + 30;
-
-  function row(name, r, person = '', level = '', member = person ? false : null, prep = false) {
-    return { name, r, person, level, member, prep };
-  }
-
-  const groups = [
-    { title: '迎宾与接待', rows: [
-      row('布置场地 + 签到', 10, '于源', 'PI1', true, true),
-      row('会议暖场', 6, '范开祥', 'DL1, PM1'),
-    ] },
-    { title: '开场致辞+官员团队介绍', rows: [
-      row('主席献词', 3, 'Song', 'PM3', true),
-      row('主持人议程介绍', 2, '于源', 'PI1', true),
-      row('总评团队介绍', 2, '彭金燕'),
-      row('时间官介绍', 2, 'Lucia'),
-      row('哼哈官介绍', 2, 'rudy', 'PM3'),
-      row('语法官介绍', 2, '一飞', 'DL1'),
-      row('观察员介绍', 2, '东东'),
-    ] },
-    { title: '即兴演讲', rows: [
-      row('即兴演讲（主持 + 发言人）', 20, 'Amelia', 'PM3', true),
-    ] },
-    { title: '圣诞抽奖1', rows: [row('抽奖', 3)] },
-    { title: '备稿演讲', rows: [
-      row('备稿演讲主持', 2, '于源', 'PI1', true),
-      row('备稿演讲 1\n《路在何方》', 7, '方保平', 'PI2', true),
-    ] },
-    { title: '圣诞抽奖2', rows: [row('抽奖', 3)] },
-    { title: '来宾介绍+合影+中场休息', rows: [
-      row('来宾介绍 + 合影 + 入会介绍', 12, '方保平', 'PI2', true),
-      row('中场休息', 5),
-    ] },
-    { title: '嘉宾分享', rows: [row('嘉宾分享', 35, 'Ivan Zhang')] },
-    { title: '圣诞抽奖3', rows: [row('抽奖', 3)] },
-    { title: '评估团队交付报告', rows: [
-      row('针对备稿 1 的评估', 3, '王玉', 'EC5, PM4'),
-      row('即兴演讲评估', 8, 'janisa qiu', 'CC, DL1', true),
-      row('观察员报告', 3, '东东'),
-      row('哼哈官报告', 2, 'rudy', 'PM3'),
-      row('语法官报告', 2, '一飞', 'DL1'),
-      row('时间官报告', 2, 'Lucia'),
-      row('总评报告', 8, '彭金燕'),
-    ] },
-    { title: '圣诞抽奖4', rows: [row('抽奖', 3)] },
-    { title: '投票+来宾反馈+颁奖', rows: [
-      row('投票 + 来宾反馈', 4.5, 'Song', 'PM3', true),
-      row('下期预告', 2, '于源', 'PI1', true),
-      row('颁奖', 3, 'janisa qiu', 'CC, DL1', true),
-    ] },
-  ];
 
   const half = n => Math.round(n * 2) / 2;
 
@@ -600,7 +648,7 @@ dialog::backdrop{background:rgba(22,17,25,.34);backdrop-filter:blur(2px)}
     return (whole ? whole + ' 分 ' : '') + seconds % 60 + ' 秒';
   }
 
-  globalThis.Agenda = { groups, signals, calculate, clock, duration };
+  globalThis.Agenda = { signals, calculate, clock, duration };
 })();
   </script>
   <script>
@@ -647,30 +695,7 @@ function icon(name) {
 $$('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const clone = structuredClone;
-const sample = {
-  club: '上海OPC双语头马俱乐部', topicLabel: '会议主题', topic: 'AI运用与团队提效',
-  date: '2026-12-26', issue: '第 6 期', code: 'D85-N02', logo: 'logo',
-  cards: [
-    { type: 'word', title: '每日一词', word: '过往皆序章', body: '所有过往都是未来故事的开篇' },
-    { type: 'text', title: '俱乐部介绍', body: '上海 OPC 双语头马俱乐部，不仅面向一人公司，更是超级个体的人的成长社区。' },
-    { type: 'poster', title: 'AI运用与\n团队提效', label: '本期主题', speaker: 'Ivan Zhang', role: '特邀嘉宾', portrait: 'ivan',
-      caption: '我会用 AI 了，\n为什么团队还没变快？', tagline: '一个人创造，一群人同行', qr: 'signup', qrLabel: '扫码加入嘉宾群', club: '上海 OPC 双语头马俱乐部' },
-    { type: 'talk', title: '我会用 AI 了，\n为什么团队还没变快？', label: 'AI 在组织提效方面的实践和反思', body: '从 2026 火山引擎 FORCE 大会现场，带回三个观察',
-      points: ['个人用 AI 快了，组织为什么没跟着快','Agent 进企业，卡住的常常是知识','模型都能用了，企业靠什么拉开差距'], speaker: '张一帆   Ivan Zhang', role: '分享人', note: '上海 OPC 俱乐部' },
-    { type: 'codes', codes: [{image: 'checkin', label: '签到'}, {image: 'vote', label: '投票'}] },
-    { type: 'details', lines: [
-      {label:'会议地址', value:'普陀区水泉南路81号（西站比邻党群服务中心2楼），上海西站地铁站6号口步行160米'},
-      {label:'会议禁忌', value:'政治 · 宗教 · 低俗 · 性话题'},
-      {label:'会议礼仪', value:'勿走动进出 · 手机静音 · 商务休闲'}
-    ] }
-  ],
-  heading: '会议流程', columns: ['时间','环节','G','Y','R','担任者'],
-  groups: clone(Agenda.groups),
-  goalTitle: '备稿演讲目标', goalLabels: ['序号','演讲题目','演讲者','演讲目标'],
-  goals: [{title:'路在何方', speaker:'方保平', level:'EH3-2', goal:'通过幽默感吸引听众：围绕核心信息设计幽默表达，让笑点强化而不是分散主题。'}],
-  staff: [{role:'会议经理', name:'于源', level:'PI1'}, {role:'摄影官', name:'渣禾', level:''}]
-};
-let data = clone(sample), preview = false, db, toastTimer;
+let data, preview = true, toastTimer;
 const past = [], future = [], folded = new Set();
 const get = path => path.split('.').reduce((obj, key) => obj[key], data);
 function set(path, value) {
@@ -684,39 +709,6 @@ function notify(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.hidden = true, 2600);
 }
-function saveState(state) {
-  const status = $('.save-state');
-  status.classList.toggle('failed', state === '保存失败，请导出备份');
-  status.innerHTML = icon(status.classList.contains('failed') ? 'alert' : 'save') + state;
-}
-function persist() {
-  if (!db) return saveState('保存失败，请导出备份');
-  try {
-    const tx = db.transaction('store','readwrite');
-    tx.objectStore('store').put(data,'current');
-    tx.oncomplete = () => saveState('已保存到本机');
-    tx.onabort = () => saveState('保存失败，请导出备份');
-  } catch { saveState('保存失败，请导出备份'); }
-}
-async function start() {
-  try {
-    const loaded = await new Promise((resolve, reject) => {
-      const req = indexedDB.open('opc-meeting-editor', 1);
-      req.onupgradeneeded = () => req.result.createObjectStore('store');
-      req.onsuccess = () => {
-        db = req.result;
-        const read = db.transaction('store').objectStore('store').get('current');
-        read.onsuccess = () => resolve(read.result);
-        read.onerror = reject;
-      };
-      req.onerror = reject;
-    });
-    if (loaded) data = loaded;
-    else persist();
-    saveState('已保存到本机');
-  } catch { saveState('保存失败，请导出备份'); }
-  render();
-}
 function updateHistory() {
   $('[data-act=undo]').disabled = !past.length;
   $('[data-act=redo]').disabled = !future.length;
@@ -728,6 +720,7 @@ function checkpoint() {
   updateHistory();
 }
 function change(fn, message) {
+  if (!canEdit()) return;
   checkpoint();
   fn();
   persist();
@@ -735,6 +728,7 @@ function change(fn, message) {
   if (message) notify(message);
 }
 function historyStep(from, to) {
+  if (!canEdit()) return;
   if (!from.length) return;
   to.push(clone(data));
   data = from.pop();
@@ -772,7 +766,7 @@ function banner() {
     </div>
     <div class="sky"><img alt="" src="${assets.skyline}"></div>
     <div class="when">
-      <label class="date ${date ? '' : 'edit-only'}" title="选择会议日期">${icon('calendar')}${date ? data.date.replaceAll('-','.') + ' <span>' + day + '</span>' : '添加日期'}
+      <label class="date ${date ? '' : 'edit-only'}" title="选择会议日期">${icon('calendar')}${date ? esc(data.date).replaceAll('-','.') + ' <span>' + day + '</span>' : '添加日期'}
         <input type="date" class="edit-only" value="${esc(data.date)}" aria-label="会议日期">
       </label>
       <div>${icon('clock')}15:00 – 17:30</div>
@@ -835,6 +829,7 @@ function renderRow(row, i, j, time) {
     <span class="yellow">${time.y}</span>
     <span class="red"><input type="number" aria-label="${esc(row.name)}的 R 时长（分钟）" title="R 时长（分钟）" step="0.5" min="0" max="1440" inputmode="decimal" value="${row.r}" data-r="${p}.r" class="edit-only"><span class="print-r">${row.r}</span></span>
     <div class="person">${field(p+'.person','待定')}${field(p+'.level','等级','level')}<button type="button" class="dot state-${row.member}" data-act="dot" title="切换标记（实心、空心、无）" aria-label="切换人员标记"></button></div>
+    <div class="row-note">${field(p+'.note','添加备注')}</div>
     ${tool('row-menu','more','环节操作')}
   </div>`;
 }
@@ -885,7 +880,12 @@ function render() {
   $('[data-act=preview]').innerHTML = preview ? icon('pen')+'返回编辑' : icon('eye')+'预览';
   sheet.innerHTML = banner() + `<nav class="tabs edit-only">${button('agenda-tab','group','会议流程')}${button('info-tab','book','会议资料')}</nav>
     <div class="layout">${sidebar()}${schedule()}</div>` + footer();
-  if (preview) $$('[contenteditable]',sheet).forEach(el => el.contentEditable = 'false');
+  if (preview) {
+    $$('.edit-only',sheet).forEach(el => el.remove());
+    $$('[contenteditable]',sheet).forEach(el => el.removeAttribute('contenteditable'));
+    $$('button',sheet).forEach(el => {el.disabled=true; el.removeAttribute('title')});
+  }
+  syncControls();
   updateHistory();
 }
 function refreshTimes() {
@@ -917,6 +917,7 @@ sheet.addEventListener('focusin', e => {
   if (el.matches('[data-r]')) el.select();
 });
 sheet.addEventListener('input', e => {
+  if (!canEdit()) return;
   const el = e.target;
   const {key, r} = el.dataset;
   if (!key && !r) return;
@@ -1000,7 +1001,7 @@ function select(label,name,options,index) {
 }
 function editRow(i,j,editing = false) {
   const groups = data.groups;
-  const row = editing ? groups[i].rows[j] : {name:'',person:'',level:'',member:null,r:2};
+  const row = editing ? groups[i].rows[j] : {name:'',person:'',level:'',note:'',member:null,r:2};
   const statuses = [null,true,false];
   const location = editing || !groups.length ? '' :
     select('所属分组','group',groups.map((g,n) => g.title || '分组 '+(n+1)),i) + select('插入位置','position',[],0);
@@ -1013,11 +1014,12 @@ function editRow(i,j,editing = false) {
     </div>
     <label class="pre-check"><input name="prep" type="checkbox">会前准备（从 15:00 倒推）</label>
     ${input('担任者','person',row.person,'placeholder="姓名（选填）"')}
+    <label>备注<textarea name="note" rows="2" maxlength="8000" placeholder="填写本环节备注（选填）">${esc(row.note)}</textarea></label>
     <div class="form-line">
       ${input('等级','level',row.level,'placeholder="如 PM3"')}${select('人员标记','member',['无标记','● 实心','○ 空心'],statuses.indexOf(row.member))}
     </div>`, values => {
     const g = Number(values.group ?? i), n = Number(values.position ?? j);
-    const item = { name:values.name.trim(),r:Number(values.r),person:values.person.trim(),level:values.level.trim(),
+    const item = { name:values.name.trim(),r:Number(values.r),person:values.person.trim(),level:values.level.trim(),note:values.note.trim(),
       member:statuses[values.member],prep:$('[name=prep]',form).checked };
     folded.delete(g);
     change(() => {
@@ -1245,34 +1247,39 @@ function download(blob,extension) {
   setTimeout(() => URL.revokeObjectURL(a.href),30000);
 }
 function validDraft(draft) {
-  if (!draft || !Object.keys(sample).every(key => typeof draft[key] === typeof sample[key])) return false;
-  const lists = ['columns','goalLabels','groups','cards','goals','staff'];
-  if (!lists.every(key => Array.isArray(draft[key])) || draft.columns.length !== 6 || draft.goalLabels.length !== 4) return false;
-  function matches(obj,shape) {
-    if (typeof shape === 'string') return typeof obj === 'string';
-    return Object.keys(shape).every(key => {
-      if (key === 'member') return [true,false,null].includes(obj[key]);
-      if (key === 'r') return Number.isFinite(obj.r) && obj.r >= 0 && obj.r <= 1440 && Number.isInteger(obj.r*2);
-      if (Array.isArray(shape[key])) return Array.isArray(obj[key]) && obj[key].every(item => matches(item,shape[key][0]));
-      return typeof obj[key] === typeof shape[key];
-    });
-  }
-  const templates = [...sample.cards,{type:'image',src:'',caption:''}];
-  const validImg = s => s === '' || s === 'ivan' || Object.hasOwn(crops,s) || /^data:image\/(jpeg|png|webp|gif);base64,/.test(s);
-  return validImg(draft.logo) && draft.cards.every(card => {
-    const type = templates.find(c => c.type === card.type);
-    return type && matches(card,type) && ['portrait','qr','src'].every(key => !card[key] || validImg(card[key]))
-      && (!card.codes || card.codes.every(item => validImg(item.image)));
-  }) && ['goals','staff','groups'].every(key => draft[key].every(item => matches(item,sample[key][0])));
+  if (!draft || !Array.isArray(draft.groups) || !Array.isArray(draft.columns)) return false;
+  // Backups from the six-column, local-only editor have no remarks.
+  if (draft.columns.length === 6) draft.columns.push('备注');
+  for (const group of draft.groups) for (const row of group.rows) row.note ??= '';
+  const text = v => typeof v === 'string';
+  const picture = v => text(v) && (!v || v === 'ivan' || Object.hasOwn(crops,v) || /^data:image\/(jpeg|png|webp|gif);base64,[\w+/]+=*$/.test(v));
+  const strings = (item,keys) => keys.split(' ').every(key => text(item[key]));
+  const cards = {
+    word:c=>strings(c,'title word body'), text:c=>strings(c,'title body'),
+    talk:c=>strings(c,'title label body speaker role note') && c.points.every(text),
+    poster:c=>strings(c,'title label speaker role caption tagline qrLabel club') && picture(c.qr) && picture(c.portrait),
+    details:c=>c.lines.every(l=>strings(l,'label value')),
+    codes:c=>c.codes.every(item=>text(item.label) && picture(item.image)),
+    image:c=>text(c.caption) && picture(c.src)
+  };
+  return strings(draft,'club topicLabel topic date issue code heading goalTitle') && picture(draft.logo)
+    && (!draft.date || /^\d{4}-\d\d-\d\d$/.test(draft.date))
+    && draft.columns.length===7 && draft.columns.every(text) && draft.goalLabels.length===4 && draft.goalLabels.every(text)
+    && draft.groups.every(g=>text(g.title) && g.rows.every(r=>strings(r,'name person level note') && typeof r.prep==='boolean'
+      && [true,false,null].includes(r.member) && Number.isFinite(r.r) && r.r>=0 && r.r<=1440 && Number.isInteger(2*r.r)))
+    && draft.cards.every(c=>Object.hasOwn(cards,c.type) && cards[c.type](c))
+    && draft.goals.every(g=>strings(g,'title speaker level goal')) && draft.staff.every(s=>strings(s,'role name level'));
 }
 function restoreDraft() {
+  const original = selectedId;
   const input = $('#backup');
   input.value = '';
   input.onchange = async () => {
     try {
       if (!input.files.length) return;
       const draft = JSON.parse(await input.files[0].text());
-      if (!validDraft(draft)) throw Error();
+      if (original !== selectedId || !canEdit() || !validDraft(draft)) throw Error();
+      draft.issue = data.issue;
       change(() => {data = draft; folded.clear();},'已载入备份，可撤销');
     } catch { notify('请使用本编辑器导出的 JSON 备份'); }
   };
@@ -1282,8 +1289,8 @@ function exportMenu(btn) {
   popup(btn,[
     ['photo','导出高清长图',exportImage],
     ['print','打印 / 保存为 PDF',printAgenda],
-    ['download','下载可编辑备份',() => download(new Blob([JSON.stringify(data)],{type:'application/json'}),'json')],
-    ['upload','导入备份',restoreDraft]
+    canEdit() && ['download','下载可编辑备份',() => download(new Blob([JSON.stringify(data)],{type:'application/json'}),'json')],
+    canEdit() && ['upload','导入备份到本期',restoreDraft]
   ]);
 }
 function rules() {
@@ -1298,13 +1305,20 @@ function rules() {
 }
 document.addEventListener('click',e => {
   const btn = e.target.closest('[data-act]');
-  if (!btn || (preview && sheet.contains(btn))) return;
+  if (!btn || (preview && data && sheet.contains(btn))) return;
+  if (!canEdit() && !['export','preview','close','reload','login','create'].includes(btn.dataset.act)) return;
   const i = Number(btn.closest('.group')?.dataset.i);
   const j = Number(btn.closest('.row')?.dataset.row);
   const k = Number(btn.closest('.side')?.dataset.card);
-  const groups = data.groups;
+  const groups = data?.groups;
   switch (btn.dataset.act) {
-    case 'preview': preview = !preview; render(); break;
+    case 'preview': if (admin && data) {preview = !preview; render();} break;
+    case 'login': window.frameElement?.signIn?.(); break;
+    case 'reload': location.reload(); break;
+    case 'create': newIssue(true); break;
+    case 'copy-issue': newIssue(false); break;
+    case 'save': saveNow().catch(showSaveError); break;
+    case 'publish': confirmPublish(); break;
     case 'undo': historyStep(past,future); break;
     case 'redo': historyStep(future,past); break;
     case 'export': exportMenu(btn); break;
@@ -1346,14 +1360,13 @@ document.addEventListener('click',e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (dialog.open || preview || !(e.metaKey || e.ctrlKey) || e.isComposing) return;
+  if (dialog.open || !canEdit() || !(e.metaKey || e.ctrlKey) || e.isComposing) return;
   if (['z','y'].includes(e.key.toLowerCase())) {
     e.preventDefault();
     if (e.shiftKey || e.key.toLowerCase() === 'y') historyStep(future,past);
     else historyStep(past,future);
   }
 });
-start();
 
 // Render the same document at a fixed width, independent of the editor viewport.
 async function paperFrame() {
@@ -1429,5 +1442,6 @@ async function printAgenda() {
   }
 }
   </script>
+  <script src="./agenda-cloud.js?v=1"></script>
 </body>
 </html>

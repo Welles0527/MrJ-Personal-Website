@@ -6,7 +6,7 @@ const cloud = 'https://opc-poster-d3g8xfd6maa757af2.api.tcloudbasegateway.com'
 const origins = new Set(['https://www.magicj.cn', 'http://127.0.0.1:14379'])
 const endpoint = '/officialwebsite/api/opc'
 const maxBytes = 512 * 1024
-const operations = new Set(['start', 'poll', 'cancel', 'profile', 'call', 'logout', 'upload'])
+const operations = new Set(['start', 'poll', 'cancel', 'profile', 'call', 'logout', 'upload', 'agenda'])
 const deviceId = randomUUID()
 let session, pendingLogin, key
 
@@ -38,8 +38,8 @@ function readMessage(event) {
   const { operation, scene, proof, token, data, action } = JSON.parse(raw.toString('utf8'))
   if (!operations.has(operation) || action !== undefined) return
   const challenge = operation === 'poll' || operation === 'cancel'
-  const authenticated = !challenge && operation !== 'start'
-  const needsData = operation === 'call' || operation === 'upload'
+  const authenticated = !challenge && operation !== 'start' && (operation !== 'agenda' || !!token)
+  const needsData = operation === 'call' || operation === 'upload' || operation === 'agenda'
   if (challenge && (typeof scene !== 'string' || !/^[a-f0-9]{32}$/.test(scene) ||
       typeof proof !== 'string' || !/^[a-f0-9]{64}$/.test(proof))) return
   if (authenticated && (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token))) return
@@ -73,7 +73,17 @@ async function relay(message) {
   return result
 }
 
-exports.main = async (event = {}) => {
+let agendaHandler
+function serveAgenda(message) {
+  if (!agendaHandler) {
+    const cloudbase = require('@cloudbase/node-sdk')
+    const app = cloudbase.init({ env: cloudbase.SYMBOL_CURRENT_ENV })
+    agendaHandler = require('./agenda').createAgendaHandler(app.database(), relay)
+  }
+  return agendaHandler(message)
+}
+
+exports.createHandler = (send = relay, agenda = serveAgenda) => async (event = {}) => {
   const headers = {}
   for (const [name, value] of Object.entries(event.headers || {})) headers[name.toLowerCase()] = value
   const origin = headers.origin
@@ -103,9 +113,11 @@ exports.main = async (event = {}) => {
   try { message = readMessage(event) } catch { return invalid() }
   if (!message) return invalid()
   try {
-    return reply(200, await relay(message))
+    return reply(200, await (message.operation === 'agenda' ? agenda(message) : send(message)))
   } catch {
     return reply(502, { ok: false, message: '俱乐部云服务暂时不可用。如已提交，请先刷新查看结果。' })
   }
 }
+
+exports.main = exports.createHandler()
 

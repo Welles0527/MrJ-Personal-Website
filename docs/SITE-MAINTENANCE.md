@@ -1,5 +1,11 @@
 # MagicJ 网站维护交接
 
+## 2026-12-27 · OPC 流程分期与微信管理员权限
+
+[会议流程](https://www.magicj.cn/officialwebsite/tools/club-toastmasters/#/pages/agenda/index) 通过官网 `opc-web-bridge` 复用微信登录。服务端按当前绑定和全局管理员身份授权。私有集合 `opc_agendas` 禁止客户端直接读写。`issue_template` 为第 6 期模板，仅管理员可读，不在发布目录中。每期独立保存草稿、发布快照和图片引用。旧版 JSON 备份可以在本期草稿中导入，缺失的备注补为空白。
+
+本地运行 `node --test tests/opc-agenda-cloud.cjs` 检查权限、并发和快照隔离。站点预览使用已授权的 `http://127.0.0.1:14379`。本次发布的文件和核验结果见 `D:/CodexWorktrees/opc-agenda-1227-qa/cloud/verified.json`。
+
 ## 2026-12-27 · 上海 OPC 会议流程
 
 [俱乐部导航中的流程](https://www.magicj.cn/officialwebsite/tools/club-toastmasters/#/pages/agenda/index) 使用 `public/tools/club-toastmasters/agenda.html` 和同目录 `media/agenda-*` 素材。会议草稿保存在当前浏览器中，可通过编辑器导出和导入 JSON 备份。访客和成员均可填写，原有账号权限不变。

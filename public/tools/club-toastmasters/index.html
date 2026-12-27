@@ -610,7 +610,15 @@ function mount() {
     const editor=document.createElement('iframe');
     editor.id='agenda-editor';
     editor.title='OPC 会议流程编辑器';
-    editor.src='./agenda.html';
+    editor.src='./agenda.html?v=cloud-1';
+    const activeToken=token;
+    editor.requestAgenda=async data=>{
+      if(!editor.isConnected || activeToken!==token) throw Error('微信登录状态已变更，请刷新');
+      const result=await send({operation:'agenda', token:activeToken, data});
+      if(!editor.isConnected || activeToken!==token) throw Error('微信登录状态已变更，请刷新');
+      return result;
+    };
+    if(!activeToken) editor.signIn=()=>accountBar.querySelector('.signin')?.click();
     main.replaceChildren(editor);
     return ()=>editor.remove();
   }
@@ -1033,7 +1041,16 @@ function render(node, scope, single=false) {
   };
 }
 let release;
-function startPage(event) {
+async function startPage(event) {
+  const editor=document.getElementById('agenda-editor');
+  if(event?.oldURL && editor?.beforeLeave) {
+    const ready=await editor.beforeLeave();
+    if(!editor.isConnected || location.href!==event.newURL) return;
+    if(!ready) {
+      history.replaceState(null,'','#/'+agendaTab.pagePath);
+      return;
+    }
+  }
   if (/^#(history|china|meeting|roles|pathways|timer|word|sources)$/.test(location.hash)) {
     location.replace('./guide.html'+location.hash);
     return;
@@ -1144,7 +1161,7 @@ async function send(message) {
   const response = await transport.send(message)
   if (!response.ok) {
     if (response.reason === 'signedOut' && message.token && message.token === token) signOut(false)
-    throw new Error(response.message || '暂时无法连接俱乐部云服务')
+    throw Object.assign(new Error(response.message || '暂时无法连接俱乐部云服务'),{reason:response.reason})
   }
   return response
 }
