@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17181e">
+  <meta name="description" content="导入文案和字幕，逐段编辑分镜、素材和声音，导出 AI 视频制作任务包。项目保存在本机。">
+  <title>AI视频流｜实用工具</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235e52ec'/%3E%3Cpath fill='white' d='M11 8L24 16L11 24Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header id="top"></header>
+  <div id="layout">
+    <aside id="outline" aria-label="段落目录"></aside>
+    <main id="main"><p class="loading">正在打开本地项目…</p></main>
+    <aside id="library" aria-label="素材库"></aside>
+    <button id="backdrop" data-action="dismiss" aria-label="关闭侧栏"></button>
+  </div>
+  <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  <div id="menu" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input id="mediaInput" type="file" multiple accept="image/*,video/*,audio/*" hidden>
+  <input id="docInput" type="file" accept=".txt,.md,.markdown,.docx,.srt,.vtt" hidden>
+</body>
+</html>

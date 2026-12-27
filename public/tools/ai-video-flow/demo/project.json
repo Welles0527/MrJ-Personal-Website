@@ -1,0 +1,276 @@
+{
+  "id": "coast",
+  "title": "去有海的地方",
+  "settings": {
+    "topic": "沿着海岸公路，记录一段夏日自驾旅行",
+    "audience": "喜欢轻旅行和自然风光的人",
+    "ratio": "16:9",
+    "style": "日系胶片风，明亮的自然光，海水的蓝与暖橙色形成对比。",
+    "voice": "轻柔、自然，像在给朋友读一封信。",
+    "music": "舒缓的木吉他，穿插现场海浪声。",
+    "subtitle": "白色细体，底部居中，轻微阴影。",
+    "notes": "画面保留呼吸感。",
+    "refs": [],
+    "voiceId": "",
+    "musicId": ""
+  },
+  "assets": [
+    {
+      "id": "a1",
+      "name": "海岸公路.jpg",
+      "kind": "image"
+    },
+    {
+      "id": "a2",
+      "name": "橙色旅行车.jpg",
+      "kind": "image"
+    },
+    {
+      "id": "a3",
+      "name": "浪花与礁石.jpg",
+      "kind": "image"
+    },
+    {
+      "id": "a4",
+      "name": "白色灯塔.jpg",
+      "kind": "image"
+    },
+    {
+      "id": "a5",
+      "name": "漫步沙滩.jpg",
+      "kind": "image"
+    },
+    {
+      "id": "a6",
+      "name": "海边小镇.jpg",
+      "kind": "image"
+    },
+    {
+      "id": "a7",
+      "name": "飞翔的海鸥.jpg",
+      "kind": "image"
+    },
+    {
+      "id": "a8",
+      "name": "海上日落.jpg",
+      "kind": "image"
+    }
+  ],
+  "segments": [
+    {
+      "id": "s1",
+      "title": "沿着海岸线出发",
+      "text": "沿着海岸线一路向南，窗外的蓝一点点铺开。把车窗摇下来，让风灌满整个夏天。耳边只剩下海浪拍打礁石的声音。",
+      "start": null,
+      "end": null,
+      "duration": null,
+      "style": "",
+      "voice": "",
+      "music": "",
+      "notes": "",
+      "refs": [],
+      "voiceId": "",
+      "musicId": "",
+      "scenes": [
+        {
+          "id": "s1m0",
+          "visual": "航拍蜿蜒的海岸公路，远处是层叠的山岬与蓝色海面。",
+          "duration": 6,
+          "motion": "缓慢推进",
+          "transition": "淡入",
+          "caption": "去有海的地方",
+          "notes": "",
+          "refs": [
+            "a1"
+          ],
+          "text": ""
+        },
+        {
+          "id": "s1m1",
+          "visual": "橙色旅行车沿海岸线行驶，阳光洒在车顶。",
+          "duration": 5,
+          "motion": "跟随拍摄",
+          "transition": "直接切换",
+          "caption": "",
+          "notes": "",
+          "refs": [
+            "a2"
+          ],
+          "text": ""
+        },
+        {
+          "id": "s1m2",
+          "visual": "海浪拍打岸边的礁石，白色浪花在阳光下飞溅。",
+          "duration": 4,
+          "motion": "慢动作",
+          "transition": "叠化",
+          "caption": "",
+          "notes": "",
+          "refs": [
+            "a3"
+          ],
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "灯塔下的风",
+      "text": "转过最后一个弯，草地上的白色灯塔露出了红色的帽檐。海鸟乘着风，一会儿就飞出了视线。",
+      "start": null,
+      "end": null,
+      "duration": null,
+      "style": "",
+      "voice": "",
+      "music": "",
+      "notes": "",
+      "refs": [],
+      "voiceId": "",
+      "musicId": "",
+      "scenes": [
+        {
+          "id": "s2m0",
+          "visual": "从草坡向上摇到灯塔顶端。",
+          "duration": 7,
+          "motion": "向上摇镜",
+          "transition": "淡入",
+          "caption": "",
+          "notes": "",
+          "refs": [
+            "a4"
+          ],
+          "text": ""
+        },
+        {
+          "id": "s2m1",
+          "visual": "两只海鸥在海面上方滑翔。",
+          "duration": 5,
+          "motion": "平移跟拍",
+          "transition": "叠化",
+          "caption": "",
+          "notes": "",
+          "refs": [
+            "a7"
+          ],
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "午后的小镇",
+      "text": "巷子深处有间小店，卖冰凉的柠檬汽水。坐在门前，看粉色的花影慢慢爬上白墙，才发现整条街都能望见海。",
+      "start": null,
+      "end": null,
+      "duration": null,
+      "style": "",
+      "voice": "",
+      "music": "",
+      "notes": "",
+      "refs": [],
+      "voiceId": "",
+      "musicId": "",
+      "scenes": [
+        {
+          "id": "s3m0",
+          "visual": "穿过开满鲜花的小巷，镜头停在巷尾的海面。",
+          "duration": 10,
+          "motion": "缓慢前移",
+          "transition": "直接切换",
+          "caption": "",
+          "notes": "",
+          "refs": [
+            "a6"
+          ],
+          "text": ""
+        },
+        {
+          "id": "s3m1",
+          "visual": "切到蓝色窗边轻轻晃动的三角梅。",
+          "duration": 5,
+          "motion": "局部特写",
+          "transition": "淡出",
+          "caption": "",
+          "notes": "",
+          "refs": [
+            "a6"
+          ],
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "等一场日落",
+      "text": "傍晚，我们把鞋子拎在手上，在沙滩上一直走。天边的云红了，脚印留在身后，又被海水一点点带走。",
+      "start": null,
+      "end": null,
+      "duration": null,
+      "style": "",
+      "voice": "",
+      "music": "",
+      "notes": "",
+      "refs": [],
+      "voiceId": "",
+      "musicId": "",
+      "scenes": [
+        {
+          "id": "s4m0",
+          "visual": "拍摄女孩走在沙滩上的背影，画面留出大片天空。",
+          "duration": 8,
+          "motion": "缓慢跟拍",
+          "transition": "淡入",
+          "caption": "",
+          "notes": "",
+          "refs": [
+            "a5"
+          ],
+          "text": ""
+        },
+        {
+          "id": "s4m1",
+          "visual": "太阳落下，金色反光在海面上晃动。",
+          "duration": 10,
+          "motion": "固定机位",
+          "transition": "叠化",
+          "caption": "",
+          "notes": "",
+          "refs": [
+            "a8"
+          ],
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "把夏天带回去",
+      "text": "回去的路上，我还听得见海的声音。这个夏天，我们下次再见。",
+      "start": null,
+      "end": null,
+      "duration": null,
+      "style": "",
+      "voice": "",
+      "music": "",
+      "notes": "",
+      "refs": [],
+      "voiceId": "",
+      "musicId": "",
+      "scenes": [
+        {
+          "id": "s5m0",
+          "visual": "夕阳沉入海平线，片尾字幕缓慢浮现。",
+          "duration": 10,
+          "motion": "固定机位",
+          "transition": "淡出",
+          "caption": "下次，海边见。",
+          "notes": "",
+          "refs": [
+            "a8"
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}
