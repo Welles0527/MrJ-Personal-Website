@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 130" fill="none" stroke="#d9b8bd" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="opc-haze">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".24" stop-color="white"/>
+      <stop offset=".75" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="opc-fade">
+      <rect width="440" height="130" fill="url(#opc-haze)" stroke="none"/>
+    </mask>
+  </defs>
+  <g mask="url(#opc-fade)">
+    <g stroke="#eddde0" stroke-width=".9">
+      <path d="M2 95h15V84h6v-4h8v4h3v10h8V72h8v-4h3v4h4v24m13-8V76h5V57h4v-3h3v3h3v27m13 8V78h13V64h8v25m33-6V72h5v-8h6v8h4m9 9V61l9-5v32m16-2V72h4V56l3-3v-2h3v2l3 3v18h4m16-7V51h10v26m52-8V52h4v-5h2v5h5v12m12 17V64h5V52h9v24h7V64h6v-4h2v4h4v17m12 11V76h6v-5l5-2v14h12v-4h5v4h3v10h18V80h7v13h12"/>
+      <path d="M46 78v10m34-28v17m36-10v10m65-16v18m28-22v22m30-25v8m65-6v6m27-7v14m20-1v6m26 1v8"/>
+      <path d="M56 48h31m-18-3h11m13 2h7m65-19h25m-9-3h17m113 8h33m-14-3h23m14 19h17"/>
+    </g>
+    <g stroke="#dfc5c9">
+      <path d="M7 107h17V92h15v14m1-1V95h9v10m1-8V84h13v14m0-2V67h4v-4h3v4h3v26m-7-22v16m3-16v12m4 6h6v-7h10v10"/>
+      <path d="M87 92V68l5-4 5 4v26m-5-24v18m5-3l6-4 10 4v17m-9-17v11m9-6h6v7M154 90V77h8v18m0-8h8v11"/>
+      <path d="M169 86V58l5-3 5 3v36m-5-39v-4m-2 10v17m4-17v20m3-13h4v20m0 4V80h7v16m-2-17V68l6-4 6 4v20m-9-16v6m3-9v14m3-12v10m3-2h7v14m0-11h8v14"/>
+      <path d="M233 89V71l7-5 6 4m-7 1v13m-3-10v10m6-10v10M268 66h6M297 71v-5h8v26m-5-22v14m2-14v9m3 2h5v14"/>
+      <path d="M309 84V59l12-3v31m-9-24v15m3-15v15m3-15v15m-8-17 11-3m0 21h7v8m0-5V71h10v20m-7-16v7m4-7v7m3 5h7v11m0-7V77h5V68h6v9h4v22m-7-28v18m7-6h6v13m0-4h12V82h12v15m0-10h10v16m0-8h15v10h16"/>
+    </g>
+    <!-- Oriental Pearl Tower -->
+    <g stroke-width="1.1">
+      <path d="M136 10v14m-1 6-1 11m3-11 1 11"/>
+      <circle cx="136" cy="27" r="2.8"/>
+      <circle cx="136" cy="48" r="7.3"/>
+      <path d="M132.5 54.5 131 73m4-17.5-.5 16.3m2.5-16.3.5 16.3m2-17.3L141 73"/>
+      <circle cx="136" cy="82" r="10.2"/>
+      <path d="m127 87-9 19h4l9-15m14-4 9 19h-4l-9-15m-9 1-1 14h3l2-14 2 14h3l-1-14"/>
+    </g>
+    <path stroke-width=".75" d="M130 45q6 2 12 0m-13 4q7 2 14 0m-16 29q9 3 18 0m-19 4q10 3 20 0m-19 4q9 3 18 0m-13-24h8"/>
+    <!-- Jin Mao Tower -->
+    <path d="M215 101V72h2v-9h2v-8h2v-7h2v-6h2v-5h3v5h2v6h2v7h2v8h2v6m-9.5-32v-8"/>
+    <path stroke-width=".8" d="M224 45h5m-7 6h9m-11 7h13m-13 3h13m-15 5h17m-17 3h17m-19 6h17m-17 4h17m-17 4h17m-17 4h17m-12-15v20m5.5-49v48m5-19v16"/>
+    <!-- Shanghai World Financial Center -->
+    <path d="m245 96 4-73h17l3 72m-20-72 9 39 8-39m-15 3h13l-2 9h-9z"/>
+    <path stroke="#e4cdd0" stroke-width=".8" d="m249 91 2-48 7 19 7-19 1 43m-8-24v25m-6-20h11m-11 4h11m-11 4h11m-11 4h11"/>
+    <!-- Shanghai Tower -->
+    <path stroke-width="1.15" d="M272 97c1-34 14-61 7-87 4-3 10-4 15-3 8 25-2 45 3 86"/>
+    <path d="M279 10q8 2 15-3m-14 9q8 1 15-3m-18 82c1-28 16-53 10-85m-2 84c0-29 13-54 8-86"/>
+    <path stroke="#e5ced2" stroke-width=".75" d="M280 23q9 .5 16-3m-15 10q8 0 16-3m-17 10q9-.2 17-3m-18 10q9-.5 17-3m-19 11 19-4m-20 12 19-5m-21 13 21-6m-22 14 22-7m-22 15 23-8"/>
+    <g stroke="#dcbec2">
+      <path d="M1 110h32v-5h12v4m-1-4h9v-7h11v12m0-14h14v9m-11-6h8m-8 3h8m-1 7v-4h7V94h10v7m-7-3h4m-4 3h4m2 9v-8h8v-6h10v14m0-8h6v7m3 1v-4h38v4m2-5q4-7 9-7h14v12m-21-4h18m-9-8v-5h15v10m0-8h10v-8h10v14m-7-10h5m-5 4h5m2-3h8v9m0-4h9v-5h11v9m0-4v-6h10v5m1 12V97h8v-9h14v10m-11-6h8m-8 3h8m4 4h10v-4h15v5m1-1v-7h12v10m0-3h8V85h13v15m-10-11h7m-7 4h7m-7 4h7m3-2h8v13m0-9h9v7h6v-9h13v12m0-9h9v-7h15v12m0-4h12v8m0-3h15v4h26"/>
+      <path d="M180 110v-7h65m-60 3h47m16 4 8-10h18l10 10m-30-4h23m3-1h17v-5h13v9m2-7h17v7m4 0h9m20-4h23m-18 3h21M7 111h426"/>
+    </g>
+    <path stroke="#e6d0d4" stroke-width=".9" d="M29 114h64m-20 4h43m-15-4h49m-26 5h27m-37 4h18m27-8h61m-35 5h19m20-6h53m-37 4h26m7 4h18m-33 4h15m12-11h68m-55 4h31m30-5h49"/>
+  </g>
+</svg>

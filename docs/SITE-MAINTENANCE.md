@@ -1,5 +1,11 @@
 # MagicJ 网站维护交接
 
+## 2026-12-27 · 上海 OPC 会议流程
+
+[俱乐部导航中的流程](https://www.magicj.cn/officialwebsite/tools/club-toastmasters/#/pages/agenda/index) 使用 `public/tools/club-toastmasters/agenda.html` 和同目录 `media/agenda-*` 素材。会议草稿保存在当前浏览器中，可通过编辑器导出和导入 JSON 备份。访客和成员均可填写，原有账号权限不变。
+
+修改前核对了官网首页与 `ee8f03d1` 的文件指纹。已在 1440×900 和 390×844 验证导航、增删环节、时长计算和本地保存。发布版本和线上核验结果以 `D:/CodexWorktrees/opc-agenda-1227-qa/verified.json` 为准。
+
 ## 2026-12-24 · 工作站的 AI 魔法学院链接
 
 已核对 `ce73ae8f` 中的 `public/workstation.html` 与修改前的线上页面一致。[工作站](https://www.magicj.cn/officialwebsite/workstation.html) 的学院卡片和同页 AI 导师配置均从 `/aiacademy/` 改为指向 [课程首页](https://www.magicj.cn/officialwebsite/ai-courses/)，保留新标签页打开方式。已在 1440×900 和 390×844 本地验证点击跳转。

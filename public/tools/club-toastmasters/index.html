@@ -439,6 +439,12 @@ body{min-height:100vh;min-height:100dvh}
 #login-retry{margin-top:14px;border-radius:8px;color:white;background:var(--navy);padding:10px 22px}
 @media(min-width:760px) and (min-height:575px){#local{position:sticky;bottom:0}}
 @media(max-width:759px){#local{padding-bottom:max(20px,env(safe-area-inset-bottom))}#local button{min-height:44px}}
+body[data-page=agenda] #view{padding:0}
+#agenda-editor{display:block;width:100%;height:calc(100dvh - 56px);border:0}
+@media(min-width:760px){
+ body[data-page=agenda]{--max:1280px;--space:clamp(14px,1.6vw,24px);--gap:var(--space)}
+ #agenda-editor{height:calc(100dvh - 2 * var(--space));border-radius:18px}
+}
 
 </style>
 </head>
@@ -490,6 +496,7 @@ const mobile = matchMedia('(max-width:759px)');
 document.querySelector('#brand img').src=bundle.assets['/brand/logo.png'];
 document.querySelector('link[rel=icon]').href=bundle.assets['/brand/logo.png'];
 const glyphs={
+  agenda:'M6 3v18M10 5h11m-11 7h8m-8 7h11M3 5h3m-3 7h3m-3 7h3',
   about:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
   members:'M11 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z M1 21v-1a6 6 0 0 1 12 0v1m2-17a4 4 0 0 1 0 8m2 3a6 6 0 0 1 5 6',
   promotion:'M3 9h4l13-5v16L7 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z M7 9v6l2 6h3l-1.5-4.5M22 10v4',
@@ -576,9 +583,37 @@ function go(url,replace=false) {
   if(replace) location.replace('#'+url);
   else location.hash=url;
 }
+const agendaTab={pagePath:'pages/agenda/index',text:'流程'};
+function renderTabs(parentTab, current) {
+  tabBar.replaceChildren();
+  const tabs=bundle.tabs.filter(item=>item.pagePath!=='pages/permissions/index');
+  tabs.push(agendaTab);
+  const permissions=bundle.tabs.find(item=>item.pagePath==='pages/permissions/index');
+  if(permissions && user?.level==='admin') tabs.push(permissions);
+  for(const item of tabs) {
+    const link=document.createElement('a');
+    link.href='#/'+item.pagePath;
+    if(item.pagePath===parentTab) link.setAttribute('aria-current',current?'page':'location');
+    link.append(symbol(item.pagePath.split('/')[1]),item.text);
+    tabBar.append(link);
+  }
+}
 function mount() {
   const [path,params]=location.hash.slice(1).split('?');
   const route=path.replace(/^\//,'');
+  if(route===agendaTab.pagePath) {
+    document.body.dataset.page='agenda';
+    document.getElementById('page-style').textContent='';
+    document.title='流程 · 上海 OPC 双语头马俱乐部';
+    headings.textContent='会议流程';
+    renderTabs(route,true);
+    const editor=document.createElement('iframe');
+    editor.id='agenda-editor';
+    editor.title='OPC 会议流程编辑器';
+    editor.src='./agenda.html';
+    main.replaceChildren(editor);
+    return ()=>editor.remove();
+  }
   const page=Object.hasOwn(bundle.routes,route)?route:'pages/about/index';
   const query=Object.fromEntries(new URLSearchParams(params));
   const manifest={...bundle.routes[page],page,modules:bundle.modules,content:page==='pages/chapter/index'?bundle.content:[]};
@@ -986,16 +1021,7 @@ function render(node, scope, single=false) {
   instance.data ||= {};
   document.title=(tab?.text || manifest.title)+' · 上海 OPC 双语头马俱乐部';
   const parentTab=tab?.pagePath || ({'pages/gallery/index':'pages/members/index','pages/member-story/index':'pages/members/index','pages/identity/index':'pages/permissions/index'})[page] || 'pages/about/index';
-  tabBar.replaceChildren();
-  for(const item of bundle.tabs) {
-    if(item.pagePath==='pages/permissions/index' && user?.level!=='admin') continue;
-    const link=document.createElement('a');
-    link.href='#/'+item.pagePath;
-    const icon=symbol(item.pagePath.split('/')[1]);
-    if(item.pagePath===parentTab) link.setAttribute('aria-current',tab?'page':'location');
-    link.append(icon,item.text);
-    tabBar.append(link);
-  }
+  renderTabs(parentTab,tab);
   instance.onLoad?.(query);
   update();
   instance.onReady?.();
