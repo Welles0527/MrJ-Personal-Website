@@ -3,78 +3,252 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b3b3b" />
-  <title>流行病趋势｜上海疾控动态</title>
-  <meta name="description" content="查看上海疾控官网最新动态、流感科普和新冠媒体报道。" />
+  <meta name="theme-color" content="#000000" />
+  <title>沪上健康气象站｜流行病趋势</title>
+  <meta name="description" content="全国呼吸道哨点监测、中国流感监测周报与上海疾控动态。" />
   <style>
-    :root {
-      --ink:#12302f; --muted:#667b79; --paper:#f4f7f3; --card:#ffffff;
-      --deep:#0b3b3b; --teal:#0a8f85; --mint:#d8eee8; --lime:#dfff8b;
-      --orange:#ff875e; --red:#d85145; --yellow:#f1bd45; --line:#dce7e2;
-      --shadow:0 20px 50px rgba(25,68,63,.09); --radius:22px;
+    :root{
+      color-scheme:dark;
+      --muted:#a0a0a5;--line:#28282b;--blue:#4aafff;--green:#4be09a;
+      --flu:#ffa43d;--covid:#65bcff;
+      --cool:linear-gradient(103deg,#2179f4 0%,#3cb7f6 58%,#60f6ee 100%);
+      --warm:linear-gradient(108deg,#ff812c,#ffcd68);
     }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:16px;line-height:1.55}
-    button{font:inherit;color:inherit}
-    button:focus-visible,a:focus-visible{outline:3px solid rgba(10,143,133,.35);outline-offset:3px}
-    .shell{max-width:1440px;margin:auto;padding:22px 32px 44px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:22px}
-    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em}
-    .logo{width:40px;height:40px;border-radius:13px;background:var(--deep);color:var(--lime);display:grid;place-items:center;font-size:21px;transform:rotate(-4deg)}
-    .brand small{display:block;color:var(--muted);font-size:12px;font-weight:500;letter-spacing:.08em}
-    .top-actions{display:flex;align-items:center;gap:10px}
-    .place,.refresh{border:1px solid var(--line);background:#fff;border-radius:13px;padding:9px 13px;box-shadow:0 5px 18px rgba(25,68,63,.04)}
-    .refresh{width:42px;cursor:pointer;padding:9px}
-    .hero{background:var(--deep);color:#fff;border-radius:30px;padding:28px 30px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-    .hero:after{content:"";position:absolute;width:330px;height:330px;border-radius:50%;right:-105px;top:-160px;border:72px solid rgba(223,255,139,.1)}
-    .hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(310px,.75fr);gap:30px;position:relative;z-index:1}
-    .eyebrow{display:flex;align-items:center;gap:8px;color:#bad5d1;font-size:14px;margin-bottom:10px}
-    .live-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 6px rgba(223,255,139,.11)}
-    h1{font-size:clamp(28px,3.2vw,48px);line-height:1.12;margin:0 0 12px;letter-spacing:-.04em}
-    .shell{max-width:1120px}
-    .hero:after{pointer-events:none}
-    .hero p{max-width:42em;margin:0;color:#daebe6}
-    .hero a{color:var(--lime)}
-    #status{margin-top:18px;font-size:14px}
-    #status.error{color:#ffceab;font-weight:bold}
-    nav{display:flex;gap:6px;margin:22px 0 14px}
-    button{border:0;border-radius:12px;background:transparent;padding:10px 16px;cursor:pointer}
-    button[aria-pressed=true]{background:var(--deep);color:white}
-    #list{background:white;border-radius:var(--radius);padding:4px 24px;box-shadow:var(--shadow)}
-    #list a{display:grid;grid-template-columns:105px 1fr auto;gap:18px;align-items:center;padding:19px 0;color:inherit;text-decoration:none}
-    #list a+a{border-top:1px solid var(--line)}
-    #list a:hover{color:#00685c;text-decoration:underline}
-    time,#source{font-size:14px;color:#506967}
-    #list a:after{content:'↗';color:var(--teal);grid-column:3}
-    #source{display:inline-block;margin:16px 0}
-    @media(max-width:620px){
-      .shell{padding:16px 12px}header{gap:8px;margin-bottom:14px}
-      .hero{padding:22px 18px;border-radius:20px;font-size:14px}
-      nav button{padding:10px 2px;flex:1;font-size:14px}
-      #list{padding:0 16px}#list a{grid-template-columns:1fr auto;gap:5px;padding:14px 0}
-      time{grid-column:1/-1;font-size:13px}#list a:after{grid-column:2}
+    body{margin:0;background:#000;color:#fafafa;font:15px/1.6 "PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    .shell{width:min(100% - 64px,1020px);margin:auto;padding:16px 0 36px}
+    button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+    button{border:none;background:none;padding:0}
+    button:focus-visible,a:focus-visible,.chart:focus-visible{outline:2px solid #58d2fe;outline-offset:4px}
+    a{text-decoration:none}
+    a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+    h1,h2,h3,p{margin:0}
+    h1,h2,h3{font-weight:700;line-height:1.36;text-wrap:balance}
+    header,.sync-row{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px}
+    .refresh{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#ccc}
+    .refresh:hover{background:#1d1d1f;color:#fff}
+    .refresh:disabled{animation:spin 1.2s linear infinite;cursor:wait}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .pathogen{display:inline-block;flex:none;width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .flu{color:var(--flu)}
+    .covid{color:var(--covid)}
+    .poster{text-align:center;margin-top:clamp(32px,5vw,60px)}
+    .poster h2{font-size:clamp(18px,2.4vw,28px);margin-top:clamp(30px,4vw,50px)}
+    .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:780px;margin:auto}
+    .metrics.three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(18px,2.4vw,28px)}
+    .metric{margin:0;display:grid;align-content:start;justify-items:center;gap:clamp(10px,1.5vw,18px)}
+    .metric strong{display:flex;align-items:center;justify-content:center;width:100%;height:clamp(32px,9vw,76px);font-size:clamp(15px,2vw,24px)}
+    .metric strong svg{display:block;height:100%;max-width:92%;overflow:visible}
+    .metric figcaption{display:flex;align-items:center;justify-content:center;gap:.35em;font-size:clamp(14px,2.1vw,22px);font-weight:600;line-height:1.4}
+    .three strong{color:var(--green);height:clamp(27px,7.8vw,58px)}
+    .three figcaption{font-weight:400;color:#aeafb3;font-size:clamp(12px,1.6vw,16px)}
+    .hero-note{margin:clamp(24px,3.5vw,38px) auto 0;max-width:850px;font-size:13px;color:var(--muted)}
+    .sync-row{font-size:12px;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+    .error{color:#ff8c74}
+    #age{color:#dca873}
+    #age:empty{display:none}
+    .section{margin-top:clamp(44px,6vw,76px)}
+    .section h2{font-size:clamp(21px,2.6vw,30px);letter-spacing:.005em}
+    .sub,.note,.reference,#source{font-size:clamp(12px,1.4vw,14px);color:var(--muted)}
+    .sub{margin-top:6px}
+    .reference,#source{display:inline-block;color:#64baff;margin-top:15px}
+    .chart-heading,.legend,.legend span,.regional h2{display:flex;align-items:center}
+    .chart-heading{justify-content:space-between;gap:12px;margin-top:14px}
+    .chart-heading h1{font-size:clamp(22px,3.4vw,36px)}
+    .legend{gap:24px;font-size:16px;font-weight:600}
+    .legend span{gap:6px}
+    #plot{position:relative;margin:16px auto 0;min-height:180px;width:100%}
+    .chart{display:block;width:100%;touch-action:pan-y}
+    .chart text{font-family:inherit;fill:#97979b;font-size:clamp(11px,1.4vw,15px)}
+    .chart .series{font-size:clamp(12px,1.8vw,20px);font-weight:500;fill:#fafafa;paint-order:stroke;stroke:#000;stroke-width:6px;stroke-linejoin:round}
+    .chart .rate{font-family:Arial,sans-serif}
+    .chart .axis{fill:none;stroke:#48484a;stroke-width:clamp(2px,.3vw,4px)}
+    .chart .grid-line{stroke:#343437;stroke-width:clamp(1.5px,.22vw,3px);stroke-dasharray:2 10;stroke-linecap:round}
+    .chart .curve{fill:none;stroke-width:clamp(4px,.83vw,10px);stroke-linecap:round;stroke-linejoin:round}
+    .chart-point{fill:#000;stroke-width:clamp(2px,.3vw,3px);stroke-linejoin:round}
+    .chart-point.active{fill:white;stroke-width:4px}
+    .chart .cursor{stroke:#888;stroke-width:1;stroke-dasharray:3 4}
+    #readout{max-width:100%;pointer-events:none;position:absolute;top:0;left:0;padding:8px 14px;background:#171719;border:1px solid #38383a;border-radius:12px;box-shadow:0 6px 18px #0009;font-size:14px;font-variant-numeric:tabular-nums}
+    #readout span{display:inline-flex;align-items:center;gap:4px;margin-left:.8em;vertical-align:middle}
+    .chart-caption,.region-meta{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-top:12px}
+    .chart-caption .reference,.region-meta .reference,.region-meta .sub{margin-top:0}
+    .regional{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(24px,4vw,54px);margin-top:clamp(24px,3.5vw,42px);padding-block:clamp(20px,2.8vw,32px);border-block:1px solid var(--line)}
+    .regional h2{font-size:clamp(22px,2.5vw,30px);gap:10px}
+    .regional h2 .pathogen{width:1.6em;height:1.6em}
+    #level{display:block;color:var(--flu)}
+    #level-week{text-align:center}
+    .region-meta{margin-top:8px}
+    .season-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .band{--glow:255,147,48;position:relative;isolation:isolate;overflow:hidden;background:#20160e;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:92px;padding:12px 5%}
+    .band:before,.band:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+    .band:before{background:linear-gradient(33deg,transparent 18%,rgba(var(--glow),.14) 18.4%,transparent 29%),linear-gradient(-33deg,transparent 56%,rgba(var(--glow),.12) 56.5%,transparent 68%),radial-gradient(ellipse at 26% 6%,rgba(var(--glow),.32),transparent 51%);mask-image:linear-gradient(to right,#000 30%,transparent 68%)}
+    .band:after{clip-path:polygon(0 49%,26% 100%,72% 5%,72% 0,40% 0,26% 24%,12% 0,0 0);background:linear-gradient(27deg,rgba(var(--glow),.25),transparent 42%),linear-gradient(-29deg,transparent 51%,rgba(var(--glow),.13) 52%,transparent 66%);mask-image:linear-gradient(to right,#000 28%,transparent 68%)}
+    .band:first-child:before,.band:first-child:after{transform:scaleY(-1)}
+    .band span{font-size:clamp(12px,1.2vw,13px);line-height:1.45}
+    .band strong,.wordmark b{color:transparent;background:var(--warm);background-clip:text;-webkit-background-clip:text}
+    .band strong{font:700 clamp(22px,2.5vw,32px)/1.25 "Microsoft YaHei",sans-serif;white-space:nowrap;letter-spacing:-.04em}
+    .band strong.long{font-size:clamp(15px,1.6vw,21px);white-space:normal;overflow-wrap:anywhere}
+    .band strong small{font-size:.46em;margin-left:.1em}
+    .band #outbreaks:not(.long){font:800 clamp(26px,3vw,40px)/1 Arial,sans-serif;letter-spacing:-.06em}
+    .months,.scene-tabs{display:grid;gap:7px;margin:20px 0 12px;grid-template-columns:repeat(12,1fr)}
+    .month,.scene,nav button{background:#141416;color:#c8c8cc;border-radius:10px;font-size:14px;font-weight:600;transition:background-color .16s}
+    .month{padding:10px 0}
+    .month em{display:block;font-size:12px;font-style:normal;font-weight:400;margin-top:3px;color:#929298}
+    .month.active,.scene.active,nav button[aria-pressed=true]{background:var(--cool);color:#000}
+    .month.active em{color:#0c354b}
+    .month:hover,.scene:hover,nav button:hover{box-shadow:inset 0 0 0 1px #559de6}
+    .month-detail{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:14px}
+    .chips,nav{display:flex;flex-wrap:wrap;gap:10px}
+    .chip{font-size:13px;color:#9accff;background:#091522;border-radius:99px;padding:6px 12px}
+    .scene-tabs{grid-template-columns:repeat(4,1fr)}
+    .scene,nav button{padding:10px 18px}
+    .scene span+span{margin-left:12px}
+    .advice{padding-top:10px}
+    .advice h3{font-size:19px}.advice p{margin-top:6px;color:#ccc}
+    nav{margin:18px 0 10px}
+    nav button{display:flex;align-items:center;justify-content:center;gap:5px}
+    nav button[aria-pressed=true] .pathogen{color:inherit}
+    nav button[data-key="lg-kpzs"][aria-pressed=true]{background:var(--warm)}
+    #list a{display:grid;grid-template-columns:110px 1fr auto;gap:20px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+    #list a:after{content:'↗';color:var(--blue)}
+    #list a:hover{color:#77caff;text-decoration:none}
+    time{color:var(--muted);font-size:13px}
+    footer{text-align:center;margin-top:clamp(48px,6vw,78px);color:#858589;font-size:12px}
+    .wordmark{font:600 clamp(26px,3vw,36px)/1.1 Arial,sans-serif;letter-spacing:-.055em;color:white}
+    .wordmark b{font-weight:inherit;background-image:linear-gradient(100deg,#0073fc,#3044fb)}
+    .wordmark small{display:block;font:400 clamp(13px,1.6vw,17px)/1.6 "Microsoft YaHei",sans-serif;letter-spacing:.2em;margin:10px 0 16px}
+    @media(max-width:1100px){
+      .band{min-height:80px;flex-direction:column;justify-content:center;gap:4px;padding:7px 2px;text-align:center}
+      .band span{line-height:1.3}
     }
+    @media(max-width:960px){
+      .months{grid-template-columns:repeat(6,1fr)}
+      .regional{display:block}
+      .regional h2{justify-content:center;gap:6px}
+      #level{display:inline}
+      .season-list{margin-top:14px}
+      .chart-caption{justify-content:center;text-align:center}
+    }
+    @media(max-width:680px){
+      body{font-size:14px}
+      .shell{width:calc(100% - 36px);padding:8px 0 28px}
+      header{gap:4px;font-size:12px}
+      .chart-heading{flex-direction:column;gap:8px;margin-top:8px}
+      .legend{font-size:14px}
+      #plot{margin-top:10px}
+      .metrics{margin-inline:-5px}
+      .metric figcaption{gap:4px}
+      .hero-note,.sync-row{font-size:12px}
+      .sync-row{gap:3px 12px}
+      #readout{font-size:12px;padding:6px 10px}
+      .regional h2{font-size:clamp(16px,4.8vw,21px)}
+      .regional h2 .pathogen{width:1.35em;height:1.35em}
+      .season-list{gap:6px;margin-top:12px}
+      .advice p,.sub,.note{text-wrap:balance}
+      .region-meta{justify-content:center;gap:2px 10px}
+      .region-meta .reference,.region-meta .sub{font-size:12px}
+      .months{grid-template-columns:repeat(4,1fr)}
+      .scene-tabs{grid-template-columns:1fr 1fr}
+      .scene,nav button{padding:10px 6px;font-size:13px}
+      .month{padding:8px 2px}
+      .month-detail{gap:10px}
+      .chip{font-size:12px;padding:6px 10px}
+      nav{gap:6px}nav button{flex:1;gap:3px;padding-inline:2px}
+      #list a{grid-template-columns:1fr auto;gap:4px;padding:11px 0}
+      time{grid-column:1/-1;font-size:12px}
+    }
+    @media(prefers-reduced-motion:reduce){.refresh:disabled{animation:none}}
   </style>
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="flu-icon" viewBox="0 0 24 24">
+      <path d="M9 13.5V5a3 3 0 0 1 6 0v8.5a5 5 0 1 1-6 0ZM12 9v8M18 5h3m-3 4h2m-2 4h3"/>
+      <circle cx="12" cy="17.5" r="2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="covid-icon" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="7"/>
+      <path d="M12 5V2m-1.5 0h3M12 19v3m-1.5 0h3M5 12H2m0-1.5v3M19 12h3m0-1.5v3M7 7 4.5 4.5m-1 1 2-2M17 7l2.5-2.5m-1-1 2 2M7 17l-2.5 2.5m-1-1 2 2M17 17l2.5 2.5m-1 1 2-2"/>
+      <path d="M10 10h.1m4.4 1h.1m-3.1 3.5h.1" stroke-width="2.6"/>
+    </symbol>
+  </svg>
   <main class="shell">
-    <header><div class="brand"><div class="logo">沪</div><div>流行病趋势<small>上海市疾病预防控制中心</small></div></div>
-      <button class="place" id="refresh">刷新 ↻</button>
+    <header>
+      <span id="period">全国哨点监测 · 不含港澳台</span>
+      <button class="refresh" id="refresh" aria-label="刷新监测数据" title="刷新监测数据"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg></button>
     </header>
-    <section class="hero">
-      <div class="eyebrow">健康日历 · 官方资讯</div>
-      <h1>上海疾控动态</h1>
-      <p>以下为上海疾控官网发布或转载的文章，涵盖本市、全国和境外信息。当前来源未提供上海全市每周流感和新冠阳性率。</p>
-      <p id="status" role="status"></p>
+    <section class="chart-section">
+      <div class="chart-heading">
+        <h1>全国近六周阳性率趋势</h1>
+        <div class="legend">
+          <span class="flu"><svg class="pathogen" aria-hidden="true"><use href="#flu-icon"/></svg>流感</span>
+          <span class="covid"><svg class="pathogen" aria-hidden="true"><use href="#covid-icon"/></svg>新冠</span>
+        </div>
+      </div>
+      <div id="plot"></div>
+      <div class="chart-caption">
+        <p class="note" id="chart-note">正在读取哨点监测周报…</p>
+        <a class="reference" id="weekly-source" target="_blank" rel="noopener noreferrer">中国疾控中心 · 全国急性呼吸道传染病哨点监测周报 ↗</a>
+      </div>
     </section>
-    <nav aria-label="疾控栏目">
-      <button data-key="rdxx">热点信息</button>
-      <button data-key="lg-kpzs">流感科普</button>
-      <button data-key="xg-mtbd">新冠报道</button>
-    </nav>
-    <div id="list"></div>
-    <a id="source" target="_blank" rel="noopener noreferrer"></a>
+    <section class="regional">
+      <div>
+        <h2><svg class="pathogen flu" aria-hidden="true"><use href="#flu-icon"/></svg><span>全国流感活动<span id="level">—</span></span></h2>
+        <p class="sub" id="level-week"></p>
+      </div>
+      <div>
+        <div class="season-list">
+          <div class="band"><span>南方省份<br>流感阳性率</span><strong id="south">—</strong></div>
+          <div class="band"><span>北方省份<br>流感阳性率</span><strong id="north">—</strong></div>
+          <div class="band"><span>全国流感样病例<br>暴发疫情</span><strong id="outbreaks">—</strong></div>
+        </div>
+        <div class="region-meta">
+          <p class="sub" id="flu-week">国家流感中心</p>
+          <a class="reference" id="flu-source" target="_blank" rel="noopener noreferrer">中国流感监测周报 ↗</a>
+        </div>
+      </div>
+    </section>
+    <section class="poster">
+      <div class="metrics">
+        <figure class="metric flu">
+          <figcaption><svg class="pathogen" aria-hidden="true"><use href="#flu-icon"/></svg><span id="flu-title">流感阳性率</span></figcaption>
+          <strong id="flu">—</strong>
+        </figure>
+        <figure class="metric covid">
+          <figcaption><svg class="pathogen" aria-hidden="true"><use href="#covid-icon"/></svg><span id="covid-title">新冠阳性率</span></figcaption>
+          <strong id="covid">—</strong>
+        </figure>
+      </div>
+      <h2>同期其他呼吸道病毒阳性率</h2>
+      <div class="metrics three">
+        <figure class="metric"><strong id="hmpv">—</strong><figcaption>人偏肺病毒</figcaption></figure>
+        <figure class="metric"><strong id="rhinovirus">—</strong><figcaption>鼻病毒</figcaption></figure>
+        <figure class="metric"><strong id="rsv">—</strong><figcaption>呼吸道合胞病毒</figcaption></figure>
+      </div>
+      <p class="hero-note">数据来自全国哨点医院（不含港澳台）的门急诊流感样病例样本，不能代表上海本地或全人群感染率。</p>
+      <div class="sync-row"><span id="status" role="status"></span><span id="age"></span><span>每 2 小时同步 · 中华预防医学会刊载</span></div>
+    </section>
+    <section class="section">
+      <h2>全年监测月历</h2><div class="sub">按发布月份查看近 12 个月的哨点周报，点击周次阅读原文。</div>
+      <div class="months" id="months"></div><div class="month-detail" id="monthDetail" aria-live="polite"></div>
+    </section>
+    <section class="section">
+      <h2 id="travel-title">安全出行指南</h2><div class="sub">中国疾控中心通用防护建议，不提供实时场所风险评级。</div>
+      <div class="travel-layout"><div class="scene-tabs" id="sceneTabs"></div><div class="advice" id="advice" aria-live="polite"></div></div>
+      <a class="reference" href="https://www.chinacdc.cn/jkts/ydjkfxts/202611/t20261107_1842814.html" target="_blank" rel="noopener noreferrer">中国疾控中心 · 健康提示 ↗</a>
+    </section>
+    <section class="section">
+      <h2>上海疾控动态</h2><div class="sub">上海市疾控中心发布或转载，含本市、全国和境外资讯。</div>
+      <nav aria-label="疾控栏目">
+        <button data-key="rdxx">热点信息</button>
+        <button data-key="lg-kpzs"><svg class="pathogen flu" aria-hidden="true"><use href="#flu-icon"/></svg>流感科普</button>
+        <button data-key="xg-mtbd"><svg class="pathogen covid" aria-hidden="true"><use href="#covid-icon"/></svg>新冠报道</button>
+      </nav>
+      <div id="list"></div>
+      <a id="source" target="_blank" rel="noopener noreferrer"></a>
+    </section>
+    <footer><div class="wordmark">Health <b>Watch</b><small>沪上健康气象站</small></div>周报数据仅供了解群体流行趋势，不能替代个人医学诊断。</footer>
   </main>
   <script>
     const tabs = [...document.querySelectorAll('[data-key]')];
@@ -104,23 +278,291 @@
         list.append(p);
       }
     }
+    const byId = id=>document.getElementById(id);
+    const publisher = 'https://cpma.org.cn/zhyfyxh/';
+    const weekLabel = item=>item.year+' 年第 '+item.week+' 周';
+    const percent = value=>value.toFixed(1)+'%';
+    const metricKeys=['flu','covid','hmpv','rhinovirus','rsv'];
+    const change = n=>n>0?'上升':n<0?'下降':n===0?'持平':'';
+    let weeks = [], archive = [], selectedMonth;
+    function reportLink(link,item,section){
+      const prefix = publisher+section+'/';
+      link.href = item?.url?.startsWith(prefix) ? item.url : prefix+'new_list.shtml';
+    }
+    // Geometric numerals share a cap height, including on devices without a heavy Latin font.
+    const figures={
+      '0':[82,'M41 -2C13 -2 0 20 0 55S13 112 41 112 82 90 82 55 69 -2 41 -2ZM41 19C54 19 59 33 59 55S54 91 41 91 23 77 23 55 28 19 41 19Z'],
+      '1':[48,'M0 15 28 0H48V110H25V27L0 40Z'],
+      '2':[76,'M0 21Q11 -2 39 -2C73 -2 87 31 64 59L36 89H76V110H2V93L44 47C60 28 43 13 28 22Q22 25 18 34Z'],
+      '3':[77,'M5 0H73V19L49 43C89 49 87 112 38 112Q12 112 0 88L18 76C34 105 64 87 51 67Q44 56 23 63L17 49 46 21H5Z'],
+      '4':[85,'M47 0H72V68H85V88H72V110H50V88H0V70ZM50 32 26 68H50Z'],
+      '5':[76,'M8 0H70V21H28L26 40C52 30 76 45 76 73S54 112 35 112Q12 112 0 93L16 79C29 99 53 91 53 74S34 52 21 64L4 56Z'],
+      '6':[78,'M45 0H71L43 39C64 38 78 54 78 74S62 112 39 112 0 97 0 74Q0 58 16 35ZM39 58A16 16 0 1 0 39 90 16 16 0 1 0 39 58Z'],
+      '7':[75,'M0 0H75V18L32 110H6L49 22H0Z'],
+      '8':[78,'M39 -2C3 -2 -7 34 14 51C-13 68 -1 112 39 112S91 68 64 51C85 34 75 -2 39 -2ZM39 17A13 13 0 1 0 39 43 13 13 0 1 0 39 17ZM39 61A16 16 0 1 0 39 93 16 16 0 1 0 39 61Z'],
+      '9':[78,'M33 110H7L35 71C14 72 0 56 0 36S16 -2 39 -2 78 13 78 36Q78 52 62 75ZM39 20A16 16 0 1 0 39 52 16 16 0 1 0 39 20Z'],
+      '.':[28,'M14 84A14 14 0 1 0 14 112 14 14 0 1 0 14 84Z']
+    };
+    function showMetric(key,metric){
+      const box=byId(key);
+      if(!Number.isFinite(metric?.value) || metric.value<0 || metric.value>100){
+        box.textContent='暂无数据';
+        return;
+      }
+      const [start,end]=key==='flu'?['#ff7828','#ffcc61']:key==='covid'?['#3288ff','#64e5ff']:['#28d3ae','#85ef6b'];
+      const n=metric.change;
+      const label=percent(metric.value)+' '+change(n);
+      let left=0, digits='';
+      for(const digit of metric.value.toFixed(1)){
+        const [width,path]=figures[digit];
+        digits+='<path transform="translate('+left+' 0)" d="'+path+'"/>';
+        left+=width+10;
+      }
+      const rotation=n<0?0:n>0?180:-90;
+      box.innerHTML=`<span class="sr-only">${label}</span>
+        <svg aria-hidden="true" viewBox="0 -6 ${left+60} 124" fill-rule="evenodd">
+          <defs>
+            <clipPath id="${key}-digits" clip-rule="evenodd">${digits}</clipPath>
+            <linearGradient id="${key}-ink"><stop stop-color="${start}"/><stop offset="1" stop-color="${end}"/></linearGradient>
+            <linearGradient id="${key}-fade" x2="0" y2="1"><stop stop-color="${start}" stop-opacity="0"/><stop offset="1" stop-color="${end}" stop-opacity=".9"/></linearGradient>
+          </defs>
+          <rect clip-path="url(#${key}-digits)" y="-2" width="${left-10}" height="114" fill="url(#${key}-ink)"/>
+          <g transform="translate(${left} 0)">
+            <path fill="url(#${key}-ink)" d="M15 30 39 -6H44L20 30ZM19 -6a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17M19 -2.5a5 5 0 1 0 0 10 5 5 0 1 0 0 -10M41 13a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17M41 16.5a5 5 0 1 0 0 10 5 5 0 1 0 0 -10"/>
+            ${n!=null?'<path transform="rotate('+rotation+' 30 84)" fill="url(#'+key+'-fade)" d="M15 51H45V86H60L30 117 0 86H15Z"/>':''}
+          </g>
+        </svg>`;
+    }
+
+    function drawChart(){
+      const plot=byId('plot'), width=plot.clientWidth;
+      if(!weeks.some(w=>w.flu || w.covid)){
+        plot.textContent='暂无可用监测数据';
+        return;
+      }
+      if(!width) return;
+      const compact=width<540;
+      const height=Math.round(Math.min(490,Math.max(250,width*.5)));
+      const base=height-38, left=compact?37:63, right=width-(compact?10:22);
+      const max=Math.max(...weeks.flatMap(w=>[w.flu?.value||0,w.covid?.value||0]));
+      const step=[1,2,5,10,12,15,20,25].find(s=>s*4>=max);
+      const x=i=>left+(right-left)*(weeks.length===1 ? 0.5 : i/(weeks.length-1));
+      const y=v=>base-(base-46)*v/(step*4);
+      const describe=w=>weekLabel(w)+'　流感 '+(w.flu?percent(w.flu.value):'缺报')+'　新冠 '+(w.covid?percent(w.covid.value):'缺报');
+      let svg=`<defs><linearGradient id="spectrum">
+        <stop stop-color="#ff7828"/><stop offset="1" stop-color="#ffbd50"/>
+        </linearGradient></defs>
+        <path class="axis" d="M${left-10} 6V${base+10}H${right+4}"/>`;
+      for(let v=step;v<=step*4;v+=step){
+        svg+=`<path class="grid-line" d="M${left} ${y(v)}H${right}"/><text x="${left-15}" y="${y(v)+5}" text-anchor="end">${v}%</text>`;
+      }
+      svg+=`<text x="${left-15}" y="${base+5}" text-anchor="end">0</text>`;
+      weeks.forEach((w,i)=>{
+        svg+='<text text-anchor="'+(i===weeks.length-1?'end':'middle')+'" x="'+x(i)+'" y="'+(height-5)+'">'+w.week+'周</text>';
+      });
+      function adjacent(i){
+        const a=weeks[i],b=weeks[i+1];
+        return a && b && ((a.year===b.year && b.week===a.week+1) || (b.year===a.year+1 && b.week===1 && a.week>=52));
+      }
+      let labels='',dots='';
+      for(const key of ['flu','covid']){
+        const isFlu=key==='flu';
+        const ink='var(--'+key+')';
+        const points=weeks.map(w=>w[key]?y(w[key].value):null);
+        // Monotone interpolation keeps each segment within the two measured values.
+        function slope(i){
+          if(points[i-1]==null || points[i+1]==null || !adjacent(i-1) || !adjacent(i)) return 0;
+          const a=points[i]-points[i-1],b=points[i+1]-points[i];
+          return a*b>0 ? 2*a*b/(a+b) : 0;
+        }
+        let path='';
+        points.forEach((cy,i)=>{
+          if(cy==null) return;
+          const prev=points[i-1]!=null && adjacent(i-1);
+          const cx=x(i);
+          if(prev){
+            const dx=(cx-x(i-1))/3;
+            path+=`C${x(i-1)+dx},${points[i-1]+slope(i-1)/3} ${cx-dx},${cy-slope(i)/3} ${cx},${cy}`;
+          }else path+=`M${cx},${cy}`;
+          const r=compact?4:6;
+          const shape=isFlu?'circle':'rect';
+          const geometry=isFlu?`cx="${cx}" cy="${cy}" r="${r}"`:
+            `x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" transform="rotate(45 ${cx} ${cy})"`;
+          dots+=`<${shape} class="chart-point" data-point="${i}" ${geometry} stroke="${ink}"/>`;
+        });
+        if(path) svg+=`<path class="curve" stroke="${isFlu && new Set(points.filter(v=>v!=null)).size>1?'url(#spectrum)':ink}" d="${path}"/>`;
+        const last=weeks.at(-1),other=last[isFlu?'covid':'flu'];
+        const gap=compact?20:36;
+        let ly=last[key]?y(last[key].value)-gap*.65:base-(isFlu?gap*3:gap);
+        if(!isFlu){
+          const fluLabel=other?y(other.value)-gap*.65:base-gap*3;
+          if(Math.abs(ly-fluLabel)<gap) ly=fluLabel>gap*2?fluLabel-gap*1.2:fluLabel+gap*1.6;
+        }
+        labels+=`<text class="series" text-anchor="end" x="${right}" y="${Math.max(18,ly)}">${isFlu?'流感':'新冠'}<tspan class="rate" dx="${compact?9:20}" fill="${ink}">${last[key]?percent(last[key].value):'暂无数据'}</tspan></text>`;
+      }
+      plot.innerHTML=`<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" tabindex="0">${svg}${labels}<line class="cursor" y1="12" y2="${base+10}" visibility="hidden"/>${dots}</svg><output id="readout" hidden></output>`;
+      const chart=plot.firstChild, cursor=plot.querySelector('.cursor'), tip=byId('readout');
+      chart.setAttribute('aria-label',weeks.map(describe).join('；'));
+      const tipWeek=document.createTextNode('');
+      tip.append(tipWeek);
+      const tipRates={};
+      for(const key of ['flu','covid']){
+        const entry=document.querySelector('.legend .'+key).cloneNode(true);
+        tipRates[key]=document.createTextNode('');
+        entry.append(tipRates[key]);
+        tip.append(entry);
+      }
+      let index=weeks.length-1;
+      function select(i){
+        index=Math.min(weeks.length-1,Math.max(0,i));
+        cursor.setAttribute('x1',x(index));
+        cursor.setAttribute('x2',x(index));
+        cursor.setAttribute('visibility','visible');
+        chart.querySelectorAll('.chart-point').forEach(p=>p.classList.toggle('active',+p.dataset.point===index));
+        tip.hidden=false;
+        const week=weeks[index];
+        tipWeek.data=weekLabel(week);
+        for(const key of ['flu','covid']){
+          tipRates[key].data=week[key]?percent(week[key].value):'缺报';
+        }
+        tip.style.left=Math.max(0,Math.min(width-tip.offsetWidth,x(index)-tip.offsetWidth/2))+'px';
+      }
+      function hide(){
+        tip.hidden=true;
+        cursor.setAttribute('visibility','hidden');
+        chart.querySelectorAll('.active').forEach(p=>p.classList.remove('active'));
+      }
+      chart.onpointermove=chart.onpointerdown=e=>select(Math.round((e.clientX-chart.getBoundingClientRect().left-left)/(right-left)*(weeks.length-1)));
+      chart.onpointerleave=e=>{if(e.pointerType!=='touch') hide()};
+      chart.onblur=hide;
+      chart.onkeydown=e=>{
+        if(e.key==='Escape') hide();
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();
+          select(index+(e.key==='ArrowRight'?1:-1));
+        }
+      };
+    }
+    new ResizeObserver(()=>{if(weeks.length) drawChart()}).observe(byId('plot'));
+    function renderMonths(){
+      const months=byId('months'), detail=byId('monthDetail');
+      months.replaceChildren();
+      detail.replaceChildren();
+      if(!archive.length){
+        detail.textContent='本次未获取到月历周报';
+        return;
+      }
+      const now=new Date(Date.now()+8*3600000);
+      const keys=Array.from({length:12},(_,i)=>new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-11+i,1)).toISOString().slice(0,7));
+      if(!keys.includes(selectedMonth)) selectedMonth=keys.includes(archive[0].date.slice(0,7))?archive[0].date.slice(0,7):keys[11];
+      for(const key of keys){
+        const rows=archive.filter(item=>item.date.startsWith(key));
+        const button=document.createElement('button');
+        const on=selectedMonth===key;
+        button.className='month'+(on?' active':'');
+        button.setAttribute('aria-pressed',on);
+        button.innerHTML='<span>'+Number(key.slice(5))+'月</span><em>'+key.slice(0,4)+' · '+rows.length+'期</em>';
+        button.onclick=()=>{selectedMonth=key;renderMonths();months.querySelector('.active').focus({preventScroll:true})};
+        months.append(button);
+        if(!on) continue;
+        const title=document.createElement('strong'), chips=document.createElement('div');
+        title.textContent=key.replace('-',' 年 ')+' 月';
+        chips.className='chips';
+        if(!rows.length) chips.textContent='暂无收录';
+        for(const row of rows){
+          const link=document.createElement('a');
+          link.className='chip';
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+          reportLink(link,row,'jksj07');
+          link.textContent=row.date.slice(5)+' · 第'+row.week+'周 ↗';
+          link.title=weekLabel(row);
+          chips.append(link);
+        }
+        detail.append(title,chips);
+      }
+    }
+
+    function updateReports(data){
+      const warnings=[];
+      const latest=data?.weeks?.[0], flu=data?.influenza;
+      weeks=[...(data?.weeks || [])].reverse();
+      archive=data?.archive || [];
+      byId('period').textContent=latest ? '全国监测 · '+weekLabel(latest)+' · '+latest.date+' 发布' : '全国哨点医院 · 暂无监测数据';
+      for(const [key,name] of [['flu','流感'],['covid','新冠']]){
+        const delta=latest?.[key]?.change;
+        byId(key+'-title').textContent=name+'阳性率'+(delta==null?'':change(delta));
+      }
+      for(const key of metricKeys) showMetric(key,latest?.[key]);
+      byId('level').textContent=latest?.level ? '处于'+latest.level : '暂无分级数据';
+      byId('chart-note').textContent=(latest?.period?'监测期 '+latest.period+'。':'')+'曲线取各期公布值，箭头按最新周报的环比方向显示。';
+      reportLink(byId('weekly-source'),latest,'jksj07');
+      reportLink(byId('flu-source'),flu,'jksj06');
+      byId('level-week').textContent='中国疾控中心'+(latest?' · '+weekLabel(latest):' · 暂无周报');
+      byId('flu-week').textContent='国家流感中心'+(flu?' · '+weekLabel(flu)+' · '+flu.date+' 发布':' · 暂无周报');
+      for(const key of ['south','north']){
+        byId(key).textContent=flu?.[key] || '暂无数据';
+      }
+      const count=byId('outbreaks');
+      count.textContent=flu?.outbreaks!=null ? String(flu.outbreaks) : '暂无数据';
+      if(flu?.outbreaks!=null){
+        const unit=document.createElement('small');
+        unit.textContent='起';
+        count.append(unit);
+      }
+      for(const key of ['south','north','outbreaks']){
+        byId(key).classList.toggle('long',byId(key).textContent.length>3 && (key!=='outbreaks'||flu?.outbreaks==null));
+      }
+      if(metricKeys.some(key=>!latest?.[key]) || weeks.some(w=>!w.flu || !w.covid)) warnings.push('哨点监测数据不完整');
+      if(!flu || flu.outbreaks==null || !flu.south || !flu.north) warnings.push('流感周报数据不完整');
+      if(data?.incompleteArchive) warnings.push('月历收录不完整');
+      const older=[latest,flu].filter(r=>r && Date.now()-Date.parse(r.date+'T23:59:59+08:00')>7*86400000);
+      byId('age').textContent=older.length ? '周报发布已超过 7 天，请留意监测期' : '';
+      drawChart();
+      renderMonths();
+      return warnings;
+    }
+
+    const scenes=[
+      ['户外公园','保持手部清洁','户外活动后及时洗手，避免用未清洁的手触摸眼、鼻和口。'],
+      ['商场超市','留意通风和人流','在人员密集或通风不良的室内场所，建议科学佩戴口罩。'],
+      ['地铁通勤','乘车时做好防护','乘坐公共交通时建议佩戴口罩，口罩潮湿或污染后及时更换。'],
+      ['聚餐就医','有症状时减少聚集','出现发热、咳嗽或咽痛等症状时，减少外出和聚餐。就医时全程规范佩戴口罩。']
+    ];
+    scenes.forEach(([name,title,text])=>{
+      const button=document.createElement('button');
+      button.className='scene';
+      button.innerHTML='<span>'+name+'</span><span aria-hidden="true">→</span>';
+      button.onclick=()=>{
+        for(const tab of byId('sceneTabs').children){
+          tab.classList.toggle('active',tab===button);
+          tab.setAttribute('aria-pressed',tab===button);
+        }
+        byId('advice').innerHTML='<h3>'+title+'</h3><p>'+text+'</p>';
+      };
+      byId('sceneTabs').append(button);
+    });
+    byId('sceneTabs').children[2].click();
+
     async function sync(){
       if(busy || document.hidden) return;
       busy = refresh.disabled = true;
       statusLine.className = '';
-      statusLine.textContent = '正在同步上海疾控官网…';
+      statusLine.textContent = '正在同步周报和上海疾控动态…';
       render();
       try{
         const response = await fetch('/api/shanghai-cdc',{cache:'no-store',signal:AbortSignal.timeout(14000)});
         if(!response.ok) throw Error();
         const data = await response.json();
         const time = new Date(data.syncedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
-        feeds = data.feeds;
-        const partial = tabs.some(tab=>!feeds[tab.dataset.key]?.length);
-        statusLine.className = partial ? 'error' : '';
-        statusLine.textContent = (partial?'部分栏目同步失败 · ':'')+'同步于 '+time+'（北京时间）';
+        feeds = data.feeds || {};
+        const warnings = updateReports(data.reports);
+        if(tabs.some(tab=>!feeds[tab.dataset.key]?.length)) warnings.push('部分上海资讯同步失败');
+        statusLine.className = warnings.length ? 'error' : '';
+        statusLine.textContent = [...warnings,'同步于 '+time+'（北京时间）'].join(' · ');
       }catch{
         feeds = {};
+        updateReports(null);
         statusLine.className = 'error';
         statusLine.textContent = '同步失败，请稍后重试。';
       }finally{
