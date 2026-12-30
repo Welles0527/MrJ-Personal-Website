@@ -84,7 +84,12 @@
     'Mark Selby': '2ac033b0-9b8c-11ee-8797-bd4329db509d.png',
     'Gary Wilson': 'a56442a0-9c1d-11ee-a781-83e0e6ce5afb.png'
   };
+  const archivePortraits = new Set(['Steve Davis', 'Alex Higgins', 'Terry Griffiths', 'Paul Hunter',
+    'Ray Reardon', 'Doug Mountjoy', 'Anthony Hamilton', 'Cliff Thorburn']);
   const portraitUrl = name => {
+    if (archivePortraits.has(name)) {
+      return 'https://www.worldsnooker.com/wp-content/uploads/2026/12/' + name.toLowerCase().replace(' ', '-') + '-studio-v2.webp';
+    }
     const file = portraits[name.replace('’', "'")];
     return file?.startsWith('./') ? file : file ? `https://images.gc.wstservices.co.uk/600x600/${file}` : '';
   };
@@ -123,6 +128,7 @@
     .record-panel:not(:has(.record-podium)) .record-row:nth-child(-n+3) .record-rank{color:var(--purple)}
     .record-face{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;border-radius:8px;background:var(--cell);color:var(--muted);height:46px;font-size:13px;font-weight:700}
     .record-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--cell)}
+    .record-photo[src$="-studio-v2.webp"]{object-position:center top}
     .record-name{font-size:16px;font-weight:700;overflow-wrap:anywhere}.record-name small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
     .record-detail{font-size:14px;text-align:right;color:var(--muted)}
     .record-meter{background:var(--cell);height:5px;border-radius:6px;overflow:hidden}
@@ -195,7 +201,12 @@
       asOf = year + ' 年' + (event === 'World Championship' ? '世锦赛' : event);
     }
     const failed = data.failed || snapshot?.failures?.[id] || snapshot?.failures?.honours;
-    const label = id === 'seasons' ? '球员档案核对' : failed ? '上次成功同步' : '同步';
+    let label = failed ? '上次成功同步' : '同步';
+    if (id === 'seasons') {
+      const eligible = snapshot.honours.titles?.rows?.filter(([, count]) => count >= 5) || [];
+      const done = eligible.filter(([name, count]) => data.reviewed?.[name]?.count === count).length;
+      label = eligible.length ? '已核对 ' + done + '/' + eligible.length + ' 人 ·' : '球员档案核对';
+    }
     return { ...book, rows, asOf, update: label + ' ' + day(data.fetchedAt || data.checkedAt) };
   }
 
@@ -264,6 +275,7 @@
         <p class="record-intro">${book.note}</p>
         <div class="record-source"><span>${escape(book.asOf)} · ${book.update || '资料核对 2026-12-26'}</span>${links}</div>
         ${leaderboard(book)}
+        ${book.rows.some(([name]) => archivePortraits.has(name)) ? '<p class="record-source">部分球员肖像来自 <a href="https://www.worldsnooker.com/players/" target="_blank" rel="noopener noreferrer">World Snooker（非官方）↗</a></p>' : ''}
         ${book.id === 'maximums' ? '<p class="record-source">亨德利照片　<a href="https://seniorsnooker.com/players-profiles/stephen-hendry/" target="_blank" rel="noopener">World Seniors Snooker · Monique Limbos ↗</a></p>' : ''}
       </section>`;
     const strip = main.querySelector('.honour-tabs');

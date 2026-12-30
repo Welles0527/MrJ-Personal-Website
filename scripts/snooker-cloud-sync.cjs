@@ -144,32 +144,77 @@ const honourSources = {
   },
 };
 
-// Only players with five or more career titles can reach the single-season list.
-// Check one profile at a time and revisit it when the published career total changes.
+function failureReason(error) {
+  if (error?.name === 'TimeoutError' || error?.message?.includes('deadline')) return 'timeout';
+  if (error?.name === 'TypeError') return 'network';
+  if (error?.message === 'Older honours data') return 'stale';
+  return error?.message?.match(/^Calendar HTTP (\d{3})$/)?.[1] || 'format';
+}
+
+function retryInterval(last) {
+  if (!last?.failed) return 86400000;
+  // Older snapshots did not distinguish failed requests from invalid data.
+  return last.reason ? 3600000 : 0;
+}
+
+// WST's complete list through March 2024 covers these players without current
+// WPBSA profiles. A change to any career total requires a fresh profile check.
+const historicalTotals = new Map([
+  ['Stephen Hendry', 36], ['Steve Davis', 28], ['John Parrott', 9], ['Peter Ebdon', 9],
+  ['Ken Doherty', 6], ['Ray Reardon', 5], ['Stephen Lee', 5],
+]);
+
+async function seasonRows(get, name, count) {
+  const slug = name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-');
+  const page = await get(association + '/player/' + slug + '/');
+  // Some profile heading counts lag the list, e.g. Ali Carter's seventh title.
+  const list = page.match(/WST Ranking Event Titles\s*\(\d+\)<\/h\d>\s*<ul[^>]*>([\s\S]*?)<\/ul>/i);
+  if (!list) throw new Error('Missing ranking titles');
+  const years = [...list[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(m => {
+    const [, season, titles] = cleanText(m[1]).match(/^(\d{4}\/\d{2}):\s*(.+)$/) || [];
+    if (!season) throw new Error('Missing season');
+    return [name, titles.split(/,\s*/).length, season];
+  });
+  if (years.reduce((sum, row) => sum + row[1], 0) !== count) throw new Error('Incomplete player history');
+  return years.filter(row => row[1] >= 5);
+}
+
 async function checkSeason(books, get, now) {
   const previous = books.seasons || { reviewed: {}, rows: [] };
-  const player = books.titles?.rows?.find(([name, count]) => count >= 5 && previous.reviewed[name]?.count !== count &&
-    !(now - Date.parse(previous.reviewed[name]?.checkedAt) < 86400000));
-  if (!player) return;
-  const [name, count] = player;
+  const pending = books.titles?.rows?.filter(([name, count]) => {
+    const last = previous.reviewed[name];
+    return count >= 5 && last?.count !== count && !(last?.failed && now - Date.parse(last.checkedAt) < retryInterval(last));
+  });
+  if (!pending?.length) return;
   const checkedAt = now.toISOString();
-  const reviewed = { ...previous.reviewed, [name]: { checkedAt } };
-  const slug = name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-');
-  try {
-    const page = await get(association + '/player/' + slug + '/');
-    const list = page.match(/WST Ranking Event Titles\s*\((\d+)\)<\/h\d>\s*<ul[^>]*>([\s\S]*?)<\/ul>/i);
-    if (+list?.[1] !== count) throw new Error('Profile has not caught up');
-    const years = [...list[2].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(m => {
-      const [, season, titles] = cleanText(m[1]).match(/^(\d{4}\/\d{2}):\s*(.+)$/) || [];
-      if (!season) throw new Error('Missing season');
-      return [name, titles.split(/,\s*/).length, season];
-    });
-    if (years.reduce((sum, row) => sum + row[1], 0) !== count) throw new Error('Incomplete player history');
-    reviewed[name].count = count;
-    books.seasons = { checkedAt, reviewed, rows: previous.rows.filter(row => row[0] !== name).concat(years.filter(row => row[1] >= 5)) };
-  } catch {
-    books.seasons = { ...previous, reviewed };
+  const next = { ...previous, reviewed: { ...previous.reviewed } };
+  const history = pending.filter(([name, count]) => historicalTotals.get(name) === count);
+  const groups = pending.filter(pair => !history.includes(pair)).slice(0, 2).map(pair => [pair]);
+  if (history.length) groups.unshift(history);
+  async function check(group) {
+    try {
+      let rows;
+      if (group === history) {
+        const article = cleanText(await get(tour + '/news/2024/march/24/trump-wins-fifth-title-of-marvellous-season/'));
+        if (!/only other players[^.]+Hendry \(five in 1990\/91\)[^.]+Ding[^.]+Selby[^.]+O'Sullivan/i.test(article)) {
+          throw new Error('Unrecognised WST season record');
+        }
+        rows = group.some(([name]) => name === 'Stephen Hendry') ? [['Stephen Hendry', 5, '1990/91']] : [];
+      } else {
+        rows = await seasonRows(get, ...group[0]);
+      }
+      for (const [name, count] of group) {
+        next.reviewed[name] = { checkedAt, count, source: group === history ? 'WST' : 'WPBSA' };
+      }
+      next.rows = next.rows.filter(row => !group.some(([name]) => name === row[0])).concat(rows);
+      next.checkedAt = checkedAt;
+    } catch (error) {
+      for (const [name] of group) next.reviewed[name] = { checkedAt, failed: true, reason: failureReason(error) };
+    }
   }
+  // One shared archive and at most two changed profiles per five-minute cycle.
+  await Promise.all(groups.map(check));
+  books.seasons = next;
 }
 
 async function refreshHonours(previous, now, fetchImpl) {
@@ -178,7 +223,7 @@ async function refreshHonours(previous, now, fetchImpl) {
   const get = url => requestText(url, fetchImpl);
   for (const [key, load] of Object.entries(honourSources)) {
     const last = books[key];
-    if (now - Date.parse(last?.checkedAt) < (last?.failed ? 3600000 : 86400000)) continue;
+    if (now - Date.parse(last?.checkedAt) < retryInterval(last)) continue;
     try {
       const result = await load(get);
       if (result.rows.length < (last?.rows?.length || 0) || (key === 'weeks' && result.label < last?.label) ||
@@ -188,8 +233,8 @@ async function refreshHonours(previous, now, fetchImpl) {
         throw new Error('Older honours data');
       }
       books[key] = { ...result, fetchedAt: checkedAt, checkedAt };
-    } catch {
-      books[key] = { ...last, checkedAt, failed: true };
+    } catch (error) {
+      books[key] = { ...last, checkedAt, failed: true, reason: failureReason(error) };
     }
     return books;
   }
@@ -343,11 +388,12 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
   // Leave time to persist successful results even when several upstream calls stall.
   const deadline = Date.now() + 42000;
   const request = fetchImpl;
-  fetchImpl = (url, options) => {
+  const withTimeout = limit => (url, options) => {
     const remaining = deadline - Date.now();
     if (remaining <= 0) throw new Error('Collection deadline reached; retry next cycle');
-    return request(url, { ...options, signal: AbortSignal.timeout(Math.min(6000, remaining)) });
+    return request(url, { ...options, signal: AbortSignal.timeout(Math.min(limit, remaining)) });
   };
+  fetchImpl = withTimeout(6000);
   await ensureSnookerCollection(db);
   const previous = (await readSnookerSnapshot(db)) || emptySnapshot();
   const fetchedAt = now.toISOString();
@@ -431,7 +477,7 @@ async function refreshSnookerScores(db, { now = new Date(), fetchImpl = fetch } 
   }
   if (deadline - Date.now() > 6500) {
     try {
-      next.honours = await refreshHonours(previous.honours, now, fetchImpl);
+      next.honours = await refreshHonours(previous.honours, now, withTimeout(12000));
     } catch {
       next.failures.honours = { checkedAt: fetchedAt, message: 'Honours refresh unavailable' };
     }

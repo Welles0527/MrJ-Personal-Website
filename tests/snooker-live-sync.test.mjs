@@ -63,6 +63,42 @@ test('WPBSA titles refresh daily and retain their last verified rows on failure'
   assert.deepEqual(due.titles.rows, first.titles.rows);
 });
 
+test('stale WPBSA weeks retain both rankings and report a safe failure class', async () => {
+  const now = new Date('2026-12-30T00:00:00Z'), checkedAt = now.toISOString();
+  const weeks = { checkedAt, failed: true, rows: [['A', 7]], leaders: [['B', 2]] };
+  const current = { titles: { checkedAt }, weeks, crown: { checkedAt }, fastest: { checkedAt } };
+  const failed = await cloudSync.refreshHonours(current, now, async () => {
+    throw new DOMException('private request details', 'TimeoutError');
+  });
+  assert.deepEqual(failed.weeks, { ...weeks, reason: 'timeout' });
+  let calls = 0;
+  const offline = async () => { calls++; return { ok: false, status: 503 }; };
+  await cloudSync.refreshHonours(failed, new Date(+now + 300000), offline);
+  assert.equal(calls, 0);
+  const later = await cloudSync.refreshHonours(failed, new Date(+now + 3600000), offline);
+  assert.equal(later.weeks.reason, '503');
+  assert.equal(calls, 1);
+});
+
+test('season records use the WST archive and reconcile profile details with the career table', async () => {
+  const now = new Date('2026-12-30T00:00:00Z'), checkedAt = now.toISOString();
+  const current = { titles: { checkedAt, rows: [['Stephen Hendry', 36], ['Steve Davis', 28], ['Ali Carter', 7], ['Another Player', 6]] },
+    weeks: { checkedAt }, crown: { checkedAt }, fastest: { checkedAt },
+    seasons: { reviewed: { 'Stephen Hendry': { checkedAt } }, rows: [['Another Player', 5, '2010/11']] } };
+  const requests = [];
+  const next = await cloudSync.refreshHonours(current, now, async url => {
+    requests.push(url);
+    const html = url.includes('/news/') ? 'The only other players were Hendry (five in 1990/91), Ding, Mark Selby and O&rsquo;Sullivan.' :
+      '<h3>WST Ranking Event Titles (6)</h3><ul><li>2019/20: A, B, C, D, E</li><li>2020/21: F, G</li></ul>';
+    return { ok: true, text: async () => html };
+  });
+  assert.equal(requests.length, 3);
+  assert.equal(next.seasons.reviewed['Steve Davis'].source, 'WST');
+  assert.equal(next.seasons.reviewed['Ali Carter'].count, 7);
+  assert.equal(next.seasons.reviewed['Another Player'].reason, 'format');
+  assert.deepEqual(next.seasons.rows.sort(), [['Ali Carter', 5, '2019/20'], ['Another Player', 5, '2010/11'], ['Stephen Hendry', 5, '1990/91']]);
+});
+
 test('additional five-minute timer refreshes snooker without increasing the shared football schedule', () => {
   assert.equal(cloudSync.scheduledRefreshAction({ TriggerName: 'refresh-snooker-every-5-minutes' }), 'refreshSnookerScores');
   assert.equal(cloudSync.scheduledRefreshAction({ TriggerName: 'refresh-scores-every-20-minutes' }), 'refreshAll');
