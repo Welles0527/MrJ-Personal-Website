@@ -13,12 +13,15 @@
       .filter(e => e.type !== 'qualifier' && !/资格赛/.test(e.name) && datePattern.test(e.start) && datePattern.test(e.end) && e.end >= e.start)
       .map(e => ({ id:'cue:'+e.id, name:e.name, start:e.start, end:e.end, calendar:'sports', category:'斯诺克', target:'#sports' }));
   }
+  function planEntries() {
+    const activityIcon = title => /斯诺克/.test(title) ? 'personal-snooker' : /踢球|踢足球|足球/.test(title) ? 'personal-football' : '';
+    return personalPlans.filter(p => p.important === true || activityIcon(p.title)).map(p => ({ id:'plan:'+p.id, planId:p.id, calendar:'life', start:p.date, end:p.date, name:(p.important ? '★ ' : '')+p.title, iconKey:activityIcon(p.title) }));
+  }
   function summaryEntries() {
     const football = footballMatches.map(e => ({ id:e.id, calendar:'sports', category:'足球', start:e.start, end:e.end,
       matchup:(e.venue === 'A' ? e.opponent+' vs 巴萨' : '巴萨 vs '+e.opponent),
       name:(e.venue === 'A' ? e.opponent+' vs 巴萨' : '巴萨 vs '+e.opponent)+' · '+(Array.isArray(e.score) ? e.score.join('–') : e.time || '时间待定'), target:'#sports' }));
-    const activityIcon = title => /斯诺克/.test(title) ? 'personal-snooker' : /踢球|踢足球|足球/.test(title) ? 'personal-football' : '';
-    const plans = personalPlans.filter(p => p.important === true || activityIcon(p.title)).map(p => ({ id:'plan:'+p.id, planId:p.id, calendar:'life', start:p.date, end:p.date, name:(p.important ? '★ ' : '')+p.title, iconKey:activityIcon(p.title) }));
+    const plans = planEntries();
     const anniversaries = lifeAnniversaries.map((a,i) => ({ id:'anniversary:'+i, calendar:'life', start:state.year+'-'+a.date, end:state.year+'-'+a.date, name:a.label, anniversary:true, iconKey:a.icon, lifeDate:state.year+'-'+a.date }));
     const savedAnniversaries = entries.filter(e => e.calendar === 'life' && e.category === '纪念日').map(e => ({ ...e, id:'life:'+e.id, eventId:e.id, anniversary:true, iconKey:'heart' }));
     const current = beijingDay();
@@ -184,7 +187,7 @@
   function notice() {
     return '';
   }
-  window.SuperCalendarHome = { entries:summaryEntries, monthly, annual, notice, bind() {
+  window.SuperCalendarHome = { entries:summaryEntries, activities:()=>planEntries().filter(p=>p.iconKey), summaryIcon, monthly, annual, notice, bind() {
     if (state.page === 'home') {
       const current = beijingDay();
       document.querySelectorAll('.months [data-month]').forEach(button => {

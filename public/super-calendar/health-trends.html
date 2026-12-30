@@ -46,7 +46,7 @@
     .hero-note{margin:clamp(24px,3.5vw,38px) auto 0;max-width:850px;font-size:13px;color:var(--muted)}
     .sync-row{font-size:12px;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
     .error{color:#ff8c74}
-    #age{color:#dca873}
+    #age{margin:4px auto 0;color:#ffc175;font-size:13px;text-align:center;text-wrap:balance}
     #age:empty{display:none}
     .section{margin-top:clamp(44px,6vw,76px)}
     .section h2{font-size:clamp(21px,2.6vw,30px);letter-spacing:.005em}
@@ -178,6 +178,7 @@
       <span id="period">全国哨点监测 · 不含港澳台</span>
       <button class="refresh" id="refresh" aria-label="刷新监测数据" title="刷新监测数据"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg></button>
     </header>
+    <p id="age" role="status"></p>
     <section class="chart-section">
       <div class="chart-heading">
         <h1>全国近六周阳性率趋势</h1>
@@ -227,7 +228,7 @@
         <figure class="metric"><strong id="rsv">—</strong><figcaption>呼吸道合胞病毒</figcaption></figure>
       </div>
       <p class="hero-note">数据来自全国哨点医院（不含港澳台）的门急诊流感样病例样本，不能代表上海本地或全人群感染率。</p>
-      <div class="sync-row"><span id="status" role="status"></span><span id="age"></span><span>每 2 小时同步 · 中华预防医学会刊载</span></div>
+      <div class="sync-row"><span id="status" role="status"></span><span>页面打开时及每 2 小时检查周报</span></div>
     </section>
     <section class="section">
       <h2>全年监测月历</h2><div class="sub">按发布月份查看近 12 个月的哨点周报，点击周次阅读原文。</div>
@@ -280,14 +281,23 @@
     }
     const byId = id=>document.getElementById(id);
     const publisher = 'https://cpma.org.cn/zhyfyxh/';
+    const official = {
+      jksj07:['https://www.chinacdc.cn/jksj/jksj04_14275/'],
+      jksj06:['https://ivdc.chinacdc.cn/cnic/zyzx/lgzb/','https://www.chinacdc.cn/jksj/jksj04_14249/']
+    };
     const weekLabel = item=>item.year+' 年第 '+item.week+' 周';
     const percent = value=>value.toFixed(1)+'%';
     const metricKeys=['flu','covid','hmpv','rhinovirus','rsv'];
     const change = n=>n>0?'上升':n<0?'下降':n===0?'持平':'';
     let weeks = [], archive = [], selectedMonth;
     function reportLink(link,item,section){
-      const prefix = publisher+section+'/';
-      link.href = item?.url?.startsWith(prefix) ? item.url : prefix+'new_list.shtml';
+      const urls = official[section];
+      const reprint = item?.url?.startsWith(publisher+section+'/');
+      link.href = reprint || urls.some(prefix=>item?.url?.startsWith(prefix)) ? item.url : urls[0];
+      if(link.id){
+        const site = reprint ? '中华预防医学会转载' : link.href.startsWith('https://ivdc.') ? '国家流感中心' : '中国疾控中心';
+        link.textContent=site+' · '+(section==='jksj07'?'哨点监测周报':'中国流感监测周报')+' ↗';
+      }
     }
     // Geometric numerals share a cap height, including on devices without a heavy Latin font.
     const figures={
@@ -494,7 +504,7 @@
         byId(key+'-title').textContent=name+'阳性率'+(delta==null?'':change(delta));
       }
       for(const key of metricKeys) showMetric(key,latest?.[key]);
-      byId('level').textContent=latest?.level ? '处于'+latest.level : '暂无分级数据';
+      byId('level').textContent=latest?.level ? '处于'+latest.level : latest?.activity || '暂无官方结论';
       byId('chart-note').textContent=(latest?.period?'监测期 '+latest.period+'。':'')+'曲线取各期公布值，箭头按最新周报的环比方向显示。';
       reportLink(byId('weekly-source'),latest,'jksj07');
       reportLink(byId('flu-source'),flu,'jksj06');
@@ -516,8 +526,17 @@
       if(metricKeys.some(key=>!latest?.[key]) || weeks.some(w=>!w.flu || !w.covid)) warnings.push('哨点监测数据不完整');
       if(!flu || flu.outbreaks==null || !flu.south || !flu.north) warnings.push('流感周报数据不完整');
       if(data?.incompleteArchive) warnings.push('月历收录不完整');
-      const older=[latest,flu].filter(r=>r && Date.now()-Date.parse(r.date+'T23:59:59+08:00')>7*86400000);
-      byId('age').textContent=older.length ? '周报发布已超过 7 天，请留意监测期' : '';
+      const notices=[];
+      const unchecked=[];
+      for(const [key,label,item] of [['sentinel','哨点',latest],['influenza','流感',flu]]){
+        if(!item || item.unavailable) notices.push(label+'周报'+(item?'第 '+item.week+' 周正文':'目录')+'读取失败');
+        else if(!data.official?.[key]) unchecked.push(label);
+      }
+      if(unchecked.length) notices.push(unchecked.join('、')+'周报官网暂无法核验，当前显示转载数据');
+      if([latest,flu].some(r=>r && Date.now()-Date.parse(r.date+'T23:59:59+08:00')>7*86400000)){
+        notices.push('周报发布已超过 7 天，请留意监测期');
+      }
+      byId('age').textContent=notices.join(' · ');
       drawChart();
       renderMonths();
       return warnings;
@@ -559,7 +578,7 @@
         const warnings = updateReports(data.reports);
         if(tabs.some(tab=>!feeds[tab.dataset.key]?.length)) warnings.push('部分上海资讯同步失败');
         statusLine.className = warnings.length ? 'error' : '';
-        statusLine.textContent = [...warnings,'同步于 '+time+'（北京时间）'].join(' · ');
+        statusLine.textContent = [...warnings,'上次检查 '+time+'（北京时间）'].join(' · ');
       }catch{
         feeds = {};
         updateReports(null);
@@ -573,6 +592,7 @@
     tabs.forEach(tab=>tab.onclick=()=>{active=tab;render()});
     refresh.onclick = sync;
     document.addEventListener('visibilitychange',sync);
+    window.addEventListener('pageshow',event=>{if(event.persisted) sync()});
     window.addEventListener('online',sync);
     setInterval(sync, 2*60*60*1000);
     sync();
