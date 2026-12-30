@@ -344,7 +344,9 @@ for(const [m,v] of DB.entries()){
 const isoToday=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const real=all.findIndex(d=>d.iso===isoToday);
 const today=real>=0?real:25;
-let selected=today, monthly=false;
+const calendarDate=window.parent!==window && new URLSearchParams(location.search).get('calendar-date');
+const requested=all.findIndex(d=>d.iso===calendarDate);
+let selected=requested>=0?requested:today, monthly=false;
 const current=()=>all[selected];
 const getStore=(k,def)=>{try{return JSON.parse(localStorage.getItem('shiji.v1.'+k))??def}catch{return def}};
 const setStore=(k,v)=>{try{localStorage.setItem('shiji.v1.'+k,JSON.stringify(v));return true}catch{return false}};

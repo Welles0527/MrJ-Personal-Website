@@ -134,9 +134,23 @@
 
   function readEvents(source, fallbackYear = new Date().getUTCFullYear()) {
     const year = Number(source.match(/(?:calendarYear\s*=\s*|start\s*:\s*['"])(20\d{2})/)?.[1] || fallbackYear);
-    return [...source.matchAll(/add\('([^']+)','[^']+','([^']+)','(\d{2}-\d{2})','(\d{2}-\d{2})'/gm)]
-      .map(([, id, name, start, end]) => ({ id, name, start: `${year}-${start}`,
-        end: `${year + (end < start ? 1 : 0)}-${end}` }));
+    return [...source.matchAll(/add\('([^']+)','[^']+','([^']+)','((?:20\d{2}-)?\d{2}-\d{2})','((?:20\d{2}-)?\d{2}-\d{2})'/gm)]
+      .map(([, id, name, start, end]) => {
+        if (start.length === 5) start = year + '-' + start;
+        if (end.length === 5) end = (Number(start.slice(0, 4)) + (end < start.slice(5) ? 1 : 0)) + '-' + end;
+        return { id, name, start, end };
+      });
+  }
+
+  function matchStart(eventId, value) {
+    if (!value) return null;
+    const time = value.replace(' ', 'T');
+    // WST lists these opening sessions in Berlin local time (CET). Leave corrected UTC slots untouched.
+    // https://www.wst.tv/news/2025/september/08/fixtures/
+    if (eventId === '2027-german' && /^2027-01-(25T(15|20)|26T(10|15|20)):00:00$/.test(time)) {
+      return new Date(time + '+01:00').toISOString().replace('.000Z', 'Z');
+    }
+    return time + 'Z';
   }
 
   function matchMetadata(match, attributes) {
@@ -173,14 +187,15 @@
     const clean = name => String(name || '').toLowerCase().replace(/world snooker championship/g, 'world championship')
       .replace(/^the /, '').replace(/\b20\d{2}\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const league = /championship league/i.test(event.name);
-    const group = event.name.match(/\bgroup\s+(\d+)\b/i)?.[1];
+    const leagueGroup = name => /\bwinners['’]?\s+group\b/i.test(name) ? 'winners' : name.match(/\bgroup\s+(\d+)\b/i)?.[1];
+    const group = leagueGroup(event.name);
     const leagueName = name => name.replace(/\bsnooker\b|\binvitational\b/gi, '')
-      .replace(/\s*\((?:stage\b|group\b)[^)]*\)\s*$/i, '').replace(/[·\s]+group\s+\d+\s*$/i, '');
+      .replace(/\s*\((?:stage\b|group\b|winners\b)[^)]*\)\s*$/i, '').replace(/[·\s]+(?:group\s+\d+|winners['’]?\s+group)\s*$/i, '');
     const wanted = clean(league ? leagueName(event.name) : event.name);
     const candidates = tournaments.filter(item => {
       const a = item.attributes || {}, name = a.name || '';
       if (!clean(league ? leagueName(name) : name).endsWith(wanted)) return false;
-      if (league && group && name.match(/\bgroup\s+(\d+)\b/i)?.[1] !== group) return false;
+      if (league && group && leagueGroup(name) !== group) return false;
       if (league && !group && /invitational/i.test(name)) return false;
       const start = Date.parse(a.customStartDate || a.startDate);
       return league && !group ? start >= Date.parse(event.start) - 3 * 86400000 && start <= Date.parse(event.end) :
@@ -200,5 +215,5 @@
       status: last.winner || records.every(record => record.status === 'ended') ? 'ended' :
         records.some(record => record.status !== 'upcoming') ? 'live' : 'upcoming' };
   }
-  return { inspect, layout, readEvents, matchMetadata, regression, mainMatches, findTournaments, combineTournaments };
+  return { inspect, layout, readEvents, matchStart, matchMetadata, regression, mainMatches, findTournaments, combineTournaments };
 });

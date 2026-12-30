@@ -50,14 +50,14 @@
     const html = originalPlayersView().replace('</section>', '<p class="info-note"><a href="./assets/portraits/credits.html" target="_blank" rel="noopener">头像来源与授权 ↗</a></p></section>');
     if (state.rankingYear !== 2026) return html;
     return html.replace(/按 WPBSA 最新奖金排名；同步日期 [^<]+/,
-      rankingSnapshot ? `WST Official 官方排名 · 最后成功同步 ${escape(time(rankingSnapshot.fetchedAt))}（北京时间）` : '历史缓存 · 尚未成功同步 WST 官方排名')
+      rankingSnapshot ? `WST Official 官方排名 · 最后成功同步 ${escape(time(rankingSnapshot.fetchedAt, true))}（北京时间）` : '历史缓存 · 尚未成功同步 WST 官方排名')
       .replace('当前奖金与名次来自 WPBSA 最新榜单。', '名次与奖金按 WST Official 官方世界排名更新。');
   };
   const labels = { upcoming: '待赛', live: '正在进行', ended: '已结束',
     postponed: '延期', suspended: '暂停', cancelled: '取消' };
   const escape = value => String(value ?? '').replace(/[&<>"']/g,
     ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-  const time = value => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai',
+  const time = (value, withYear = false) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: withYear ? 'numeric' : undefined,
     month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
   const names = { "Ronnie O'Sullivan": '罗尼·奥沙利文', 'Mark Williams': '马克·威廉姆斯',
     'Fan Zhengyi': '范争一', 'Liu Hongyu': '刘宏宇', 'Huang Jiahao': '黄佳浩',
@@ -615,7 +615,16 @@
   };
   const previousDetail = showDetail;
   let detailEventId = null;
-  showDetail = id => { detailEventId = id; previousDetail(id); };
+  showDetail = id => {
+    detailEventId = id;
+    previousDetail(id);
+    const section = document.querySelector('#detail .dialog-section');
+    if (!section || section.querySelector('.player-list')) return;
+    const roster = window.CUE_GET_EVENT_PLAYERS(id);
+    if (!roster.length) return;
+    section.innerHTML = `<h3>已公布的参赛选手 · ${roster.length} 人</h3><div class="player-list">${roster.map(p =>
+      `<span class="player-pill">${escape(p.name)}</span>`).join('')}</div>`;
+  };
   document.addEventListener('click', event => {
     const filter = event.target.closest('[data-draw-filter]');
     if (filter) {
@@ -709,8 +718,9 @@
         badge.title = 'WST Official 官方世界排名；仅成功获取后更新同步时间';
       }
     }
-    const records = Object.values(snapshot?.events || {});
-    const currentRecords = events.filter(event => previousStatus(event) === 'live')
+    const selectedEvents = events.filter(eventInYear);
+    const records = selectedEvents.map(event => snapshot?.events?.[event.id]).filter(Boolean);
+    const currentRecords = selectedEvents.filter(event => previousStatus(event) === 'live')
       .map(event => snapshot?.events?.[event.id]);
     const latest = records.sort((a, b) => b.fetchedAt.localeCompare(a.fetchedAt))[0];
     const latestCurrent = currentRecords.filter(Boolean).sort((a, b) => b.fetchedAt.localeCompare(a.fetchedAt))[0] || latest;
@@ -755,10 +765,22 @@
   async function poll() {
     retryDrawModel();
     auditDraws();
-    if (loading) return;
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
     const changedDay = TODAY !== today;
-    if (changedDay) { TODAY = today; CURRENT_MONTH = Number(today.slice(5, 7)) - 1; }
+    if (changedDay) {
+      const followToday = currentCalendarMonth(state.month);
+      TODAY = today;
+      CURRENT_MONTH = Number(today.slice(5, 7)) - 1;
+      const year = Number(today.slice(0, 4));
+      if (followToday && calendarYears.includes(year) && (state.year !== year || state.month !== CURRENT_MONTH)) {
+        state.year = year;
+        state.month = CURRENT_MONTH;
+        updateYearParameter();
+        if (state.expandedEvent && !events.some(event => event.id === state.expandedEvent && eventInYear(event))) state.expandedEvent = null;
+      }
+      refreshView();
+    }
+    if (loading) return;
     loading = true;
     try {
       const cloudData = await window.CUE_LOAD_CLOUD_SCORES?.();
@@ -771,7 +793,7 @@
         observeResults(next);
         snapshot = next;
         usingFallback = false;
-        if (payload !== lastPayload || oldFailure || changedDay || Object.values(window.CUE_DRAW_HEALTH || {}).some(info => info.state === 'error')) {
+        if (payload !== lastPayload || oldFailure || Object.values(window.CUE_DRAW_HEALTH || {}).some(info => info.state === 'error')) {
           lastPayload = payload;
           refreshView();
         }
@@ -805,13 +827,13 @@
         }
         snapshot = window.CueScoreCache?.merge(data, snapshot, window.CueScoreCache.read()) || data;
         const payload = JSON.stringify(snapshot);
-        if (payload !== lastPayload || oldFailure || changedDay) {
+        if (payload !== lastPayload || oldFailure) {
           lastPayload = payload;
           refreshView();
           return;
         }
       }
-      if (changedDay || oldFailure !== readFailed || snapshot) refreshView();
+      if (oldFailure !== readFailed || snapshot) refreshView();
     }
     script.onload = () => finish(true);
     script.onerror = () => finish(false);
@@ -819,15 +841,16 @@
   }
   render();
   window.addEventListener('calendar-before-update', event => {
-    event.detail.snooker = { nav: state.nav, view: state.view, month: state.month, expandedEvent: state.expandedEvent };
+    event.detail.snooker = { nav: state.nav, view: state.view, year: state.year, month: state.month, expandedEvent: state.expandedEvent };
   });
   window.addEventListener('calendar-after-update', event => {
     const saved = event.detail.snooker;
     if (!saved) return;
     if (['year','schedule','results','locations','rankings','players','favorites'].includes(saved.nav)) state.nav = saved.nav;
     if (['year','month'].includes(saved.view)) state.view = saved.view;
+    if (calendarYears.includes(saved.year)) { state.year = saved.year; updateYearParameter(); }
     if (Number.isInteger(saved.month) && saved.month >= 0 && saved.month < 12) state.month = saved.month;
-    if (events.some(item => item.id === saved.expandedEvent)) state.expandedEvent = saved.expandedEvent;
+    state.expandedEvent = events.some(item => item.id === saved.expandedEvent && eventInYear(item)) ? saved.expandedEvent : null;
     render();
     if (state.expandedEvent) document.querySelector('.details-list')?.closest('details')?.setAttribute('open','');
   });

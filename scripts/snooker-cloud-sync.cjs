@@ -285,7 +285,7 @@ const normalizeTournament = (id, tournament, fetchedAt) => {
       if (["Live", "Completed"].includes(match.status) && scores.some((score) => score === null) && !metadata.walkoverWinner) {
         throw new Error("Missing WST score");
       }
-      const startsAt = match.startDateTime ? `${match.startDateTime.replace(" ", "T")}Z` : null;
+      const startsAt = drawTools.matchStart(id, match.startDateTime);
       if (startsAt && !Number.isFinite(Date.parse(startsAt))) throw new Error("Invalid WST start time");
       const end = match.status === 'Completed' && (match.endDateTime || match.endedAt || match.completedAt);
       const endedAt = typeof end === 'string' && Date.parse(end.replace(' ', 'T').replace(/(T[\d:.]+)$/, '$1Z'));

@@ -24,7 +24,8 @@ function parseScores(source) {
 
 let scores = parseScores(await read('snooker-calendar/live-scores.js'));
 const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const active = readEvents(await read('snooker-calendar/tournaments.js')).filter(event => event.start <= today && event.end >= today);
+const schedule = await read('snooker-calendar/tournaments.js');
+const active = readEvents(schedule).filter(event => event.start <= today && event.end >= today);
 const fresh = event => scores?.events?.[event.id]?.matches?.length > 0
   && Date.now() - Date.parse(scores.events[event.id].fetchedAt) < 30 * 60000;
 if (!checkOnly && active.some(event => !fresh(event))) {
@@ -52,6 +53,10 @@ if (!checkOnly) {
   const end = html.indexOf('</script>', start);
   if (start < marker.length || end < start) throw new Error('面板数据边界无效');
   const data = JSON.parse(html.slice(start, end));
+  const context = { window: {} };
+  vm.runInNewContext(schedule, context, { timeout: 1000 });
+  data.tournaments = context.window.CUE_TOURNAMENTS.map(({id, name, city, venue, start, end}) =>
+    ({id, name, city, venue, start, end}));
   data.scores = scores.events;
   html = html.slice(0, start) + JSON.stringify(data).replace(/</g, '\\u003c') + html.slice(end);
   await writeFile(path.join(publicRoot, name), html);

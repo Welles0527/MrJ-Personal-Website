@@ -150,6 +150,29 @@ test('lost or malformed draws are rejected even when play starts or total match 
   }
 });
 
+test('Berlin local opening times are normalized once without changing UTC schedules', () => {
+  assert.equal(draw.matchStart('2027-german', '2027-01-25 15:00:00'), '2027-01-25T14:00:00Z');
+  assert.equal(draw.matchStart('2027-german', '2027-01-25 14:00:00'), '2027-01-25T14:00:00Z');
+  assert.equal(draw.matchStart('2027-german', '2027-01-26 20:00:00'), '2027-01-26T19:00:00Z');
+  assert.equal(draw.matchStart('2027-masters', '2027-01-10 13:00:00'), '2027-01-10T13:00:00Z');
+});
+
+test('the collector and browser agree on both years and keep the winners group separate', async () => {
+  const source = await readFile(new URL('../public/snooker-calendar/tournaments.js', import.meta.url), 'utf8');
+  const context = { window: {} };
+  vm.runInNewContext(source, context);
+  const rows = draw.readEvents(source, 2028);
+  const calendar = Array.from(context.window.CUE_TOURNAMENTS, ({ id, en, start, end }) => ({ id, name: en, start, end }));
+  assert.deepEqual(rows, calendar);
+  assert.equal(new Set(rows.map(e => e.id)).size, rows.length);
+  assert.equal(rows.filter(e => e.start.startsWith('2027-')).length, 23);
+  const last = rows.find(e => e.id === '2027-league-winners');
+  const feed = ['Group 7', 'Winners Group'].map(group => ({ id: group, attributes: {
+    name: 'BetVictor Championship League Snooker Invitational 2027 (' + group + ')', startDate: last.start
+  }}));
+  assert.deepEqual(draw.findTournaments(last, feed).map(t => t.id), ['Winners Group']);
+});
+
 test('calendar years and cross-year events are read from the shared calendar, not a fixed 2026 year', () => {
   const source = "function add(){return {start:'2027-'+start}}\nadd('future','未来','Future Masters','12-28','01-03');";
   assert.deepEqual(draw.readEvents(source, 2026), [{ id: 'future', name: 'Future Masters', start: '2027-12-28', end: '2028-01-03' }]);

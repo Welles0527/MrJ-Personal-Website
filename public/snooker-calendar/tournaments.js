@@ -2,7 +2,9 @@
 (() => {
   const calendarSource='https://www.wst.tv/calendar/';
   const events=[];
-function add(id,name,en,start,end,type,region,city,venue,prize,symbol,extra={}){events.push({id,name,en,start:'2026-'+start,end:'2026-'+end,type,region,city,venue,prize,symbol,source:calendarSource,...extra})}
+const calendarYear=2026;
+const date=value=>value.length===5?calendarYear+'-'+value:value;
+function add(id,name,en,start,end,type,region,city,venue,prize,symbol,extra={}){events.push({id,name,en,start:date(start),end:date(end),type,region,city,venue,prize,symbol,source:calendarSource,...extra})}
 add('masters','大师赛','The Masters','01-11','01-18','masters','uk','伦敦','亚历山德拉宫',350000,'trophy',{source:'https://www.wst.tv/themasters/',total:'£1,015,000',players:['凯伦·威尔逊','约翰·希金斯','贾德·特鲁姆普','吴宜泽','赵心童','肖国栋','马克·艾伦','肖恩·墨菲','丁俊晖','巴里·霍金斯','加里·威尔逊'],result:[['01月11日 · 1/8决赛','吴宜泽','6–2','肖恩·墨菲'],['01月12日 · 1/8决赛','赵心童','6–2','加里·威尔逊'],['01月13日 · 1/8决赛','约翰·希金斯','6–2','巴里·霍金斯'],['01月14日 · 1/8决赛','贾德·特鲁姆普','6–2','丁俊晖'],['01月15日 · 1/4决赛','贾德·特鲁姆普','6–2','马克·艾伦'],['01月15日 · 1/4决赛','约翰·希金斯','胜','赵心童'],['01月16日 · 1/4决赛','吴宜泽','胜','肖国栋'],['01月17日 · 半决赛','约翰·希金斯','6–5','贾德·特鲁姆普'],['01月17日 · 半决赛','凯伦·威尔逊','6–5','吴宜泽'],['01月18日 · 决赛','凯伦·威尔逊','10–6','约翰·希金斯']],champion:{name:'凯伦·威尔逊',en:'Kyren Wilson',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Kyren_Wilson_Masters_2026_4.jpg?width=330',credit:'BennyOnTheLoose · CC BY-SA 4.0',creditUrl:'https://commons.wikimedia.org/wiki/File:Kyren_Wilson_Masters_2026_4.jpg'},note:'三大赛之一 · 非排名邀请赛；仅录入 WST 已明确发布的对阵与赛果'});
 add('german','德国大师赛','German Masters','01-26','02-01','ranking','eu','柏林','Tempodrom',100000,'diamond',{total:'£550,400',note:'德国排名赛 · 名称含“大师赛”，归类为排名赛',champion:{name:'贾德·特鲁姆普',en:'Judd Trump',photo:'https://www.wpbsa.com/wp-content/uploads/Judd-Trump-copy.png',profile:'https://www.wpbsa.com/player/judd-trump/'}});
 add('grandprix','世界大奖赛','World Grand Prix','02-03','02-08','ranking','cn','中国香港','Kai Tak Arena',180000,'target',{flag:'🇭🇰',note:'单赛季排名前32位球员参加',champion:{name:'赵心童',en:'Zhao Xintong',photo:'https://www.wpbsa.com/wp-content/uploads/Zhao-Xintong.png',profile:'https://www.wpbsa.com/player/zhao-xintong/'}});
@@ -35,5 +37,29 @@ add('uk','英国锦标赛','UK Championship','11-28','12-06','ranking','uk','约
 add('shootout','单局限时赛','Shoot Out','12-09','12-12','ranking','uk','布莱克浦','Tower Circus',50000,'bolt');
 add('scottish','苏格兰公开赛','Scottish Open','12-14','12-20','ranking','uk','爱丁堡','Meadowbank Sports Centre',100000,'shield');
 add('leagueinvite','冠军联赛 · 第一组','Championship League · Group 1','12-21','12-22','invite','uk','莱斯特','Mattioli Arena',null,'grid');
+// WST published dates (https://www.wst.tv/tournaments/). Keep historical event IDs for saved fixtures.
+add('2027-league2','冠军联赛 · 第二组','Championship League · Group 2','2027-01-02','2027-01-03','invite','uk','莱斯特','Mattioli Arena',null,'grid');
+add('2027-league3','冠军联赛 · 第三组','Championship League · Group 3','2027-01-04','2027-01-05','invite','uk','莱斯特','Mattioli Arena',null,'grid');
+add('2027-league4','冠军联赛 · 第四组','Championship League · Group 4','2027-01-06','2027-01-07','invite','uk','莱斯特','Mattioli Arena',null,'grid');
+add('2027-league5','冠军联赛 · 第五组','Championship League · Group 5','2027-01-08','2027-01-09','invite','uk','莱斯特','Mattioli Arena',null,'grid');
+add('2027-masters','大师赛','The Masters','2027-01-10','2027-01-17','masters','uk','伦敦','Alexandra Palace',350000,'trophy',{source:'https://www.wst.tv/themasters/',total:'£1,015,000',note:'三大赛之一 · 邀请赛'});
+add('2027-league6','冠军联赛 · 第六组','Championship League · Group 6','2027-01-18','2027-01-19','invite','uk','莱斯特','Mattioli Arena',null,'grid');
+add('2027-league7','冠军联赛 · 第七组','Championship League · Group 7','2027-01-20','2027-01-21','invite','uk','莱斯特','Mattioli Arena',null,'grid');
+add('2027-league-winners','冠军联赛 · 胜者组','Championship League · Winners Group','2027-01-22','2027-01-23','invite','uk','莱斯特','Mattioli Arena',null,'grid');
+add('2027-german','德国大师赛','German Masters','2027-01-25','2027-01-31','ranking','eu','柏林','Tempodrom',100000,'diamond',{source:'https://www.wst.tv/germanmasters/',total:'£550,400'});
+add('2027-welshq','威尔士公开赛资格赛','Welsh Open Qualifiers','2027-02-02','2027-02-03','qualifier','uk','谢菲尔德','具体场馆待确认',null,'ticket');
+add('2027-worldopenq','世界公开赛资格赛','World Open Qualifiers','2027-02-04','2027-02-06','qualifier','uk','谢菲尔德','具体场馆待确认',null,'ticket');
+add('2027-welsh','威尔士公开赛','Welsh Open','2027-02-08','2027-02-14','ranking','uk','兰迪德诺','Venue Cymru',null,'flower');
+add('2027-grandprix','世界大奖赛','World Grand Prix','2027-02-21','2027-02-27','ranking','cn','中国香港','具体场馆待确认',null,'target',{flag:'🇭🇰'});
+add('2027-players','球员锦标赛','Players Championship','2027-03-02','2027-03-07','ranking','uk','特尔福德','Telford International Centre',150000,'shield',{source:'https://www.wst.tv/playerschampionship/',total:'£500,000'});
+add('2027-worldopen','世界公开赛','World Open','2027-03-15','2027-03-21','ranking','cn','玉山','具体场馆待确认',null,'hex');
+add('2027-tour','巡回锦标赛','Tour Championship','2027-03-29','2027-04-04','ranking','uk','曼彻斯特','Manchester Central',null,'crown');
+add('2027-worldq','世界锦标赛资格赛','World Championship Qualifiers','2027-04-05','2027-04-14','qualifier','uk','谢菲尔德','具体场馆待确认',null,'ticket');
+add('2027-world','世界锦标赛','World Snooker Championship','2027-04-17','2027-05-03','ranking','uk','谢菲尔德','克鲁斯堡剧院',625000,'trophy',{source:'https://www.wst.tv/worldchampionship/',total:'£3,000,000',note:'三大赛之一'});
+add('2027-british','英国公开赛','British Open','2027-08-30','2027-09-05','ranking','uk','切尔滕纳姆','The Centaur',null,'shield');
+add('2027-northern','北爱尔兰公开赛','Northern Ireland Open','2027-10-03','2027-10-10','ranking','uk','贝尔法斯特','Waterfront Hall',null,'flower');
+add('2027-uk','英国锦标赛','UK Championship','2027-11-20','2027-11-28','ranking','uk','约克','Barbican Centre',null,'crown',{note:'三大赛之一'});
+add('2027-scottish','苏格兰公开赛','Scottish Open','2027-12-06','2027-12-12','ranking','uk','爱丁堡','Meadowbank Centre',null,'shield');
+add('2027-shootout','单局限时赛','Shoot Out','2027-12-15','2027-12-18','ranking','uk','布莱克浦','Tower Circus',null,'bolt');
   window.CUE_TOURNAMENTS = events;
 })();

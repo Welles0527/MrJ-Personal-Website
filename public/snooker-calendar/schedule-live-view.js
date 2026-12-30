@@ -195,7 +195,7 @@
 
   filtered = () => baseFiltered().filter(event => {
     if (state.nav !== 'schedule') return true;
-    return inMonth(event, CURRENT_MONTH) && status(event) !== 'ended';
+    return inMonth(event, state.month) && status(event) !== 'ended';
   });
 
   const bracketWinnerIndex = score => {
@@ -379,11 +379,11 @@
   };
 
   const scheduleControl = () => {
-    const available = event => state.types.has(event.type) && state.regions.has(event.region);
-    const monthlyEvents = events.filter(event => available(event) && inMonth(event, CURRENT_MONTH) && status(event) !== 'ended');
-    const counts = ['ended', 'live', 'upcoming'].map(kind => monthlyEvents.filter(event => status(event) === kind).length);
+    const monthlyEvents = filtered();
+    const live = monthlyEvents.filter(event => status(event) === 'live').length;
     return `<div class="schedule-control" role="region" aria-label="赛程显示范围">
-      <div><strong>${CURRENT_MONTH + 1}月赛事</strong><span>共 ${monthlyEvents.length} 场 · 进行中 ${counts[1]} · 未开始 ${counts[2]}</span></div>
+      ${yearSelect()}<select class="cue-month-select" data-schedule-month aria-label="赛程月份">${cnMonths.map((name,month) => `<option value="${month}"${month === state.month ? ' selected' : ''}>${name}</option>`).join('')}</select>
+      <span>进行中 ${live} · 未开始 ${monthlyEvents.length - live}</span>
     </div>`;
   };
 
@@ -392,7 +392,10 @@
     baseRender();
     if (state.nav === 'schedule') {
       const list = document.querySelector('.details-list');
-      if (list) list.insertAdjacentHTML('beforebegin', scheduleControl());
+      if (list) {
+        list.insertAdjacentHTML('beforebegin', scheduleControl());
+        document.querySelector('[data-schedule-month]').onchange = event => changePeriod(state.year, Number(event.target.value));
+      }
     }
   };
 

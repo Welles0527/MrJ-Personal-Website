@@ -269,8 +269,9 @@ export function mountTodoWorkspace(root: HTMLElement) {
     return;
   }
   const migrationParams = new URLSearchParams(window.location.search);
-  const calendarCreateDate = window.parent !== window && migrationParams.get('calendar-week') === '1'
-    ? parseDateKey(migrationParams.get('calendar-create') || '') : null;
+  const calendarWeek = window.parent !== window && migrationParams.get('calendar-week') === '1';
+  const calendarCreateDate = calendarWeek ? parseDateKey(migrationParams.get('calendar-create') || '') : null;
+  const calendarDate = calendarWeek ? parseDateKey(migrationParams.get('calendar-date') || '') : null;
   let calendarCreateOpened = false;
   const migrationTarget = migrationParams.get('todo-migration-target');
 
@@ -380,6 +381,7 @@ export function mountTodoWorkspace(root: HTMLElement) {
   if (localTestMode) verificationCodeInput.placeholder = '输入任意测试验证码';
   const compactQuery = window.matchMedia('(max-width: 760px)');
   const currentDate = atNoon(new Date());
+  const initialDate = calendarCreateDate || calendarDate || currentDate;
   let toastTimer: number | undefined;
   let pendingMigrationTodos: Todo[] | null = null;
   let migrationFrame: HTMLIFrameElement | null = null;
@@ -401,10 +403,10 @@ export function mountTodoWorkspace(root: HTMLElement) {
     todos: [],
     trash: [],
     filter: 'all',
-    selectedDate: currentDate,
-    viewYear: currentDate.getFullYear(),
-    viewMonth: currentDate.getMonth(),
-    weekIndex: weekIndexForDate(currentDate, currentDate.getFullYear(), currentDate.getMonth()),
+    selectedDate: initialDate,
+    viewYear: initialDate.getFullYear(),
+    viewMonth: initialDate.getMonth(),
+    weekIndex: weekIndexForDate(initialDate, initialDate.getFullYear(), initialDate.getMonth()),
     editingId: null,
     pendingDeleteId: null,
     editingTemplateId: null,
@@ -451,7 +453,7 @@ export function mountTodoWorkspace(root: HTMLElement) {
     authStatus.textContent = message;
     authStatus.dataset.status = options.retry ? 'error' : options.lastSyncAt ? 'success' : 'pending';
     if (options.lastSyncAt) authStatus.dataset.syncedAt = options.lastSyncAt;
-    if (window.parent !== window && migrationParams.get('calendar-week') === '1') {
+    if (calendarWeek) {
       window.parent.postMessage({ type: 'calendar-sync-status', message,
         status: options.retry ? 'error' : options.lastSyncAt ? 'success' : 'pending',
         syncedAt: options.lastSyncAt || '' }, location.origin);
@@ -531,6 +533,9 @@ export function mountTodoWorkspace(root: HTMLElement) {
     yearSelect.value = String(state.viewYear);
     monthSelect.value = String(state.viewMonth);
     weekSelect.value = String(state.weekIndex);
+    if (calendarWeek) {
+      window.parent.postMessage({ type: 'calendar-week-date', date: toDateKey(state.selectedDate) }, location.origin);
+    }
   };
 
   const renderMonthCalendar = () => {
@@ -2099,7 +2104,9 @@ export function mountTodoWorkspace(root: HTMLElement) {
     const nextWeek = weeks[Number(weekSelect.value)];
     if (!nextWeek) return;
     state.weekIndex = Number(weekSelect.value);
-    if (!nextWeek.some((date) => sameDate(date, state.selectedDate))) state.selectedDate = nextWeek[0];
+    if (!nextWeek.some((date) => sameDate(date, state.selectedDate))) {
+      state.selectedDate = calendarWeek ? nextWeek.find(date => date.getMonth() === state.viewMonth) || nextWeek[0] : nextWeek[0];
+    }
     render();
   });
 
@@ -2455,6 +2462,15 @@ export function mountTodoWorkspace(root: HTMLElement) {
     refreshWhenActive();
     scheduleExportReminder();
   });
+  if (calendarWeek) {
+    window.addEventListener('message', event => {
+      if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'calendar-week-date') return;
+      const date = typeof event.data.date === 'string' && parseDateKey(event.data.date);
+      if (!date) return;
+      selectDate(date);
+      render();
+    });
+  }
   window.addEventListener('calendar-week-refresh', () => {
     if (todoModal.open || templateModal.open || aiModal.open) {
       setSyncStatus('正在编辑，请先保存或取消后再同步；输入已保留', { retry: true });

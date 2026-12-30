@@ -45,7 +45,7 @@ export function normalizeTournament(id, tournament, fetchedAt) {
     if (scores.some(n => n !== null && (!Number.isInteger(n) || n < 0))) throw new Error('Invalid WST score');
     const metadata = drawTools.matchMetadata(m, a);
     if (['Live', 'Completed'].includes(m.status) && scores.some(n => n === null) && !metadata.walkoverWinner) throw new Error('Missing WST score');
-    const startsAt = m.startDateTime ? m.startDateTime.replace(' ', 'T') + 'Z' : null;
+    const startsAt = drawTools.matchStart(id, m.startDateTime);
     if (startsAt && !Number.isFinite(Date.parse(startsAt))) throw new Error('Invalid WST start time');
     return { id: m.matchID, round: m.round, number: m.fixtureNumber,
       home: playerName(m.homePlayer, names[0]), away: playerName(m.awayPlayer, names[1]),

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-  const beijingDay = () => new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+  const beijingDay = () => calendarDateFormat.format(new Date());
   const zodiacSymbols = ['♒','♓','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑'];
   const zodiacStartDays = [20,19,21,20,21,21,23,23,23,23,22,22];
   function zodiacMark(month, day) {
@@ -20,7 +20,7 @@
   function summaryEntries() {
     const football = footballMatches.map(e => ({ id:e.id, calendar:'sports', category:'足球', start:e.start, end:e.end,
       matchup:(e.venue === 'A' ? e.opponent+' vs 巴萨' : '巴萨 vs '+e.opponent),
-      name:(e.venue === 'A' ? e.opponent+' vs 巴萨' : '巴萨 vs '+e.opponent)+' · '+(Array.isArray(e.score) ? e.score.join('–') : e.time || '时间待定'), target:'#sports' }));
+      name:(e.venue === 'A' ? e.opponent+' vs 巴萨' : '巴萨 vs '+e.opponent)+' · '+(Array.isArray(e.score) ? e.score.join('–') : e.dateTentative ? '日期暂定' : e.time || '时间待定'), target:'#sports' }));
     const plans = planEntries();
     const anniversaries = lifeAnniversaries.map((a,i) => ({ id:'anniversary:'+i, calendar:'life', start:state.year+'-'+a.date, end:state.year+'-'+a.date, name:a.label, anniversary:true, iconKey:a.icon, lifeDate:state.year+'-'+a.date }));
     const savedAnniversaries = entries.filter(e => e.calendar === 'life' && e.category === '纪念日').map(e => ({ ...e, id:'life:'+e.id, eventId:e.id, anniversary:true, iconKey:'heart' }));
@@ -140,7 +140,16 @@
 .summary-category-filter>.summary-filter-icon{position:absolute;left:12px;top:14px;pointer-events:none;color:var(--purple)}
 .summary-category-select{height:44px;min-width:112px;padding:0 30px 0 36px;border:1px solid var(--border);border-radius:8px;background:var(--surface-strong);color:var(--text);font:inherit;font-size:14px;cursor:pointer;box-sizing:border-box}
 .summary-category-select:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.summary-day-icons:has(> :nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;justify-items:center}
+.summary-day-icons > :nth-child(3):last-child{grid-column:1/-1}
+.summary-day-icons .summary-type-icon{width:100%;max-width:16px}
+.summary-annual .summary-day-icons:has(> :nth-child(2)) .weather-icon{width:12px;height:12px}
+.summary-annual .today .calendar-holiday-rest{color:inherit}
 @media(max-width:1600px){.summary-page .title-row.summary-heading-row{gap:14px}.summary-heading-row h1,.summary-heading-row h1 span{font-size:26px}.summary-heading-row .topic-tabs{gap:2px}.summary-heading-row .topic-tabs button{padding:0 8px;font-size:13px}.summary-heading-row .switch button{padding:0 9px;font-size:13px}.summary-heading-row .search{width:160px}.summary-heading-row .search input,.summary-heading-row .search button{font-size:13px}}
+@media(max-width:760px){
+  .summary-page .title-row.summary-heading-row{flex-wrap:wrap;gap:10px;justify-content:space-between;overflow:visible}
+  .summary-heading-row .title-actions{margin-left:0}
+}
 `;
 
 
@@ -225,16 +234,19 @@
   // Use the same snapshot loader and source refresh as the dedicated calendars.
   const loadFootball = loadFootballSnapshot;
   loadFootballSnapshot = async function() { await loadFootball(); if (state.page === 'home') render(); };
-  const refresh = () => { if (state.page === 'home') render(); };
+  const refresh = () => {
+    const changed = syncCalendarDay();
+    if (state.page === 'home' || (changed && state.view !== 'week')) render();
+    if (changed) loadCodexSnapshot();
+  };
   const tournamentScript = document.createElement('script');
-  tournamentScript.src = new URL('../snooker-calendar/tournaments.js?v=20261108-all-events', document.currentScript.src).href;
+  tournamentScript.src = new URL('../snooker-calendar/tournaments.js?v=20261230-calendar-2027', document.currentScript.src).href;
   tournamentScript.onload = refresh;
   tournamentScript.onerror = refresh;
   document.head.append(tournamentScript);
   window.addEventListener('investment-calendar-update', refresh);
   window.addEventListener('focus', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-  let lastDay = beijingDay();
-  setInterval(() => { const current = beijingDay(); if (current !== lastDay) { lastDay = current; refresh(); loadCodexSnapshot(); } }, 30000);
+  setInterval(() => { if (beijingDay() !== today) refresh(); }, 30000);
   setInterval(() => { if (!document.hidden && state.page === 'home') loadCodexSnapshot(); }, 300000);
 })();

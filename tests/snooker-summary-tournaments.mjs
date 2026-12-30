@@ -14,8 +14,9 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base+'super-calendar/index.html#home', {waitUntil:'domcontentloaded'});
-    await page.waitForFunction(() => window.SuperCalendarHome?.entries().filter(e=>e.category==='斯诺克').length===32);
-    const source = await page.evaluate(() => window.CUE_TOURNAMENTS.map(({id,name,start,end})=>({id:'cue:'+id,name,start,end})));
+    await page.waitForFunction(() => window.SuperCalendarHome && window.CUE_TOURNAMENTS);
+    const source = await page.evaluate(() => window.CUE_TOURNAMENTS.filter(e=>e.type!=='qualifier').map(({id,name,start,end})=>({id:'cue:'+id,name,start,end})));
+    assert.equal(source.filter(e=>e.start.startsWith('2027-')).length,20);
     const summary = () => page.evaluate(() => SuperCalendarHome.entries().filter(e=>e.category==='斯诺克').map(({id,name,start,end})=>({id,name,start,end})).sort((a,b)=>a.id.localeCompare(b.id)));
     const expected = source.toSorted((a,b)=>a.id.localeCompare(b.id));
     assert.deepEqual(await summary(), expected, 'all tournaments without favorites');
@@ -28,14 +29,15 @@ try {
       state.page='home'; state.year=2026; state.view='month'; state.category='全部'; render();
     });
     assert.deepEqual(await summary(), expected);
-    // Verify all dates, including both ends, across every month of the source year.
-    for(let month=0;month<12;month++) {
-      const cells = await page.evaluate(month => {
-        state.month=month;render();
+    // Different years can have identically named tournaments on different dates.
+    for(const year of [2027,2026]) for(let month=0;month<12;month++) {
+      const cells = await page.evaluate(({year,month}) => {
+        state.year=year;state.month=month;render();
         return [...document.querySelectorAll('.summary-day[data-date]')].filter(el=>el.dataset.date).map(el=>({date:el.dataset.date,names:[...el.querySelectorAll('.summary-event')].map(e=>e.textContent.trim())}));
-      },month);
+      },{year,month});
+      assert.equal(cells.length,new Date(year,month+1,0).getDate());
       for(const cell of cells) {
-        for(const tournament of source) assert.equal(cell.names.includes(tournament.name), tournament.start<=cell.date && cell.date<=tournament.end, `${tournament.name} on ${cell.date}`);
+        for(const tournament of source.filter(e=>e.start.startsWith(year+'-'))) assert.equal(cell.names.includes(tournament.name), tournament.start<=cell.date && cell.date<=tournament.end, `${tournament.name} on ${cell.date}`);
         assert(!cell.names.some(name=>/QA Player|QA legacy/.test(name)));
       }
     }
@@ -55,7 +57,7 @@ try {
     await page.locator('[data-date="2026-11-01"] .summary-event').filter({hasText:'国际锦标赛'}).click();
     await page.waitForURL(url=>url.hash==='#sports');
     await page.goto(base+'snooker-calendar/index.html',{waitUntil:'domcontentloaded'});
-    assert.deepEqual(await page.evaluate(()=>events.map(({id,name,start,end})=>({id:'cue:'+id,name,start,end})).sort((a,b)=>a.id.localeCompare(b.id))),expected,'dedicated calendar shares identical schedule');
+    assert.deepEqual(await page.evaluate(()=>events.filter(e=>e.type!=='qualifier').map(({id,name,start,end})=>({id:'cue:'+id,name,start,end})).sort((a,b)=>a.id.localeCompare(b.id))),expected,'dedicated calendar shares identical main draws');
     await page.evaluate(()=>{state.nav='schedule';state.statuses=new Set(['upcoming','live','ended']);render();});
     const favorite=page.locator('[data-save]').first();
     const id=await favorite.getAttribute('data-save');
@@ -68,5 +70,5 @@ try {
     assert.deepEqual(errors,[]);
     await context.close();
   }
-  console.log('PASS: 32 shared tournaments; every date in all 12 months; cross-month boundaries; icon-only year; no favorite/match dependence; dedicated favorite toggle; 1440x900 and 390x844');
+  console.log('PASS: 2026 and 2027 main draws, every date across 24 months, favorite toggle, 1440x900 and 390x844');
 } finally {await browser.close();}

@@ -14,7 +14,9 @@
     body[data-active-nav="schedule"]{font-size:14px;line-height:1.55}
     body[data-active-nav="schedule"] .title-row,body[data-active-nav="schedule"] .legend-row,body[data-active-nav="schedule"] .status-filter,body[data-active-nav="schedule"] main>.theme-picker{display:none}
     body[data-active-nav="schedule"] main>div[style="height:26px"]{display:none}
-    body[data-active-nav="schedule"] .schedule-control{margin:0 0 8px;min-height:0;justify-content:flex-end}body[data-active-nav="schedule"] .schedule-control>div{display:none}
+    body[data-active-nav="schedule"] .schedule-control{margin:0 0 16px;flex-flow:row wrap;gap:8px;align-items:center;justify-content:flex-start}
+    .schedule-control select{color:var(--text);border:1px solid var(--border);background:var(--card);border-radius:7px;font-size:14px;padding:7px}
+    .schedule-control>span{margin-left:auto}
     body[data-active-nav="schedule"] .details-list{gap:12px}
     :root[data-theme] .event-row-card[data-event-status="live"]{background:color-mix(in srgb,#ff69b4 21%,var(--card))}
     body[data-active-nav="results"] .event-row-card[data-event-status="ended"]{background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none!important}
@@ -262,10 +264,17 @@
     if (matchFavorites[key]) matchFavorites[key] = favoriteRecords.get(key);
     row.insertAdjacentHTML('beforeend', favoriteButton(key));
   }
+  function matchInYear(record) {
+    const tournament = events.find(event => event.id === record?.eventId);
+    return tournament ? eventInYear(tournament) : record?.date?.startsWith(state.year + '-');
+  }
+  function favoriteCount() {
+    return Object.values(matchFavorites).filter(matchInYear).length + events.filter(event => eventInYear(event) && state.favorites.has(event.id)).length;
+  }
   function renderMatchFavorites() {
     const main = document.querySelector('main');
     const oldList = main.querySelector('.details-list');
-    const records = Object.entries(matchFavorites).filter(([, record]) => record && record.eventId)
+    const records = Object.entries(matchFavorites).filter(([, record]) => matchInYear(record))
       .map(([key, record]) => {
         const latest = window.CUE_LIVE_SCORES?.events?.[record.eventId]?.matches?.find(match => match.id === record.matchId);
         if (latest?.startsAt) {
@@ -275,8 +284,8 @@
         }
         return [key, record];
       }).sort(([, a], [, b]) => `${b.date} ${b.clock}`.localeCompare(`${a.date} ${a.clock}`));
-    main.innerHTML = `<div class="title-row"><div><div class="eyebrow">WORLD SNOOKER CALENDAR</div><h1>我的收藏</h1><p>已收藏 ${records.length} 场比赛 · 北京时间</p></div></div><section class="match-favorites-list" aria-label="收藏的比赛">${records.length ? records.map(([key, record]) => `<article class="saved-match"><div><strong>${escape(record.date ? dateLabel(record.date) : '日期待定')} ${escape(record.clock || '时间待定')}</strong><small>${escape(record.eventName)}</small></div><b>${escape(record.home)} <span>对阵</span> ${escape(record.away)}</b>${favoriteButton(key)}</article>`).join('') : '<p>暂无收藏比赛，点击对阵旁的“☆ 收藏”即可添加。</p>'}</section>`;
-    if (oldList && state.favorites.size) {
+    main.innerHTML = `<div class="title-row"><div><div class="eyebrow">WORLD SNOOKER CALENDAR</div><h1><span>${yearSelect()}</span>我的收藏</h1><p>已收藏 ${records.length} 场比赛 · 北京时间</p></div></div><section class="match-favorites-list" aria-label="收藏的比赛">${records.length ? records.map(([key, record]) => `<article class="saved-match"><div><strong>${escape(record.date ? dateLabel(record.date) : '日期待定')} ${escape(record.clock || '时间待定')}</strong><small>${escape(record.eventName)}</small></div><b>${escape(record.home)} <span>对阵</span> ${escape(record.away)}</b>${favoriteButton(key)}</article>`).join('') : '<p>暂无收藏比赛，点击对阵旁的“☆ 收藏”即可添加。</p>'}</section>`;
+    if (oldList && events.some(event => eventInYear(event) && state.favorites.has(event.id))) {
       const legacy = document.createElement('details');
       legacy.innerHTML = '<summary>已收藏的赛事</summary>';
       legacy.append(oldList);
@@ -455,7 +464,7 @@
 
   function adaptPage() {
     document.body.dataset.activeNav = state.nav;
-    if (state.nav === 'results' || (state.nav === 'year' && state.month === CURRENT_MONTH)) {
+    if (state.nav === 'results' || (state.nav === 'year' && currentCalendarMonth(state.month))) {
       document.querySelectorAll('.details-list>.event-row-card').forEach(card => {
         const event = events.find(event => event.id === card.querySelector('[data-inline-event]')?.dataset.inlineEvent);
         if (event) card.dataset.eventStatus = status(event);
@@ -557,13 +566,13 @@
       panel.querySelectorAll('.match-fixture,.knockout-match,.bracket-match').forEach((row, index) => decorateFavorite(row, tournament, index));
     });
     const count = document.querySelector('[data-nav="favorites"]>span');
-    if (count) count.textContent = Object.keys(matchFavorites).length + state.favorites.size;
+    if (count) count.textContent = favoriteCount();
     if (state.nav === 'favorites') renderMatchFavorites();
     if (JSON.stringify(matchFavorites) !== savedBeforeRender) persistFavorites();
     const breadcrumb = document.querySelector('header .crumb');
     if (breadcrumb) {
       const back = document.createElement('a');
-      back.href = '../super-calendar/index.html#overview';
+      back.href = '../super-calendar/index.html?year=' + state.year + '#home';
       back.textContent = '返回超级日历 ↗';
       back.className = 'calendar-back-link';
       breadcrumb.append(back);
@@ -600,7 +609,7 @@
       else {
         favorite.outerHTML = favoriteButton(key);
         const count = document.querySelector('[data-nav="favorites"]>span');
-        if (count) count.textContent = Object.keys(matchFavorites).length + state.favorites.size;
+        if (count) count.textContent = favoriteCount();
       }
       return;
     }

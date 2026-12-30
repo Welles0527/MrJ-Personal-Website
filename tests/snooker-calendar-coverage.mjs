@@ -38,6 +38,7 @@ try {
       const result = await page.evaluate(id => {
         const event = events.find(event => event.id === id), data = window.CUE_LIVE_SCORES.events[id];
         if (!data) return { id, missingRecord: true };
+        state.year = Number(event.start.slice(0, 4));
         const info = window.CueDrawModel.inspect(data);
         state.nav = 'favorites'; state.favorites = new Set([id]); state.expandedEvent = id;
         state.types.add(event.type); state.regions.add(event.region); state.statuses = new Set(['upcoming', 'live', 'ended']);
