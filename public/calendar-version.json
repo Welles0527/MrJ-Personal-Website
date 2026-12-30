@@ -2,10 +2,10 @@
   "schema": 1,
   "pages": {
     "snooker-calendar/index.html": {
-      "version": "5895cb9747cc52c9daea3c0f"
+      "version": "7eef874ad28bf462be77e68d"
     },
     "super-calendar/daily-board.html": {
-      "version": "8d5349a85b6cbec821a2b220"
+      "version": "aca4ed628656eee48783892a"
     }
   }
 }

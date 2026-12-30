@@ -104,6 +104,7 @@ footer{justify-content:space-between;margin:0 5.4%;border-top:1px solid var(--li
 body:has(dialog[open]){overflow:hidden}
 dialog{width:min(570px,94vw);height:auto;max-height:min(90dvh,930px);padding:0;overflow:hidden;border:0;border-radius:24px;box-shadow:0 20px 70px #0f261b30;background:#fffcf5;color:var(--ink);font-family:var(--sans);position:fixed}
 dialog[open]{display:flex;flex-direction:column;animation:appear .16s ease-out}
+dialog:has(.range-note){height:fit-content}
 dialog::backdrop{background:#0d211a69;backdrop-filter:blur(4px)}
 @keyframes appear{from{opacity:.1;transform:translateY(10px)}to{opacity:1;transform:none}}
 .dialogBar{flex:none;border-bottom:1px solid var(--line);min-height:70px;padding:12px 20px 12px 26px;gap:.7em}
@@ -341,12 +342,13 @@ for(const [m,v] of DB.entries()){
   all.push({index:all.length,iso,m,year:v.year,month:v.month,day,dow,term,season:times.at(-1)?.term||'小雪',main:id(m,'main',a),side:id(m,'side',b),rice,fruit})
  }
 }
-const isoToday=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const real=all.findIndex(d=>d.iso===isoToday);
-const today=real>=0?real:25;
+const dateFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
+let isoToday=dateFormat.format(new Date()),real=all.findIndex(d=>d.iso===isoToday);
+let today=real>=0?real:25,dayTimer;
 const calendarDate=window.parent!==window && new URLSearchParams(location.search).get('calendar-date');
 const requested=all.findIndex(d=>d.iso===calendarDate);
-let selected=requested>=0?requested:today, monthly=false;
+const outside=calendarDate && /^\d{4}-\d{2}-\d{2}$/.test(calendarDate) && (calendarDate<all[0].iso||calendarDate>all.at(-1).iso);
+let selected=outside?(calendarDate<all[0].iso?0:all.length-1):requested>=0?requested:today, monthly=false;
 const current=()=>all[selected];
 const getStore=(k,def)=>{try{return JSON.parse(localStorage.getItem('shiji.v1.'+k))??def}catch{return def}};
 const setStore=(k,v)=>{try{localStorage.setItem('shiji.v1.'+k,JSON.stringify(v));return true}catch{return false}};
@@ -416,6 +418,21 @@ function choose(i,closeMonth=false){
  if(was&&closeMonth)window.scrollTo({top:0,behavior:'instant'})
 }
 const dialog=$('#sheet'),body=$('#content');
+function syncDay(){
+ clearTimeout(dayTimer);
+ if(document.hidden||dialog.open)return;
+ const iso=dateFormat.format(new Date());
+ dayTimer=setTimeout(syncDay,Date.parse(iso+'T00:00:00+08:00')+86400000-Date.now());
+ if(iso===isoToday)return;
+ const follow=selected===real;
+ isoToday=iso;
+ real=all.findIndex(d=>d.iso===isoToday);
+ today=real>=0?real:25;
+ if(follow&&real>=0)selected=real;
+ render()
+}
+document.addEventListener('visibilitychange',syncDay);
+window.addEventListener('pageshow',syncDay);
 let trail=[],overlay=null;
 function openPanel(type,value,replace=false){
  if(dialog.open&&overlay&&!replace)trail.push({...overlay,scroll:body.scrollTop});
@@ -512,6 +529,7 @@ async function copyCart(){
 function paintPanel(){
  const {type,value}=overlay;
  switch(type){
+  case 'range':return panel('该月暂无菜单','<p class="sub range-note">仅收录 2026 年 12 月至 2027 年 12 月的晚餐。<br>最近收录日为 '+current().year+' 年 '+pretty(current())+'。</p><p class="intro"><button class="cta" data-action="goto" data-value="'+selected+'">查看最近收录日</button></p>');
   case 'months':return monthsPanel();
   case 'dish':return dishPanel(value);
   case 'produce':return producePanel();
@@ -529,7 +547,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]');if(!b||b.disabled)return;
  const task=b.dataset.action,v=b.dataset.value;
  switch(task){
-  case 'home':case 'today':choose(today,true);break;
+  case 'home':case 'today':syncDay();choose(today,true);break;
   case 'calendar':$('#cal').scrollIntoView({block:'nearest'});break;
   case 'step':case 'jump':move(+v);break;
   case 'day':case 'goto':if(dialog.open)closePanel();choose(+v,true);if(task==='goto')window.scrollTo({top:0,behavior:'instant'});break;
@@ -545,7 +563,7 @@ document.addEventListener('click',e=>{
 });
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()}});
 dialog.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
-dialog.addEventListener('close',()=>{if(!dialog.open)document.body.append($('#toast'))});
+dialog.addEventListener('close',()=>{if(!dialog.open){document.body.append($('#toast'));syncDay()}});
 dialog.addEventListener('change',e=>{if(e.target.matches('[data-key]'))updateChecks()});
 document.addEventListener('keydown',e=>{
  if(dialog.open||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -559,6 +577,7 @@ $('#dates').addEventListener('touchstart',e=>{touch=e.touches[0]},{passive:true}
 $('#dates').addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0];let dx=touch.clientX-t.clientX;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(touch.clientY-t.clientY)*1.5)move(Math.sign(dx));touch=null},{passive:true});
 $('#brand').src=MEDIA.brand;$('#sprig').src=MEDIA.sprig;
 render();
+if(outside)openPanel('range');
 
 </script>
 <!--

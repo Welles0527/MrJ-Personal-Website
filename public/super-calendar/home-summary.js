@@ -245,6 +245,12 @@
   tournamentScript.onerror = refresh;
   document.head.append(tournamentScript);
   window.addEventListener('investment-calendar-update', refresh);
+  function scheduleMidnight() {
+    const midnight = Date.parse(beijingDay() + 'T00:00:00+08:00') + 86400000;
+    setTimeout(() => { refresh(); scheduleMidnight(); }, Math.max(1, midnight - Date.now()));
+  }
+  scheduleMidnight();
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   window.addEventListener('focus', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   setInterval(() => { if (beijingDay() !== today) refresh(); }, 30000);

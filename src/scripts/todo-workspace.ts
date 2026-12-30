@@ -380,7 +380,9 @@ export function mountTodoWorkspace(root: HTMLElement) {
   const verificationCodeInput = loginForm.elements.namedItem('verificationCode') as HTMLInputElement;
   if (localTestMode) verificationCodeInput.placeholder = '输入任意测试验证码';
   const compactQuery = window.matchMedia('(max-width: 760px)');
-  const currentDate = atNoon(new Date());
+  const beijingDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const readToday = () => calendarWeek ? parseDateKey(beijingDate.format(new Date())) ?? atNoon(new Date()) : atNoon(new Date());
+  let currentDate = readToday();
   const initialDate = calendarCreateDate || calendarDate || currentDate;
   let toastTimer: number | undefined;
   let pendingMigrationTodos: Todo[] | null = null;
@@ -2457,8 +2459,25 @@ export function mountTodoWorkspace(root: HTMLElement) {
       });
   };
 
+  // Refresh the calendar in place so rollover cannot discard an open editor.
+  const syncToday = () => {
+    const next = readToday();
+    if (sameDate(currentDate, next)) return;
+    const followToday = sameDate(state.selectedDate, currentDate);
+    currentDate = next;
+    if (followToday) selectDate(next);
+    render();
+  };
+  let midnightTimer: number | undefined;
+  const scheduleMidnight = () => {
+    const midnight = Date.parse(beijingDate.format(new Date()) + 'T00:00:00+08:00') + 86_400_000;
+    midnightTimer = window.setTimeout(() => { syncToday(); scheduleMidnight(); }, Math.max(1, midnight - Date.now()));
+  };
+  if (calendarWeek) scheduleMidnight();
+  window.addEventListener('pageshow', syncToday);
   compactQuery.addEventListener('change', render);
   window.addEventListener('focus', () => {
+    syncToday();
     refreshWhenActive();
     scheduleExportReminder();
   });
@@ -2480,6 +2499,7 @@ export function mountTodoWorkspace(root: HTMLElement) {
   });
   window.addEventListener('online', refreshWhenActive);
   const cloudRefreshTimer = window.setInterval(() => {
+    syncToday();
     if (!cloudWatcher || !syncRetryButton.hidden) refreshWhenActive();
   }, 30_000);
   window.addEventListener('site-auth-change', (event) => {
@@ -2503,12 +2523,14 @@ export function mountTodoWorkspace(root: HTMLElement) {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
+      syncToday();
       refreshWhenActive();
       scheduleExportReminder();
     }
   });
   window.addEventListener('beforeunload', () => {
     window.clearInterval(cloudRefreshTimer);
+    window.clearTimeout(midnightTimer);
     closeCloudWatcher();
     window.clearTimeout(exportReminderTimer);
   });

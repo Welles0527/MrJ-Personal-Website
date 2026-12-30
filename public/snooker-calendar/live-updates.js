@@ -762,13 +762,15 @@
     window.scrollTo(position);
   }
 
-  async function poll() {
-    retryDrawModel();
-    auditDraws();
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
-    const changedDay = TODAY !== today;
-    if (changedDay) {
-      const followToday = currentCalendarMonth(state.month);
+  function followsToday() {
+    if (state.nav === 'schedule' || (state.nav === 'year' && state.view === 'month')) return currentCalendarMonth(state.month);
+    return state.year === Number(TODAY.slice(0, 4));
+  }
+
+  function syncCalendarDay() {
+    const today = beijingCalendarDate.format(new Date());
+    if (TODAY !== today) {
+      const followToday = followsToday();
       TODAY = today;
       CURRENT_MONTH = Number(today.slice(5, 7)) - 1;
       const year = Number(today.slice(0, 4));
@@ -780,6 +782,20 @@
       }
       refreshView();
     }
+  }
+
+  function scheduleMidnight() {
+    const next = Date.parse(TODAY + 'T00:00:00+08:00') + 86400000;
+    setTimeout(() => {
+      syncCalendarDay();
+      scheduleMidnight();
+    }, Math.max(1, next - Date.now()));
+  }
+
+  async function poll() {
+    syncCalendarDay();
+    retryDrawModel();
+    auditDraws();
     if (loading) return;
     loading = true;
     try {
@@ -841,21 +857,27 @@
   }
   render();
   window.addEventListener('calendar-before-update', event => {
-    event.detail.snooker = { nav: state.nav, view: state.view, year: state.year, month: state.month, expandedEvent: state.expandedEvent };
+    event.detail.snooker = { nav: state.nav, view: state.view, year: state.year, month: state.month,
+      followToday: followsToday(), expandedEvent: state.expandedEvent };
   });
   window.addEventListener('calendar-after-update', event => {
     const saved = event.detail.snooker;
     if (!saved) return;
     if (['year','schedule','results','locations','rankings','players','favorites'].includes(saved.nav)) state.nav = saved.nav;
     if (['year','month'].includes(saved.view)) state.view = saved.view;
-    if (calendarYears.includes(saved.year)) { state.year = saved.year; updateYearParameter(); }
-    if (Number.isInteger(saved.month) && saved.month >= 0 && saved.month < 12) state.month = saved.month;
+    const follow = saved.followToday && calendarYears.includes(Number(TODAY.slice(0, 4)));
+    const year = follow ? Number(TODAY.slice(0, 4)) : saved.year;
+    const month = follow ? CURRENT_MONTH : saved.month;
+    if (calendarYears.includes(year)) { state.year = year; updateYearParameter(); }
+    if (Number.isInteger(month) && month >= 0 && month < 12) state.month = month;
     state.expandedEvent = events.some(item => item.id === saved.expandedEvent && eventInYear(item)) ? saved.expandedEvent : null;
     render();
     if (state.expandedEvent) document.querySelector('.details-list')?.closest('details')?.setAttribute('open','');
   });
   poll();
+  scheduleMidnight();
   window.addEventListener('focus', poll);
+  window.addEventListener('pageshow', syncCalendarDay);
   window.addEventListener('online', poll);
   setInterval(poll, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });

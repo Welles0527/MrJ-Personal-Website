@@ -651,7 +651,7 @@ function openBoardAppearance(theme, sample = false) {
   location.assign(url.href);
 }
 </script>
-<meta name="calendar-version" content="8d5349a85b6cbec821a2b220"><script src="../snooker-calendar/score-cache.js?v=ed011a42d1009432"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script><script src="./codex-sync.js"></script></head>
+<meta name="calendar-version" content="aca4ed628656eee48783892a"><script src="../snooker-calendar/score-cache.js?v=ed011a42d1009432"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script><script src="./codex-sync.js"></script></head>
 <body class="daily-board-page"><div id="app"></div><dialog id="detail" aria-label="查看详情"></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1761,8 +1761,19 @@ function linkCalendarPages(root) {
   for (const event of ['investment-calendar-update','stock-preferences-cloud-change']) {
     window.addEventListener(event, () => { if (active()) renderMarket(); });
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadScores(currentDay()); refreshSports(); } });
-  window.addEventListener('focus', () => loadScores(currentDay()));
+  function refreshBoardDay() {
+    if (!active() || !board()) return;
+    if (board().dataset.day !== currentDay()) { mount(); return; }
+    loadScores(currentDay());
+  }
+  function scheduleMidnight() {
+    const midnight = Date.parse(currentDay() + 'T00:00:00+08:00') + 86400000;
+    setTimeout(() => { refreshBoardDay(); scheduleMidnight(); }, Math.max(1, midnight - Date.now()));
+  }
+  if (active()) scheduleMidnight();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshBoardDay(); refreshSports(); } });
+  window.addEventListener('pageshow', event => { if (event.persisted) refreshBoardDay(); });
+  window.addEventListener('focus', refreshBoardDay);
   for (const event of ['snooker-favorites-local-change','snooker-favorites-cloud-change','focus']) {
     window.addEventListener(event, refreshSports);
   }

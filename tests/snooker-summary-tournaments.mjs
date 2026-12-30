@@ -56,8 +56,18 @@ try {
     if(process.env.SNOOKER_QA_EVIDENCE) await page.screenshot({path:path.join(process.env.SNOOKER_QA_EVIDENCE,`snooker-all-summary-${width}.png`)});
     await page.locator('[data-date="2026-11-01"] .summary-event').filter({hasText:'国际锦标赛'}).click();
     await page.waitForURL(url=>url.hash==='#sports');
+    // The schedule only lists upcoming and live events in the selected month.
+    await page.clock.setFixedTime(new Date('2027-01-01T00:00:01+08:00'));
     await page.goto(base+'snooker-calendar/index.html',{waitUntil:'domcontentloaded'});
     assert.deepEqual(await page.evaluate(()=>events.filter(e=>e.type!=='qualifier').map(({id,name,start,end})=>({id:'cue:'+id,name,start,end})).sort((a,b)=>a.id.localeCompare(b.id))),expected,'dedicated calendar shares identical main draws');
+    const january=page.locator('.annual .month-card').first();
+    const league=january.locator('.event-mini').filter({hasText:'冠军联赛'});
+    assert.equal(await league.count(),1);
+    assert.doesNotMatch(await january.innerText(),/第.+组|胜者组/);
+    assert.match(await league.innerText(),/1\.02 – 1\.09、1\.18 – 1\.23/);
+    await league.click();
+    assert.match(await page.locator('main').innerText(),/第二组/);
+    assert.match(await page.locator('main').innerText(),/胜者组/);
     await page.evaluate(()=>{state.nav='schedule';state.statuses=new Set(['upcoming','live','ended']);render();});
     const favorite=page.locator('[data-save]').first();
     const id=await favorite.getAttribute('data-save');
