@@ -34,7 +34,8 @@ try {
     await page.waitForFunction(({id,start,end})=>window.SuperCalendarHome?.entries().some(e=>e.id==='cue:'+id&&e.start===start&&e.end===end),tournament);
     await page.locator('[data-view="month"]').first().click();
     await checkLocalFavorite();
-    await page.locator(`.summary-day[data-date="${tournament.start}"] [data-summary-target="#sports"]`).filter({hasText:tournament.name}).first().waitFor({state:'visible'});
+    const title=tournament.name.startsWith('冠军联赛 · ')?'冠军联赛':tournament.name;
+    await page.locator(`.summary-day[data-date="${tournament.start}"] [data-summary-target="#sports"]`).filter({hasText:title}).first().waitFor({state:'visible'});
     assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
     if(process.env.SNOOKER_QA_EVIDENCE)await page.screenshot({path:path.join(process.env.SNOOKER_QA_EVIDENCE,'snooker-cloud-summary-ui-'+width+'.png')});
     await context.close();

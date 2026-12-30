@@ -19,6 +19,7 @@ try {
     assert.equal(source.filter(e=>e.start.startsWith('2027-')).length,20);
     const summary = () => page.evaluate(() => SuperCalendarHome.entries().filter(e=>e.category==='斯诺克').map(({id,name,start,end})=>({id,name,start,end})).sort((a,b)=>a.id.localeCompare(b.id)));
     const expected = source.toSorted((a,b)=>a.id.localeCompare(b.id));
+    const displayName = e => e.name.startsWith('冠军联赛 · ') ? '冠军联赛' : e.name;
     assert.deepEqual(await summary(), expected, 'all tournaments without favorites');
     assert.deepEqual(expected.find(e=>e.id==='cue:international'), {id:'cue:international',name:'国际锦标赛',start:'2026-10-31',end:'2026-11-07'});
     // Legacy favorites and individual matches must no longer feed the summary.
@@ -37,16 +38,18 @@ try {
       },{year,month});
       assert.equal(cells.length,new Date(year,month+1,0).getDate());
       for(const cell of cells) {
-        for(const tournament of source.filter(e=>e.start.startsWith(year+'-'))) assert.equal(cell.names.includes(tournament.name), tournament.start<=cell.date && cell.date<=tournament.end, `${tournament.name} on ${cell.date}`);
+        const names = source.filter(e=>e.start<=cell.date && cell.date<=e.end).map(displayName);
+        assert.deepEqual(cell.names.filter(name=>source.some(e=>displayName(e)===name)).sort(),names.sort(),cell.date);
+        assert(!cell.names.some(name=>name.startsWith('冠军联赛 · ')));
         assert(!cell.names.some(name=>/QA Player|QA legacy/.test(name)));
       }
     }
     await page.evaluate(()=>{state.view='year';render();});
     const annual = await page.evaluate(()=>[...document.querySelectorAll('.summary-annual [data-date]')].map(el=>({date:el.dataset.date,label:el.getAttribute('aria-label'),icons:el.querySelectorAll('.summary-type-icon').length,text:el.textContent.trim()})));
     for(const cell of annual) for(const tournament of source.filter(e=>e.start<=cell.date && cell.date<=e.end)) {
-      assert(cell.label.includes(tournament.name));
+      assert(cell.label.includes(displayName(tournament)));
       assert(cell.icons>0);
-      assert(!cell.text.includes(tournament.name),'annual view uses icons, not event text');
+      assert(!cell.text.includes(displayName(tournament)),'annual view uses icons, not event text');
     }
     if(process.env.SNOOKER_QA_EVIDENCE) await page.screenshot({path:path.join(process.env.SNOOKER_QA_EVIDENCE,`snooker-all-annual-${width}.png`)});
     await page.evaluate(()=>{localStorage.removeItem('cue-favorites');localStorage.removeItem('cue-match-favorites');localStorage.removeItem('super-calendar-sports-favorites');state.view='month';state.month=10;render();});
@@ -66,15 +69,35 @@ try {
     assert.doesNotMatch(await january.innerText(),/第.+组|胜者组/);
     assert.match(await league.innerText(),/1\.02 – 1\.09、1\.18 – 1\.23/);
     await league.click();
-    assert.match(await page.locator('main').innerText(),/第二组/);
-    assert.match(await page.locator('main').innerText(),/胜者组/);
+    assert.doesNotMatch(await page.locator('main').innerText(),/第二组|胜者组/);
+    assert.equal(await page.locator('.details-list .event-row-card').count(),3);
+    await page.locator('.big-day[data-date="2027-01-22"] .day-event').click();
+    assert.equal(await page.locator('#detail [data-league-stage]').inputValue(),'2027-league-winners');
+    await page.locator('#detail .dialog-close').click();
+    for (const nav of ['locations','results']) {
+      await page.evaluate(nav=>{state.nav=nav;render();},nav);
+      const rows=page.locator(nav==='locations'?'.geo-card .event-mini':'.details-list .event-row-card');
+      assert.equal(await rows.filter({hasText:'冠军联赛'}).count(),1);
+      assert.doesNotMatch((await rows.allTextContents()).join(''),/第二组|胜者组/);
+    }
     await page.evaluate(()=>{state.nav='schedule';state.statuses=new Set(['upcoming','live','ended']);render();});
+    assert.deepEqual(await page.locator('.schedule-summary h2').allTextContents(),['冠军联赛','大师赛','德国大师赛']);
+    assert.match(await page.locator('.schedule-control').innerText(),/进行中 0 · 未开始 3/);
+    await page.locator('.event-row-main').first().click();
+    const picker=page.locator('.inline-bracket [data-league-stage]');
+    assert.equal(await picker.locator('option').count(),7);
+    await picker.selectOption('2027-league-winners');
+    assert.equal(await page.locator('.inline-bracket').getAttribute('data-inline-event-id'),'2027-league-winners');
+    await page.locator('.event-row-main').first().click();
     const favorite=page.locator('[data-save]').first();
     const id=await favorite.getAttribute('data-save');
     await favorite.click();
     assert(await page.evaluate(id=>state.favorites.has(id),id));
+    assert.equal(await page.evaluate(()=>state.favorites.size),7);
+    assert.equal(await page.locator('[data-nav="favorites"]>span').textContent(),'1');
     await page.locator(`[data-save="${id}"]`).first().click();
     assert(!await page.evaluate(id=>state.favorites.has(id),id));
+    assert.equal(await page.evaluate(()=>state.favorites.size),0);
     assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
     if(process.env.SNOOKER_QA_EVIDENCE) await page.screenshot({path:path.join(process.env.SNOOKER_QA_EVIDENCE,`snooker-all-dedicated-${width}.png`)});
     assert.deepEqual(errors,[]);

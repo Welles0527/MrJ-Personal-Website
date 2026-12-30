@@ -96,20 +96,15 @@
 
   const style = document.createElement('style');
   style.textContent = `.record-podium{display:grid;grid-template-areas:"runner champion third";grid-template-columns:1fr 1.12fr 1fr;align-items:end;gap:10px;margin-bottom:12px}.record-podium-card{position:relative;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--card)}.record-podium-card.runner-up{grid-area:runner}.record-podium-card.champion{grid-area:champion;border-color:var(--purple)}.record-podium-card.third{grid-area:third}.record-podium-image{position:relative;height:220px;overflow:hidden;background:var(--card)}.record-podium-card.champion .record-podium-image{height:270px}.record-podium-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}.record-podium-rank{position:absolute;top:8px;left:16px;font-size:80px;font-weight:900;line-height:1;color:var(--purple);opacity:.72;pointer-events:none}.record-podium-score{position:absolute;right:12px;bottom:12px;padding:4px 9px;border-radius:6px;background:var(--purple);color:var(--bg);font-size:23px;font-weight:900;line-height:1.1}.record-podium-score small{font-size:11px;margin-left:3px}.record-podium-name{min-height:68px;padding:12px 14px;background:var(--bg);font-size:16px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.record-podium-name small{display:block;margin-top:4px;color:var(--muted);font-size:12px;font-weight:400}@media(max-width:680px){.record-podium{grid-template-areas:"champion champion" "runner third";grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.record-podium-card.champion .record-podium-image{height:230px}.record-podium-image{height:150px}.record-podium-rank{font-size:58px;left:10px}.record-podium-score{right:8px;bottom:8px;font-size:18px}.record-podium-name{min-height:64px;padding:10px;font-size:14px}.record-podium-name small{font-size:11px}}
-    .honour-controls,.honour-heading,.record-source,.honour-card>span{display:flex;align-items:center;gap:10px}
+    .honour-controls,.honour-heading,.record-source,.honour-card{display:flex;align-items:center;gap:10px}
     .honour-controls{flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
     .honour-controls button{width:36px;height:36px;display:grid;place-items:center;font:24px/1 sans-serif;border:1px solid var(--border);border-radius:9px;color:var(--text);background:var(--card)}
-    .honour-tabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px 0 28px}
-    .honour-card{min-width:0;text-align:left;color:var(--text);background:var(--card);padding:15px;border:1px solid var(--border);border-radius:12px;display:grid;gap:6px;font:inherit}
-    .honour-card>span{gap:7px;font-size:14px;font-weight:600;color:var(--muted)}
+    .honour-tabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0 20px}
+    .honour-card{min-width:0;justify-content:center;gap:7px;color:var(--text);background:var(--card);padding:10px 8px;border:1px solid var(--border);border-radius:9px;font:inherit;font-size:16px;font-weight:700;line-height:1.4}
     .honour-card svg{width:17px;height:17px;flex:none;color:var(--purple)}
-    .honour-card b{font-size:27px;line-height:1.14;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .honour-card small,.record-count small{font-size:12px;color:var(--muted);font-weight:500}
-    .honour-summary{display:flex;align-items:center;justify-content:space-between;gap:3px}
-    .honour-summary em{font-size:10px;font-style:normal;border-bottom:1px dashed currentColor;white-space:nowrap}
-    .honour-card b small,.record-count small{margin-left:3px}
+    .record-count small{margin-left:3px;font-size:12px;color:var(--muted);font-weight:500}
     .honour-card[aria-selected=true]{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 10%,var(--cell));box-shadow:inset 0 0 0 1px var(--purple)}
-    .honour-card[aria-selected=true] b,.honour-card[aria-selected=true]>span,.honour-controls button:hover{color:var(--purple)}
+    .honour-card[aria-selected=true],.honour-controls button:hover{color:var(--purple)}
     .honour-card:hover,.honour-controls button:hover{border-color:var(--purple)}
     .honour-card:focus-visible,.honour-controls button:focus-visible{outline:2px solid var(--purple);outline-offset:-4px}
     .record-panel{max-width:1200px;margin-inline:auto}
@@ -137,7 +132,7 @@
     .record-speed strong{font-size:clamp(40px,7vw,86px);color:var(--purple);line-height:1}.record-speed small{font-size:.4em;margin:0 .3em}
     .record-speed img{z-index:-1;position:absolute;right:3%;bottom:0;height:98%;width:45%;object-fit:contain;object-position:bottom}
     .record-speed h3{font-size:clamp(18px,2.3vw,30px);margin:30px 0 0}.record-speed p{color:var(--muted);font-size:15px;line-height:1.6;margin:4px 0 0}.record-speed p+p{margin-top:18px}
-    @media(max-width:1250px){.honour-card{padding:12px 10px}.honour-card>span{font-size:13px;gap:4px}.honour-card svg{width:15px}.honour-card b{font-size:23px}}
+    @media(max-width:1250px){.honour-card{padding:8px 6px;font-size:14px;gap:4px}.honour-card svg{width:15px;height:15px}}
     @media(max-width:1100px){
       .honour-tabs{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 20px)/3);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:6px}
       .honour-card{scroll-snap-align:start}.record-row{padding:8px 12px;gap:10px}
@@ -145,8 +140,8 @@
     @media(min-width:681px) and (max-width:780px){.honour-tabs{grid-auto-columns:calc((100% - 10px)/2)}}
     @media(max-width:680px){
       .honour-controls{gap:7px;font-size:12px}.honour-controls button{width:32px;height:32px}
-      .honour-tabs{grid-auto-columns:calc((100% - 8px)/2);gap:8px;margin:15px 0 12px}
-      .honour-card{gap:4px;padding:10px}.honour-card>span{font-size:12px}.honour-card b{font-size:22px}.honour-card small{font-size:11px}.honour-summary em{font-size:10px}
+      .honour-tabs{grid-auto-columns:max(160px,calc((100% - 8px)/2));gap:8px;margin:15px 0 12px}
+      .honour-card{min-height:44px}
       .honour-heading h2{font-size:20px}.record-intro{font-size:13px}.record-source{font-size:11px;gap:4px 10px;margin-bottom:12px}
       .record-row{grid-template-columns:22px 38px minmax(0,1fr) auto;gap:3px 8px;padding:9px 8px;min-height:60px}
       .record-rank{font-size:17px;grid-row:1/3}.record-face{grid-row:1/3;height:38px}.record-name{font-size:13px;grid-column:3;grid-row:1/3}.record-name small{font-size:10px}
@@ -155,7 +150,7 @@
       .record-count{grid-column:4;grid-row:1/3;font-size:18px}.record-detail+.record-count{grid-row:1;font-size:16px}
       .record-count small{font-size:10px}.record-speed{padding:21px 14px}.record-speed img{right:-6%;width:55%}.record-speed p{font-size:12px}
     }
-    @media(max-width:359px){.honour-card>span svg{display:none}.honour-card{padding:9px 6px}.honour-card b{font-size:20px}.honour-card small{font-size:10px}.honour-summary em{font-size:9px}}`;
+    @media(max-width:359px){.honour-card svg{display:none}.honour-tabs{grid-auto-columns:max(140px,calc((100% - 8px)/2))}}`;
   document.head.append(style);
 
   let selected = 0;
@@ -255,20 +250,14 @@
   }
 
   function drawRecords(main) {
-    const all = books.map(currentBook), book = all[selected];
-    const tabs = all.map((item, i) => {
-      const first = item.rows[0];
-      const value = item.id === 'crown' ? item.rows.length + '<small>人</small>' : score(item, first);
-      const badge = item.source === independent ? '<em>非官方</em>' : '';
-      return `<button class="honour-card" type="button" role="tab" id="honour-${item.id}" aria-controls="honour-board"
-          aria-selected="${i === selected}" tabindex="${i === selected ? 0 : -1}" data-book="${i}">
-          <span>${icon(item.icon)}${item.title}</span><b>${value}</b>
-          <small class="honour-summary">${escape(localName(first[0]))}${item.id === 'crown' ? ' · ' + first[1] + ' 冠' : ''}${badge}</small></button>`;
-    }).join('');
+    const book = currentBook(books[selected]);
+    const tabs = books.map((item, i) => `<button class="honour-card" type="button" role="tab" id="honour-${item.id}" aria-controls="honour-board"
+        aria-selected="${i === selected}" tabindex="${i === selected ? 0 : -1}" data-book="${i}">
+        ${icon(item.icon)}${item.title}</button>`).join('');
     const links = book.links.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`).join(' ');
     const offset = main.querySelector('.honour-tabs')?.scrollLeft || 0;
     main.innerHTML = `<div class="title-row"><div><p class="eyebrow">WORLD SNOOKER CALENDAR</p><h1>荣誉纪录</h1></div>
-      <div class="honour-controls"><button type="button" data-step="-1" aria-label="上一项">‹</button><span>${selected + 1} / ${all.length}</span><button type="button" data-step="1" aria-label="下一项">›</button></div></div>
+      <div class="honour-controls"><button type="button" data-step="-1" aria-label="上一项">‹</button><span>${selected + 1} / ${books.length}</span><button type="button" data-step="1" aria-label="下一项">›</button></div></div>
       <div class="honour-tabs" role="tablist" aria-label="荣誉榜单">${tabs}</div>
       <section class="record-panel" role="tabpanel" id="honour-board" aria-labelledby="honour-${book.id}">
         <div class="honour-heading"><h2>${book.title}</h2><span class="honour-label ${book.source === independent ? 'unofficial' : ''}">${book.source}</span></div>

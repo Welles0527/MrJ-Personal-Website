@@ -33,7 +33,26 @@
     });
     const cueIndex = read(cueIndexKey, {});
     const cueIds = read('cue-favorites', []);
-    if (Array.isArray(cueIds)) cueIds.forEach(id => result.push({ ...(cueIndex[id] || {name:'已收藏的斯诺克赛事（打开日历加载详情）'}), id, category:'斯诺克', sourceKey:'cue-favorites' }));
+    const leagues = new Map();
+    for (const id of Array.isArray(cueIds) ? cueIds : []) {
+      const event = cueIndex[id] || window.CUE_TOURNAMENTS?.find(e => e.id === id);
+      const item = { ...(event || {name:'已收藏的斯诺克赛事（打开日历加载详情）'}), id, category:'斯诺克', sourceKey:'cue-favorites' };
+      if (!item.name?.startsWith('冠军联赛 · ') || !item.start) { result.push(item); continue; }
+      // The invitational opens in December and concludes in January.
+      const season = Number(item.start.slice(0,4)) + Number(item.start.slice(5,7) === '12');
+      if (!leagues.has(season)) leagues.set(season, []);
+      leagues.get(season).push(item);
+    }
+    for (const stages of leagues.values()) {
+      stages.sort((a,b) => a.start.localeCompare(b.start));
+      const periods = [];
+      for (const stage of stages) {
+        const last = periods.at(-1);
+        if (last && Date.parse(stage.start) === Date.parse(last.end) + 86400000) last.end = stage.end;
+        else periods.push({ start:stage.start, end:stage.end });
+      }
+      result.push({ ...stages[0], name:'冠军联赛', ids:stages.map(stage => stage.id), periods });
+    }
     Object.entries(read('cue-match-favorites', {})).forEach(([id, match]) => {
       if (match && match.eventId) result.push({ id, name:`${match.home} vs ${match.away}`, note:match.eventName, category:'斯诺克', start:match.date, time:match.clock, sourceKey:'cue-match-favorites' });
     });
@@ -44,6 +63,7 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(item.start || '')) return '赛程待确认';
     const now = Date.now();
     const date = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
+    if (item.periods) item = item.periods.find(period => period.end >= date) || item.periods.at(-1);
     if (!/^\d{2}:\d{2}$/.test(item.time || '')) {
       if (item.category === '足球') return item.start < date ? '赛果待更新' : '开赛时间待定';
       if ((item.end || item.start) < date) return '已结束';
@@ -57,6 +77,10 @@
     const seconds = Math.floor(remaining/1000);
     return `距开赛 ${Math.floor(seconds/86400)}天 ${Math.floor(seconds/3600)%24}小时 ${Math.floor(seconds/60)%60}分 ${seconds%60}秒`;
   }
+  function dateLabel(e) {
+    if (e.periods) return e.periods.map(period => `<span style="display:inline-block">${dateLabel(period)}</span>`).join('、<wbr>');
+    return escape(e.start || '日期待定') + (e.time ? ' '+escape(e.time) : '') + (e.end && e.end !== e.start ? ' — '+escape(e.end) : '');
+  }
   function mount() {
     document.getElementById('sports-favorites')?.remove();
     if (state.page !== 'sports') return;
@@ -64,13 +88,13 @@
     const section = document.createElement('section');
     section.id = 'sports-favorites'; section.className = 'sports-favorites';
     section.setAttribute('aria-label','收藏赛事');
-    section.innerHTML = `<h2>收藏赛事 <small>${list.length}</small></h2><p class="sports-favorites-note">关注的比赛集中在这里 · 北京时间 · 斯诺克收藏登录后可跨设备同步，足球收藏保存在本机</p><div class="sports-favorites-list">${list.map((e,index) => `<article class="sports-favorite-card"><div class="sports-favorite-meta">${escape(e.category || '赛事')}${e.note?' · '+escape(e.note):''}</div><h3>${escape(e.name)}</h3><div class="sports-favorite-meta">${escape(e.start || '日期待定')}${e.time?' '+escape(e.time):''}${e.end && e.end!==e.start?' — '+escape(e.end):''}</div><div class="sports-favorite-countdown" data-countdown="${index}">${escape(countdown(e))}</div><div class="sports-favorite-actions">${e.sourceKey.startsWith('cue-')?'<a href="../snooker-calendar/index.html?theme=neon&view=year">查看斯诺克日历 ↗</a>':`<button type="button" data-saved-open="${index}">查看比赛</button>`}<button type="button" data-saved-remove="${index}">取消收藏</button></div></article>`).join('')}</div>${list.length?'':'<p class="sports-favorites-note">还没有收藏赛事。打开足球比赛详情点击“收藏比赛”，或在斯诺克日历中收藏赛事和单场比赛。</p>'}`;
+    section.innerHTML = `<h2>收藏赛事 <small>${list.length}</small></h2><p class="sports-favorites-note">关注的比赛集中在这里 · 北京时间 · 斯诺克收藏登录后可跨设备同步，足球收藏保存在本机</p><div class="sports-favorites-list">${list.map((e,index) => `<article class="sports-favorite-card"><div class="sports-favorite-meta">${escape(e.category || '赛事')}${e.note?' · '+escape(e.note):''}</div><h3>${escape(e.name)}</h3><div class="sports-favorite-meta">${dateLabel(e)}</div><div class="sports-favorite-countdown" data-countdown="${index}">${escape(countdown(e))}</div><div class="sports-favorite-actions">${e.sourceKey.startsWith('cue-')?'<a href="../snooker-calendar/index.html?theme=neon&view=year">查看斯诺克日历 ↗</a>':`<button type="button" data-saved-open="${index}">查看比赛</button>`}<button type="button" data-saved-remove="${index}">取消收藏</button></div></article>`).join('')}</div>${list.length?'':'<p class="sports-favorites-note">还没有收藏赛事。打开足球比赛详情点击“收藏比赛”，或在斯诺克日历中收藏赛事和单场比赛。</p>'}`;
     const main = document.querySelector('main');
     main?.insertBefore(section, main.querySelector('.bottom-note'));
     section.querySelectorAll('[data-saved-open]').forEach(button => button.onclick=()=>showDetail(list[button.dataset.savedOpen].id));
     section.querySelectorAll('[data-saved-remove]').forEach(button => button.onclick=()=>{
       const item=list[button.dataset.savedRemove], saved=read(item.sourceKey,item.sourceKey==='cue-favorites'?[]:{});
-      if (Array.isArray(saved)) { if (!write(item.sourceKey,saved.filter(id=>id!==item.id))) return alert('无法保存收藏，请检查浏览器存储设置。'); }
+      if (Array.isArray(saved)) { if (!write(item.sourceKey,saved.filter(id=>!(item.ids || [item.id]).includes(id)))) return alert('无法保存收藏，请检查浏览器存储设置。'); }
       else { delete saved[item.id]; if (!write(item.sourceKey,saved)) return alert('无法保存收藏，请检查浏览器存储设置。'); }
       window.dispatchEvent(new Event('snooker-favorites-local-change'));
       mount();

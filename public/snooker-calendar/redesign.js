@@ -27,6 +27,7 @@
     .schedule-summary h2{min-width:0;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:19px;line-height:1.45}
     .redesign-panel .schedule-summary .badge{display:none}
     .schedule-summary .event-range{flex:none;white-space:nowrap;font-size:12px;color:var(--muted)}
+    .schedule-summary .event-range:has(span){display:grid;line-height:1.5}
     .schedule-summary .save{position:static;order:4;flex:none;width:25px;height:32px;padding:3px}
     .schedule-summary .redesign-detail-button,.schedule-date-picker>summary,.schedule-search{display:flex;align-items:center;justify-content:center;min-height:36px;gap:6px;white-space:nowrap;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
     .schedule-summary .redesign-detail-button{order:3;color:var(--selection)}
@@ -269,7 +270,7 @@
     return tournament ? eventInYear(tournament) : record?.date?.startsWith(state.year + '-');
   }
   function favoriteCount() {
-    return Object.values(matchFavorites).filter(matchInYear).length + events.filter(event => eventInYear(event) && state.favorites.has(event.id)).length;
+    return Object.values(matchFavorites).filter(matchInYear).length + eventCount(events.filter(event => eventInYear(event) && state.favorites.has(event.id)));
   }
   function renderMatchFavorites() {
     const main = document.querySelector('main');
@@ -437,7 +438,7 @@
     roster.setAttribute('aria-label', '本赛事参赛球员');
     const entrants = window.CUE_GET_EVENT_PLAYERS?.(panel.dataset.inlineEventId) || [];
     const rosterKey = name => name.replace(/[’‘]/g, "'").replace(/^Mark J Williams$/, 'Mark Williams').toLowerCase();
-    const top16 = new Map(rankingYears[2026].players.map((name, index) => [rosterKey(name), index + 1]));
+    const top16 = new Map(latestRankingPlayers().map((name, index) => [rosterKey(name), index + 1]));
     roster.innerHTML = entrants.length ? `<div class="roster-layout-switch" role="group" aria-label="参赛球员布局"><button type="button" data-roster-layout="country">中国 vs 国外</button><button type="button" data-roster-layout="ranking">世界排名</button></div><div class="roster-columns"><section class="roster-column" aria-label="左侧球员"><h3></h3><div class="roster-grid"></div></section><section class="roster-column" aria-label="右侧球员"><h3></h3><div class="roster-grid"></div></section></div>${entrants.map((player, index) => `<figure class="roster-player${player.eliminated ? ' is-eliminated' : ''}" data-roster-order="${index}" data-roster-china="${['CN', 'HK'].includes(player.countryCode)}" data-roster-rank="${top16.get(rosterKey(player.en)) || ''}"><img src="${escape(player.photo)}" alt="${escape(player.name)}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${escape(player.name)}<small>${player.eliminated ? '已淘汰' : '未淘汰'}</small></figcaption></figure>`).join('')}` : '<p>官方暂未公布可同步的参赛名单。</p>';
     roster.addEventListener('error', event => {
       const image = event.target;
@@ -487,6 +488,7 @@
         cards.filter(pair => pair.card.dataset.eventStatus !== 'upcoming').forEach(pair => appendPair(list, pair));
         if (upcoming.length) {
           const folded = document.createElement('details'); folded.className = 'results-upcoming';
+          folded.open = upcoming.some(pair => pair.bracket);
           const summary = document.createElement('summary'); summary.textContent = '未开始的赛事 · '+upcoming.length+' 场';
           folded.append(summary); upcoming.forEach(pair => appendPair(folded, pair)); list.append(folded);
         }
@@ -496,28 +498,30 @@
     if (state.nav !== 'schedule') return;
     document.querySelector('main > .pending-events')?.remove();
     document.querySelectorAll('.details-list>.event-row-card').forEach(card => {
-      const event = events.find(event => event.id === card.querySelector('[data-inline-event]')?.dataset.inlineEvent);
-      if (!event) return;
+      const source = events.find(event => event.id === card.querySelector('[data-inline-event]')?.dataset.inlineEvent);
+      if (!source) return;
+      const event = tournamentRow(source);
       card.classList.add('schedule-summary');
       const button = card.querySelector('.event-row-main');
       button.title = `${event.name} · ${fullDate(event)} · ${event.city}`;
-      button.innerHTML = `${icon('trophy')}<h2>${escape(event.name)}</h2><span class="event-range">${escape(fullDate(event))}</span>`;
+      const dates = event.periods?.length > 1 ? event.periods.map(period => `<span>${escape(fullDate(period))}</span>`).join('') : escape(fullDate(event));
+      button.innerHTML = `${icon('trophy')}<h2>${escape(event.name)}</h2><span class="event-range">${dates}</span>`;
       const detail = document.createElement('button');
       detail.type = 'button';
       detail.className = 'redesign-detail-button';
       detail.textContent = '详情';
       detail.setAttribute('aria-label', `${event.name}赛事详情`);
-      detail.onclick = () => showDetail(event.id);
+      detail.onclick = () => showDetail(panel?.dataset.leagueId === event.id ? panel.dataset.inlineEventId : event.id);
       card.dataset.eventStatus = status(event);
       if (card.dataset.eventStatus !== 'live') {
         const badge = document.createElement('span');
         badge.className = 'badge upcoming';
-        badge.textContent = '未开始';
+        badge.textContent = event.paused ? '待续' : '未开始';
         button.append(badge);
       }
       card.append(detail);
       const panel = card.nextElementSibling;
-      if (!panel?.classList.contains('redesign-panel') || panel.dataset.inlineEventId !== event.id) return;
+      if (!panel?.classList.contains('redesign-panel') || (panel.dataset.leagueId || panel.dataset.inlineEventId) !== event.id) return;
       const calendar = panel.querySelector('.match-date-calendar');
       if (calendar?.children.length) {
         const picker = document.createElement('details');

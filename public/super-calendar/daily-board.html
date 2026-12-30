@@ -681,7 +681,7 @@ function openBoardAppearance(theme, sample = false) {
   location.assign(url.href);
 }
 </script>
-<meta name="calendar-version" content="1802e589901e5bb2d0866136"><script src="../snooker-calendar/score-cache.js?v=ed011a42d1009432"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script><script src="./codex-sync.js"></script></head>
+<meta name="calendar-version" content="9b0d839612291ed21c865bff"><script src="../snooker-calendar/score-cache.js?v=ed011a42d1009432"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script><script src="./codex-sync.js"></script></head>
 <body class="daily-board-page"><div id="app"></div><dialog id="detail" aria-label="查看详情"></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1604,7 +1604,8 @@ function linkCalendarPages(root) {
   function cueAgenda(date) {
     const schedule = window.CUE_TOURNAMENTS;
     if (!Array.isArray(schedule)) return null;
-    const tournaments = [...schedule].sort((a, b) => a.start.localeCompare(b.start));
+    const tournaments = schedule.map(event => event.name.startsWith('冠军联赛 · ') ? { ...event, name:'冠军联赛' } : event)
+      .sort((a, b) => a.start.localeCompare(b.start));
     const favoriteEvents = new Set();
     const favoriteMatches = [];
     try {

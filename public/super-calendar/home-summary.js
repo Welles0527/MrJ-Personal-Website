@@ -63,13 +63,14 @@
     if (category === '足球') return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8.4 9.4 13.3 7.8 16.4 12 13.3 16.1 8.5 14.6ZM8.4 9.4 5.7 7.4 6.3 3.2M5.7 7.4 1.9 9.3M13.3 7.8 14.4 4 11.5 1.5M14.4 4 18.1 3.6M16.4 12H20l1.8-3.7M20 12l1.8 3.7M13.3 16.1 14.4 19.5 18.4 20.1M14.4 19.5l-2.9 3M8.5 14.6 5.7 16.8 6.6 21M5.7 16.8 2.4 15.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     return icon(calendars[calendar].icon);
   }
-  const annualName = e => e.matchup || e.name;
+  const summaryName = e => e.category === '斯诺克' && e.name.startsWith('冠军联赛 · ') ? '冠军联赛' : e.name;
+  const annualName = e => e.matchup || summaryName(e);
   function item(e) {
     const colors = e.anniversary ? itemThemes.anniversary : itemThemes[e.category] || itemThemes[e.calendar];
     const backgroundLayer = colors.background.startsWith('linear-gradient') ? colors.background : 'linear-gradient('+colors.background+','+colors.background+')';
     const attribute = e.lifeDate ? 'data-summary-life-date="'+esc(e.lifeDate)+'"' : e.eventId ? 'data-event="'+esc(e.eventId)+'"' : e.planId ? 'data-personal-plan="'+esc(e.planId)+'"' : e.target ? 'data-summary-target="'+esc(e.target)+'"' : '';
     const tag = attribute ? 'button' : 'div';
-    return `<${tag} class="summary-event" ${attribute} style="--event-color:${colors.accent};--summary-event-bg:${colors.background};--summary-event-layer:${backgroundLayer};--summary-event-ink:${colors.text}" title="${esc(e.name)}">${summaryIcon(e.iconKey || e.category,e.calendar)}<span>${esc(e.name)}</span></${tag}>`;
+    return `<${tag} class="summary-event" ${attribute} style="--event-color:${colors.accent};--summary-event-bg:${colors.background};--summary-event-layer:${backgroundLayer};--summary-event-ink:${colors.text}" title="${esc(summaryName(e))}">${summaryIcon(e.iconKey || e.category,e.calendar)}<span>${esc(summaryName(e))}</span></${tag}>`;
   }
   function weather(date) {
     if (!['全部','travel'].includes(state.category)) return '';
@@ -245,7 +246,10 @@
   };
   const tournamentScript = document.createElement('script');
   tournamentScript.src = new URL('../snooker-calendar/tournaments.js?v=20261230-calendar-2027', document.currentScript.src).href;
-  tournamentScript.onload = refresh;
+  tournamentScript.onload = () => {
+    refresh();
+    if (state.page === 'sports') render();
+  };
   tournamentScript.onerror = refresh;
   document.head.append(tournamentScript);
   window.addEventListener('investment-calendar-update', refresh);

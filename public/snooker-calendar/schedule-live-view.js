@@ -116,14 +116,7 @@
     .trim()
     .toLowerCase();
 
-  const seedRanks = new Map();
-  (rankingYears[2026]?.players || []).slice(0, 16).forEach((name, index) => {
-    seedRanks.set(normalizeName(name), index + 1);
-    const meta = playerMeta[name];
-    if (meta?.[0]) seedRanks.set(normalizeName(meta[0]), index + 1);
-  });
-
-  const seedRank = name => {
+  const seedRank = (name, seedRanks) => {
     const normalized = normalizeName(name);
     if (!normalized || /待赛|待定|to be decided|winner of match|qualifier/i.test(normalized)) return null;
     if (seedRanks.has(normalized)) return seedRanks.get(normalized);
@@ -134,13 +127,7 @@
     return null;
   };
 
-  const rankedPlayers = (rankingYears[2026]?.players || []).slice(0, 16).map((name, index) => ({
-    name,
-    rank: index + 1,
-    chineseName: playerMeta[name]?.[0] || name,
-    country: playerMeta[name]?.[2] || '',
-  }));
-  const playerFilters = selectedPlayer => {
+  const playerFilters = (selectedPlayer, rankedPlayers) => {
     const picker = document.createElement('details');
     picker.className = 'match-player-filters';
     picker.setAttribute('role', 'group');
@@ -207,8 +194,16 @@
     return Number(match[1]) > Number(match[2]) ? 0 : 1;
   };
 
-  const decorateBracket = (html, event) => {
+  const decorateBracket = (html, event, tournament) => {
     const eventId = event.id;
+    const seedRanks = new Map();
+    const rankedPlayers = latestRankingPlayers().map((name, index) => {
+      const rank = index + 1;
+      const chineseName = playerMeta[name]?.[0] || window.CUE_PLAYER_NAME?.(name) || name;
+      seedRanks.set(normalizeName(name), rank);
+      seedRanks.set(normalizeName(chineseName), rank);
+      return { name, rank, chineseName, country: playerMeta[name]?.[2] || '' };
+    });
     const template = document.createElement('template');
     template.innerHTML = html;
     template.content.querySelectorAll('.bracket-player > span').forEach(node => {
@@ -266,7 +261,7 @@
       }
       players.forEach((playerNode, index) => {
         const name = playerNode.textContent.trim();
-        const rank = seedRank(name);
+        const rank = seedRank(name, seedRanks);
         playerNode.classList.add('bracket-player');
         if (winner === index) {
           playerNode.classList.add('bracket-winner');
@@ -286,6 +281,14 @@
     });
     const content = template.content.querySelector('.knockout-chart,.inline-bracket-rounds');
     const panel = template.content.querySelector('.inline-bracket');
+    if (panel && tournament.stages) {
+      // The controls operate on a real stage. The outer card still toggles the whole tournament.
+      panel.dataset.inlineEventId = eventId;
+      panel.dataset.leagueId = tournament.id;
+      const close = panel.querySelector('[data-inline-close]');
+      if (close) close.dataset.inlineClose = tournament.id;
+      panel.insertAdjacentHTML('afterbegin', stagePicker(tournament.stages, eventId));
+    }
     const allMatches = panel ? [...panel.querySelectorAll('.knockout-match,.match-fixture')] : [];
     if (content && allMatches.some(match => match.dataset.matchFilterStatus)) {
       const selected = state.matchFilterByEvent[eventId] || 'all';
@@ -345,7 +348,7 @@
       search.placeholder = '输入球员中文名或英文名';
       search.setAttribute('aria-label', '搜索球员比赛安排');
       searchFilters.append(search);
-      const rankedPlayerFilters = playerFilters(selectedPlayer);
+      const rankedPlayerFilters = playerFilters(selectedPlayer, rankedPlayers);
       const controls = document.createElement('div');
       controls.className = 'match-controls-row';
       const bar = document.createElement('div');
@@ -367,7 +370,12 @@
     return template.innerHTML;
   };
 
-  inlineBracket = event => decorateBracket(baseInlineBracket(event), event);
+  inlineBracket = tournament => {
+    const stages = tournament.stages;
+    const event = stages?.find(stage => stage.id === (state.leagueStage || state.expandedEvent)) ||
+      stages?.find(stage => stage.id === tournament.id) || tournament;
+    return decorateBracket(baseInlineBracket(event), event, tournament);
+  };
 
   card = event => {
     if (state.nav !== 'schedule' || status(event) !== 'live') return baseCard(event);
@@ -379,7 +387,7 @@
   };
 
   const scheduleControl = () => {
-    const monthlyEvents = filtered();
+    const monthlyEvents = tournamentRows(filtered());
     const live = monthlyEvents.filter(event => status(event) === 'live').length;
     return `<div class="schedule-control" role="region" aria-label="赛程显示范围">
       ${yearSelect()}<select class="cue-month-select" data-schedule-month aria-label="赛程月份">${cnMonths.map((name,month) => `<option value="${month}"${month === state.month ? ' selected' : ''}>${name}</option>`).join('')}</select>
@@ -426,6 +434,7 @@
       state.scheduleShowUpcoming = true;
       state.scheduleCollapsedEvents.clear();
       state.expandedEvent = null;
+      state.leagueStage = null;
       document.body.classList.remove('menu-open');
       render();
       return;
@@ -538,6 +547,7 @@
         event.preventDefault();
         event.stopImmediatePropagation();
         const id = close?.dataset.inlineClose || open?.dataset.inlineEvent;
+        state.leagueStage = null;
         const selected = events.find(item => item.id === id);
         if (selected && status(selected) === 'live') {
           if (state.scheduleCollapsedEvents.has(id)) state.scheduleCollapsedEvents.delete(id);

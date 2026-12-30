@@ -37,12 +37,23 @@
   }
   function applyRankings(data) {
     if (!data?.rankings?.players?.length) return;
-    if (rankingSnapshot && data.rankings.fetchedAt < rankingSnapshot.fetchedAt) return;
-    rankingSnapshot = data.rankings;
+    const fetchedAt = Date.parse(data.rankings.fetchedAt);
+    if (!Number.isFinite(fetchedAt) || (rankingSnapshot && fetchedAt < Date.parse(rankingSnapshot.fetchedAt))) return;
+    const players = [...data.rankings.players].sort((a, b) => a.rank - b.rank).slice(0, 16);
+    if (players.length !== 16 || players.some((row, i) => row.rank !== i + 1 || !row.name || !Number.isFinite(row.amount))) {
+      rankingFailed = true;
+      return;
+    }
+    rankingSnapshot = { ...data.rankings, players };
     rankingFailed = Boolean(data.failures?.rankings);
     const canonical = name => Object.keys(playerMeta).find(key => key.replace(/[’]/g, "'") === name.replace(/[’]/g, "'")) ||
       (name === 'Mark J Williams' ? 'Mark Williams' : name);
-    rankingYears[2026] = { label: '最新排名', players: rankingSnapshot.players.map(row => canonical(row.name)),
+    const ranked = players.map(row => canonical(row.name));
+    for (const name of ranked) {
+      const code = assets[name]?.[0];
+      if (!playerMeta[name] && countries[code]) playerMeta[name] = [player(name), '', countries[code], code];
+    }
+    rankingYears[2026] = { label: '最新排名', players: ranked,
       prizes: rankingSnapshot.players.map(row => '£' + row.amount.toLocaleString('en-GB')) };
   }
   const originalPlayersView = playersView;
@@ -269,6 +280,7 @@
   applyOfficialPlayerPhotos();
   const countries = { CN: '中国', GB: '英格兰', NI: '北爱尔兰', SC: '苏格兰',
     WA: '威尔士', AU: '澳大利亚', BE: '比利时', HK: '中国香港', IR: '伊朗', TH: '泰国' };
+  applyRankings(snapshot);
   const dateParts = value => {
     const parts = Object.fromEntries(new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai',
       month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
@@ -276,7 +288,7 @@
     return { clock: `${parts.hour}:${parts.minute}`, date: `${parts.month}月${parts.day}日 ${parts.weekday}` };
   };
   const isPlaceholder = name => /^(Wildcard|Qualifier|Winner of Match|To be decided)/i.test(name) ||
-    /^Winner Semi (One|Two)$/i.test(name);
+    /^(?:Winner Semi (One|Two)|Group (Winner|Runner Up|Third Place|Fourth Place))$/i.test(name);
   const completedEliminationLoser = (eventId, match) => {
     if (match.status !== 'ended' || match.homeScore == null || match.awayScore == null) return;
     const round = match.round || '';
@@ -645,6 +657,7 @@
     state.statuses = new Set(['live', 'ended']);
     state.types.add(tournament.type);
     state.regions.add(tournament.region);
+    state.leagueStage = null;
     state.expandedEvent = id;
     render();
     document.querySelector(`[data-inline-event="${id}"]`)?.scrollIntoView({ block: 'start' });
@@ -652,7 +665,7 @@
   const previousWinner = winnerField;
   winnerField = (event, eventStatus) => {
     const winner = snapshot?.events?.[event.id]?.winner;
-    if (!winner || event.champion) return previousWinner(event, eventStatus);
+    if (!winner || event.champion || event.paused) return previousWinner(event, eventStatus);
     const photo = playerPhotos[winner] || playerPhotos[winner.replace(/'/g, '’')];
     if (photo) return previousWinner({ ...event, champion: { name: player(winner), en: winner,
       photo, credit: 'WST 官方赛事结果' } }, eventStatus);
@@ -710,7 +723,7 @@
   render = () => {
     previousRender();
     queueMicrotask(auditDraws);
-    if (state.nav === 'rankings' && state.rankingYear === 2026) {
+    if ((state.nav === 'rankings' && state.rankingYear === 2026) || state.nav === 'players') {
       const badge = document.querySelector('.snapshot');
       const delayed = rankingFailed || !rankingSnapshot || Date.now() - Date.parse(rankingSnapshot.fetchedAt) > 60 * 60 * 1000;
       if (badge) {
@@ -741,7 +754,7 @@
   style.textContent = '.dialog-progress-link{flex:none;margin:12px 0 0;color:var(--selection);font-size:14px;white-space:nowrap}.live-score-rounds{max-height:none;overflow:visible;align-items:start}.match-entrant .match-name>small{display:none!important}.match-flag{filter:none!important;opacity:1!important;mix-blend-mode:normal!important;isolation:isolate}.match-flag svg,.match-flag svg *{filter:none!important;opacity:1!important;forced-color-adjust:none}@media(max-width:680px){.live-score-rounds{flex-direction:column}.live-score-rounds .inline-bracket-round{flex:none;min-width:0;width:100%}}';
   document.head.append(style);
   document.addEventListener('error', event => {
-    if (event.target instanceof HTMLImageElement && event.target.closest('.match-portrait') && !event.target.src.endsWith('/player-placeholder.svg')) {
+    if (event.target instanceof HTMLImageElement && event.target.closest('.match-portrait,.profile-choice,.ronnie-main-photo,.rank-avatar') && !event.target.src.endsWith('/player-placeholder.svg')) {
       event.target.src = './player-placeholder.svg';
       event.target.alt = '暂无可用官方照片';
       event.target.title = '暂无可用官方照片';
@@ -801,11 +814,11 @@
     try {
       const cloudData = await window.CUE_LOAD_CLOUD_SCORES?.();
       if (cloudData?.version === 1 && cloudData.events) {
-        applyRankings(cloudData);
         const payload = JSON.stringify(cloudData);
         const oldFailure = readFailed;
         readFailed = false;
         const next = window.CueScoreCache?.merge(cloudData, snapshot) || cloudData;
+        applyRankings(next);
         observeResults(next);
         snapshot = next;
         usingFallback = false;
@@ -834,7 +847,6 @@
       const data = window.CUE_LIVE_SCORES;
       if (ok && data?.version === 1 && data.events) {
         staticLoaded = true;
-        applyRankings(data);
         // The cloud may still serve the older score-only schema. Keep its newer match records.
         if (snapshot?.events) {
           for (const [id, record] of Object.entries(snapshot.events)) {
@@ -842,6 +854,7 @@
           }
         }
         snapshot = window.CueScoreCache?.merge(data, snapshot, window.CueScoreCache.read()) || data;
+        applyRankings(snapshot);
         const payload = JSON.stringify(snapshot);
         if (payload !== lastPayload || oldFailure) {
           lastPayload = payload;
