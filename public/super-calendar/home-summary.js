@@ -21,7 +21,9 @@
     const football = footballMatches.map(e => ({ id:e.id, calendar:'sports', category:'足球', start:e.start, end:e.end,
       matchup:(e.venue === 'A' ? e.opponent+' vs 巴萨' : '巴萨 vs '+e.opponent),
       name:(e.venue === 'A' ? e.opponent+' vs 巴萨' : '巴萨 vs '+e.opponent)+' · '+(Array.isArray(e.score) ? e.score.join('–') : e.dateTentative ? '日期暂定' : e.time || '时间待定'), target:'#sports' }));
-    const plans = planEntries();
+    // Personal sports are already present under Life in the combined view.
+    const plans = state.category === 'health' ? healthActivities() : planEntries();
+    const health = savedHealthEntries().map(e => ({ ...e, eventId:e.id }));
     const anniversaries = lifeAnniversaries.map((a,i) => ({ id:'anniversary:'+i, calendar:'life', start:state.year+'-'+a.date, end:state.year+'-'+a.date, name:a.label, anniversary:true, iconKey:a.icon, lifeDate:state.year+'-'+a.date }));
     const savedAnniversaries = entries.filter(e => e.calendar === 'life' && e.category === '纪念日').map(e => ({ ...e, id:'life:'+e.id, eventId:e.id, anniversary:true, iconKey:'heart' }));
     const current = beijingDay();
@@ -31,7 +33,7 @@
       const date = dateStr(month, 4);
       return { id:'pro-renewal:'+date, calendar:'ai', start:date, end:date, name:'Pro账号充值', iconKey:'pro-renewal' };
     });
-    return [...snookerEntries(), ...football, ...(window.InvestmentCalendar?.summaryEntries() || []), ...plans, ...anniversaries, ...savedAnniversaries, ...probability, ...proRenewals]
+    return [...snookerEntries(), ...football, ...(window.InvestmentCalendar?.summaryEntries() || []), ...plans, ...health, ...anniversaries, ...savedAnniversaries, ...probability, ...proRenewals]
       .filter(e => datePattern.test(e.start) && datePattern.test(e.end))
       .sort((a,b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name, 'zh-CN'));
   }
@@ -41,6 +43,7 @@
     investment: { background:'#efe2cb', text:'#191a18', accent:'#e8a24b' },
     ai: { background:'#fce1ed', text:'#662a46', accent:'#e9a1c1' },
     anniversary: { background:'#fce1ed', text:'#552338', accent:'#c92370' },
+    health: { background:'#e0f2ff', text:'#154565', accent:'#2878b8' },
     life: { background:'#f0e3dd', text:'#191a18', accent:'#f1a5da' }
   };
   function summaryIcon(category, calendar) {
@@ -80,14 +83,15 @@
     return `<section class="month-panel summary-month" aria-label="超级日历月历"><div class="calendar-title"><h2>${monthNames[state.month]} <span>${state.year}</span></h2></div><div class="summary-scroll" tabindex="0" aria-label="左右滑动查看完整月历"><div class="summary-grid">${['周一','周二','周三','周四','周五','周六','周日'].map(w => '<div class="weekday">'+w+'</div>').join('')}${days(state.month).map(d => {
       const date = dateStr(state.month,d), items = d ? all.filter(e => e.start <= date && e.end >= date) : [];
       return `<div class="summary-day ${d ? '' : 'out'} ${d && date === beijingDay() ? 'today' : ''} ${items.some(e => e.anniversary) ? 'has-summary-anniversary' : ''}" data-date="${d ? date : ''}">${d ? `<div class="summary-date"><span class="summary-date-label"><strong>${d}</strong>${zodiacMark(state.month,d)}</span>${weather(date)}</div>${items.map(item).join('')}` : ''}</div>`;
-    }).join('')}</div></div><p class="summary-mobile-hint">左右滑动查看完整周历</p></section>`;
+    }).join('')}</div></div><p class="summary-mobile-hint">左右滑动查看完整周历</p></section>${healthOverview() ? healthHarvest(state.month) : ''}`;
   }
   function annual() {
     const query = state.query;
     state.query = '';
     const all = filtered();
     state.query = query;
-    return `<div class="annual summary-annual">${monthNames.map((name,m) => {
+    const showHealth = healthOverview();
+    return `<div class="annual summary-annual${showHealth ? ' with-health' : ''}">${monthNames.map((name,m) => {
       return `<section class="month-card ${beijingDay().startsWith(state.year+'-'+String(m+1).padStart(2,'0')) ? 'summary-current-month' : ''}"><div class="month-top"><button class="month-title" data-month="${m}"><b>${String(m+1).padStart(2,'0')}</b><span>${name}</span></button><div class="summary-month-zodiac">${zodiacMark(m,1)}${zodiacMark(m,zodiacStartDays[m])}</div></div><div class="mini-grid">${['一','二','三','四','五','六','日'].map(w => '<div class="weekday">'+w+'</div>').join('')}${days(m).map(d => {
         if (!d) return '<div class="mini-day empty" aria-hidden="true"></div>';
         const date = dateStr(m,d), matches = all.filter(e => e.start <= date && e.end >= date);
@@ -102,7 +106,7 @@
         const forecast = groups.size < 3 ? weather(date) : '';
         const label = date+' '+matches.map(annualName).join('；');
         return `<button class="mini-day ${date === beijingDay() ? 'today' : ''} ${matches.some(e => e.anniversary) ? 'has-summary-anniversary' : ''}" data-date="${date}" data-month="${m}" title="${esc(label)}" aria-label="${esc(label)}"><span class="summary-day-number">${d}</span><span class="summary-day-icons">${[...groups.values()].slice(0,3).map(g => `<span class="summary-type-icon" style="color:${g.category === '足球' ? '#004d98' : g.category === '斯诺克' ? 'var(--text)' : g.colors.text}" title="${esc(g.names.join('；'))}" aria-hidden="true">${summaryIcon(g.iconKey || g.category,g.calendar)}</span>`).join('')}${forecast}</span></button>`;
-      }).join('')}</div></section>`;
+      }).join('')}</div>${showHealth ? healthHarvest(m) : ''}</section>`;
     }).join('')}</div>`;
   }
   const style = document.createElement('style');

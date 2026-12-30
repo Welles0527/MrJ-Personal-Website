@@ -495,6 +495,36 @@ body.daily-board-page #mj-account { display:none; }
 </style>
 <style>
 .db-amber-content { display:contents; }
+.db-weather-summary, .db-health-rates, .db-rate { display:flex; align-items:center; flex-wrap:wrap; }
+.db-weather-summary { justify-content:space-between; gap:5px 8px; }
+.weather .db-weather-summary { margin:0 0 12px; }
+.weather .db-weather-summary h2 { margin:0; padding:0; }
+.db-health-rates { gap:5px; font:500 12px/1.4 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+.db-health-rates .db-report-week { font-size:11px; opacity:.8; }
+.db-rate { flex-wrap:nowrap; gap:3px; padding:3px 6px; border-radius:8px; background:#180e1152; color:#ffbf75; }
+.db-rate.covid { color:#92d5ff; }
+.db-rate svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.db-health-rates a { color:inherit; }
+.db-weather-hero, .db-weather-summary, .db-food-content { container-type:inline-size; }
+@container (max-width:340px) {
+  .db-health-rates { gap:3px; font-size:11px; }
+  .db-rate { gap:2px; padding:3px 4px; }
+  .db-rate svg { width:14px; height:14px; }
+}
+.db-frame .db-food { display:block; }
+.frame > .part.food { padding-block-end:15px; }
+.db-food-content { width:100%; }
+.db-grid .db-food-content h2 { display:flex; align-items:baseline; gap:9px; margin:0 0 7px; }
+.db-food-content time { font-size:12px; font-weight:400; opacity:.75; }
+.db-produce { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px 3px; }
+.db-produce span { display:grid; justify-items:center; gap:4px; font-size:clamp(11px,3.5cqi,13px); line-height:1.35; text-align:center; }
+.db-produce img { display:block; width:clamp(39px,12cqi,46px); max-width:100%; aspect-ratio:1; padding:3px; border-radius:50%; background:#faf7ee; object-fit:contain; box-shadow:0 3px 8px #21110e38; }
+@container (max-width:265px) {
+  .db-weather-reading { gap:8px; margin-bottom:6px; }
+  .db-weather-high { white-space:nowrap; }
+  .db-weather-high strong { font-size:32px; }
+  .db-produce { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
 .db-weather-details { display:flex; flex-wrap:wrap; gap:3px 10px; margin:5px 0 0; font-size:12px; line-height:1.45; }
 .db-weather-details > div { display:flex; gap:4px; white-space:nowrap; }
 .db-weather-details dt { opacity:.78; }
@@ -651,11 +681,20 @@ function openBoardAppearance(theme, sample = false) {
   location.assign(url.href);
 }
 </script>
-<meta name="calendar-version" content="aca4ed628656eee48783892a"><script src="../snooker-calendar/score-cache.js?v=ed011a42d1009432"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script><script src="./codex-sync.js"></script></head>
+<meta name="calendar-version" content="1802e589901e5bb2d0866136"><script src="../snooker-calendar/score-cache.js?v=ed011a42d1009432"></script><script src="../calendar-updates.js?v=c54de149728cbabe" defer></script><script src="../stock-tracking/stock-preference-cloud.js?v=20261106-auth1" defer></script><script src="./codex-sync.js"></script></head>
 <body class="daily-board-page"><div id="app"></div><dialog id="detail" aria-label="查看详情"></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <radialGradient id="db-red-ball" cx="33%" cy="25%" r="80%"><stop stop-color="#ff9483"/><stop offset=".4" stop-color="#e33e32"/><stop offset="1" stop-color="#9b1c20"/></radialGradient>
+    <symbol id="db-flu-icon" viewBox="0 0 24 24">
+      <path d="M9 13.5V5a3 3 0 0 1 6 0v8.5a5 5 0 1 1-6 0ZM12 9v8M18 5h3m-3 4h2m-2 4h3"/>
+      <circle cx="12" cy="17.5" r="2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="db-covid-icon" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="7"/>
+      <path d="M12 5V2m-1.5 0h3M12 19v3m-1.5 0h3M5 12H2m0-1.5v3M19 12h3m0-1.5v3M7 7 4.5 4.5m-1 1 2-2M17 7l2.5-2.5m-1-1 2 2M7 17l-2.5 2.5m-1-1 2 2M17 17l2.5 2.5m-1 1 2-2"/>
+      <path d="M10 10h.1m4.4 1h.1m-3.1 3.5h.1" stroke-width="2.6"/>
+    </symbol>
     <symbol id="db-snooker-icon" viewBox="0 0 30 27">
       <g fill="url(#db-red-ball)" stroke="#831b1c" stroke-width=".45">
         <circle cx="15" cy="3.2" r="2.8"/>
@@ -705,11 +744,11 @@ const AmberBoard = (() => {
     chartObserver.observe(canvas);
     if (amberSample) return;
     root.querySelector('.stock-picker').hidden = false;
-    root.querySelector('[data-content-source]').textContent = '网站数据 · 食品为附件示例';
+    root.querySelector('[data-content-source]').textContent = '网站数据';
     const stamp=root.querySelector('[data-market-date]'), refresh=document.createElement('button');
     refresh.type='button'; refresh.className='market-refresh'; refresh.dataset.dailyAction='market-retry'; refresh.title='刷新行情';
     stamp.before(refresh); refresh.append(stamp);
-    root.querySelector('.food h2').innerHTML = '<a href="#health">当季食品</a>';
+    root.querySelector('.food').innerHTML = '<div class="db-food-content" data-part="food"><h2 id="db-food-title">当季食品</h2></div>';
   }
 
   // The attachment measures its responsive grid before turning the cards into movable frames.
@@ -803,7 +842,7 @@ const AmberBoard = (() => {
       const range=d ? temp(d.high).replace(/°$/,'')+'/'+temp(d.low) : '—';
       return `<span title="${esc(title(d))}">${i?'周'+weekday(key):'今天'}<b>${symbol(d)}</b>${esc(range)}</span>`;
     }).join('');
-    return `<h2><a href="#travel">${esc(weatherCity)} · 今日天气</a></h2><div class="conditions"><div class="dial"><span class="temp">${temp(item?.high)}</span></div><div>${esc(title(item)||'暂无预报')}<small>最高 ${temp(item?.high)} · 最低 ${temp(item?.low)}</small>${weatherDetailsMarkup(entry?.details)}</div></div><div class="days">${days}</div>`;
+    return `<div class="db-weather-summary"><h2><a href="#travel">${esc(weatherCity)} · 今日天气</a></h2><div class="db-health-rates" data-part="rates"></div></div><div class="conditions"><div class="dial"><span class="temp">${temp(item?.high)}</span></div><div>${esc(title(item)||'暂无预报')}<small>最高 ${temp(item?.high)} · 最低 ${temp(item?.low)}</small>${weatherDetailsMarkup(entry?.details)}</div></div><div class="days">${days}</div>`;
   }
 
   function sports(date,cue,games,shortDate,formatFixture,countdown) {
@@ -1055,13 +1094,66 @@ function linkCalendarPages(root) {
               <div data-part="verse" aria-live="polite"></div></section>
             <section id="db-ai" class="db-panel db-ai" aria-label="AI 重置概率"><div data-part="ai"></div></section>
             <section id="db-food" class="db-panel db-food" aria-labelledby="db-food-title">
-              <i class="db-leaf" aria-hidden="true"><i></i></i><div><h2 id="db-food-title">当季食品</h2><p>待健康日历接入</p></div>
+              <div class="db-food-content" data-part="food"><h2 id="db-food-title">当季食品</h2></div>
               </section>
           </div>
         </div>
       </main>
     </div>`;
   }
+
+  let weeklyRates = '正在读取周报…', loadingRates = false;
+  async function refreshRates() {
+    if (!active() || document.hidden || loadingRates) return;
+    loadingRates = true;
+    try {
+      const res = await publicRequest('/api/shanghai-cdc', {cache:'no-store', signal:AbortSignal.timeout(14000)});
+      if (!res.ok) throw Error();
+      const {reports} = await res.json();
+      const latest = reports?.weeks?.[0];
+      if (!latest || latest.unavailable || !Number.isInteger(latest.week) || (!latest.flu && !latest.covid)) throw Error();
+      const rates = [['flu','流感'],['covid','新冠']].map(([key,label]) => {
+        const value = latest[key]?.value;
+        const text = Number.isFinite(value) && value >= 0 && value <= 100 ? value.toFixed(1)+'%' : '暂无';
+        const title = label+'病毒检测阳性率 '+text;
+        return `<span class="db-rate ${key}" role="img" aria-label="${title}" title="${title}"><svg aria-hidden="true"><use href="#db-${key}-icon"/></svg>${text}</span>`;
+      }).join('');
+      const period = esc(latest.period || latest.date);
+      weeklyRates = `<a class="db-report-week" href="./health-trends.html" target="_blank" rel="noopener" title="全国哨点监测 · ${period} · 查看流行病趋势">全国第${latest.week}周</a>` + rates;
+    } catch {
+      weeklyRates = '<a href="./health-trends.html" target="_blank" rel="noopener">周报同步失败</a>';
+    } finally {
+      loadingRates = false;
+      updatePart('rates', weeklyRates);
+    }
+  }
+
+  async function showSeasonalFood(date) {
+    const [year, month] = date.split('-').map(Number);
+    const title = `<h2 id="db-food-title"><a href="#health">当季食品</a><time datetime="${date.slice(0,7)}">${month}月</time></h2>`;
+    try {
+      await import('./seasonal-food-data.js?v=20261230');
+      const foods = window.SeasonalFood.shelf(year, month);
+      if (!foods.length) throw Error();
+      if (board().dataset.day !== date) return;
+      const items = foods.map(item => `<span><img src="${esc(item.src)}" alt="">${esc(item.name)}</span>`).join('');
+      updatePart('food', title + `<div class="db-produce">${items}</div>`);
+    } catch {
+      if (board().dataset.day === date) updatePart('food', title + '<p>时令食材暂未加载</p>');
+    }
+  }
+
+  function refreshBoardHealth() {
+    if (!active() || document.hidden || !board()) return;
+    const date = currentDay();
+    if (board().dataset.day !== date) return mount();
+    refreshRates();
+    if (!board().querySelector('.db-produce')) showSeasonalFood(date);
+  }
+  setInterval(refreshBoardHealth, 2 * 60 * 60 * 1000);
+  document.addEventListener('visibilitychange', refreshBoardHealth);
+  window.addEventListener('online', refreshBoardHealth);
+  window.addEventListener('pageshow', event => { if (event.persisted) refreshBoardHealth(); });
 
   function weatherMarkup(date) {
     const entry = weatherCache.get(`${weatherCity}|week|${date}`);
@@ -1077,7 +1169,7 @@ function linkCalendarPages(root) {
         <span class="db-week-condition">${esc(label(item) || "—")}</span><span class="db-week-temp">${temp(item?.high)}<em>${temp(item?.low)}</em></span></li>`;
     }).join('');
     return `<div class="db-weather-hero">
-      <div class="db-weather-copy"><div class="db-weather-head"><h2>今日天气</h2><span>${icon('pin')}${esc(weatherCity)}</span></div>
+      <div class="db-weather-copy"><div class="db-weather-summary"><div class="db-weather-head"><h2>今日天气</h2><span>${icon('pin')}${esc(weatherCity)}</span></div><div class="db-health-rates" data-part="rates"></div></div>
         <div class="db-weather-reading"><div class="db-weather-high"><small>最高</small><strong>${Number.isFinite(day?.high) ? Math.round(day.high) + '<sup>°</sup>' : '—'}</strong></div>
           <div class="db-weather-low"><b>${esc(label(day) || (loading ? '读取预报中' : '预报暂缺'))}</b><small>最低 ${temp(day?.low)}</small>${weatherDetailsMarkup(entry?.details)}</div></div></div>
       </div>
@@ -1716,6 +1808,7 @@ function linkCalendarPages(root) {
       renderTasks();
     }
     const date = currentDay();
+    const dayChanged = board().dataset.day !== date;
     board().dataset.day = date;
     board().querySelector('[data-clock]').textContent = clockFormat.format(new Date());
     setTodoOwner(tasks.uid);
@@ -1724,6 +1817,11 @@ function linkCalendarPages(root) {
     else updatePart('date', `<time datetime="${date}">${date.slice(0, 4)} 年 ${shortDate(date)}<span></span>星期${weekday(date)}</time>`);
     ensureTravelWeather(date);
     updatePart('weather', amberBoard ? AmberBoard.weather(date,weatherCache.get(weatherCity+'|week|'+date),weekday,temp) : weatherMarkup(date));
+    updatePart('rates', weeklyRates);
+    if (dayChanged) {
+      showSeasonalFood(date);
+      refreshRates();
+    }
     renderMarket();
     refreshSports();
     updatePart('verse', verseMarkup(date));
