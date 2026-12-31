@@ -203,10 +203,10 @@ html:has(dialog[open]){overflow:hidden}
  .ticket-units{gap:10px}
 }
 #home::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");opacity:.075;z-index:-1}
-html{scroll-behavior:smooth;scroll-padding-top:var(--bar);--bar:72px;--gold:#ffc979;--night:#1b100c}
+html{zoom:85%;scroll-behavior:smooth;scroll-padding-top:var(--bar);--bar:72px;--gold:#ffc979;--night:#1b100c}
 .wrap{width:min(1180px,88%);margin-inline:auto}
 .masthead{position:sticky;top:0;z-index:20;background:var(--night);color:#fff4e2;box-shadow:0 1px #ffda9a24}
-.bar,.brand,nav,.consult,.hero-actions,.hero-actions a,.formats,.formats span,.primary,.secondary,.light-link,footer .wrap,footer a{display:flex;align-items:center}
+.bar,.brand,nav,.bar-actions,.back-home,.consult,.hero-actions,.hero-actions a,.formats,.formats span,.primary,.secondary,.light-link,footer .wrap,footer a{display:flex;align-items:center}
 .bar,footer .wrap{justify-content:space-between;gap:20px}
 .masthead :focus-visible,#home :focus-visible,footer :focus-visible{outline-color:var(--gold);outline-offset:2px}
 .bar{height:var(--bar);white-space:nowrap}
@@ -216,6 +216,8 @@ nav{gap:clamp(18px,2.2vw,38px);height:100%;font-size:18px}
 nav a{position:relative;display:grid;align-items:center;height:100%;transition:color .18s}
 nav a[aria-current],.masthead a:hover,footer a:hover{color:var(--gold)}
 nav a[aria-current]::after{content:"";position:absolute;inset:auto 21% 0;height:3px;background:var(--gold);border-radius:4px}
+.bar-actions{gap:18px}
+.back-home{min-height:44px;font-size:16px;font-weight:600}
 .bar .consult{gap:8px;font-size:15px;font-weight:600;border:1px solid #e9b674aa;color:#ffdb9f;border-radius:25px;padding:9px 18px}
 .consult:hover{background:#ffc97915}
 #menu{display:none}
@@ -506,7 +508,7 @@ footer a{gap:6px}
 @media(max-width:930px){
  html{--bar:64px}
  .bar{gap:12px}
- .bar .consult{margin-left:auto}
+ .bar-actions{margin-left:auto}
  #menu{display:grid;place-content:center;min-width:38px;height:44px}
  #menu svg{width:24px;height:24px}
  nav{position:absolute;top:100%;left:0;right:0;background:var(--night);height:auto;display:none;grid-template-columns:repeat(2,1fr);gap:0;padding:8px 4% 22px;box-shadow:0 15px 25px #14050024}
@@ -526,6 +528,9 @@ footer a{gap:6px}
  .bar{gap:6px}
  .brand{font-size:16px}
  .brand img{width:34px;height:34px}
+ .bar-actions{gap:10px}
+ .back-home{font-size:14px}
+ .back-home span{display:none}
  .bar .consult{font-size:13px;padding:7px 11px;gap:5px}
  .bar .consult svg{width:16px;height:16px}
  .hero{gap:13px;padding:8px 0 27px}
@@ -581,7 +586,7 @@ footer a{gap:6px}
 }
 @media(max-width:450px){
  main .wrap,footer .wrap{width:94%}
- .formats span:first-child i{display:none}
+ .bar .consult svg,.formats span:first-child i{display:none}
  .hero-actions{gap:7px}
  .hero-actions a{padding-inline:9px;gap:5px;white-space:nowrap}
  .ornament,.ornament span{gap:6px;white-space:nowrap}
@@ -591,7 +596,8 @@ footer a{gap:6px}
 @media(max-width:375px){
  .brand{font-size:14px;gap:4px}
  .brand img{width:28px;height:28px}
- .bar .consult svg,.hero-actions svg{display:none}
+ .bar-actions{gap:6px}
+ .hero-actions svg{display:none}
  .hero-actions a{font-size:14px;padding:0 8px}
  .ornament{font-size:23px}
  .outcomes h3{font-size:13px}
@@ -604,6 +610,7 @@ footer a{gap:6px}
 }
 @media(max-width:359px){
  html{--rail:56px}
+ .brand img{display:none}
  #side-nav a{white-space:normal;text-align:center;text-wrap:balance;line-height:1.1;gap:3px}
  .formats span+span::before{margin:0 3px 0 6px}
 }
@@ -625,7 +632,10 @@ footer a{gap:6px}
    <a href="#mentor">讲师介绍</a>
    <a href="#pricing">课程费用</a>
   </nav>
-  <a class="consult" href="#consult"><i data-icon="messages-square"></i>微信咨询</a>
+  <div class="bar-actions">
+   <a class="back-home" href="/" aria-label="返回个人主页"><i data-icon="chevron-left"></i><span>返回</span>个人主页</a>
+   <a class="consult" href="#consult"><i data-icon="messages-square"></i>微信咨询</a>
+  </div>
   <button id="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="nav"><i data-icon="menu"></i></button>
  </div>
 </header>
@@ -939,7 +949,7 @@ academy.lessons = academy.courses.flatMap(course => [
    sideNav.append(item);
  }
  function updateNav(){
-   const top=nav.parentElement.offsetHeight+45;
+   const top=nav.parentElement.getBoundingClientRect().bottom+45;
    const atBottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
    const active=atBottom?links[links.length-1]:links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=top).pop()||links[0];
    const current=nav.querySelector('[aria-current]');
