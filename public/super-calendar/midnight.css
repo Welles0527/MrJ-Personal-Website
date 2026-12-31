@@ -1,0 +1,156 @@
+/* Super Calendar · 夜幕青紫 */
+:root[data-theme="midnight"] {
+  color-scheme:dark;
+  --bg:#000;--side:#000;--card:#000;--cell:#000;
+  --text:#f4f6f8;--muted:#9fa4aa;--line:#1c2124;--border:#252b2e;
+  --purple:#47e8f6;--accent-ink:#06262b;--surface-strong:#101619;
+  --selection:#113237;--selection-ink:#62edfa;--shadow:transparent;--event-ink:#e6eef0;
+}
+:root[data-theme="midnight"] .summary-page,
+:root[data-theme="midnight"] .summary-page :is(aside,.calendar-topbar,main){background:#000}
+
+/* The home views share the date layout. Keep event symbols legible on both palettes. */
+.summary-page {
+  --cyan:#4ceafa;--snooker:#ffeb9e;--anniversary:#ff8fbd;--mark:#c5adff;
+  --flu:#ffc377;--covid:#78c4ff;--weather-blend:screen;
+  --weather-filter:invert(1) grayscale(1) brightness(1.8);
+  --divider:color-mix(in srgb,var(--text) 12%,transparent);
+}
+:root:is([data-theme="green"],[data-theme="blue"],[data-theme="apricot"],[data-theme="cream"]) .summary-page {
+  --cyan:#00869a;--snooker:#be911d;--anniversary:#d5367d;--mark:var(--purple);
+  --flu:#bb5d00;--covid:#1675bb;--weather-blend:multiply;--weather-filter:none;
+}
+/* The outer edges are clipped, leaving only soft dividers between months. */
+:root[data-theme] .summary-page .summary-annual{gap:0;overflow:hidden}
+:root[data-theme] .summary-page .summary-annual .month-card,
+:root[data-theme] .summary-page .month-panel {
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+:root[data-theme] .summary-page .summary-annual .month-card{
+  position:relative;overflow:visible;padding-block:22px;
+}
+:root[data-theme] .summary-annual .month-card::before,
+:root[data-theme] .summary-annual .month-card::after{
+  content:"";position:absolute;pointer-events:none;
+}
+:root[data-theme] .summary-annual .month-card::before{
+  inset:0 auto 0 -1px;width:1px;background:linear-gradient(transparent,var(--divider) 35% 65%,transparent);
+}
+:root[data-theme] .summary-annual .month-card::after{
+  inset:-1px 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--divider) 35% 65%,transparent);
+}
+:root[data-theme] .summary-current-month .month-title b{color:var(--purple)}
+:root[data-theme] body.summary-page .months .summary-current-month{background:var(--selection);color:var(--selection-ink);font-weight:700;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--purple) 42%,transparent)}
+:root[data-theme] body.summary-page .months .summary-current-month small{color:inherit}
+:root[data-theme="midnight"] .summary-page .nav button.active{border-color:#195058}
+:root[data-theme="midnight"] .summary-page .mj-project-brand svg{color:var(--cyan)!important}
+:root[data-theme="midnight"] .summary-page .period-control button{border-radius:10px;background:transparent}
+:root[data-theme] .summary-page :is(.month-strip,.switch){border-radius:12px}
+:root[data-theme] .summary-page .summary-month-zodiac{opacity:.7}
+:root[data-theme] .summary-page .mini-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px 1px;container-type:inline-size}
+:root[data-theme] .summary-page .weekday{font-size:12px}
+
+:root[data-theme] body.summary-page .summary-annual .month-card .mini-day,
+:root[data-theme] body.summary-page .summary-grid .summary-day {
+  background:transparent!important;border:0!important;border-radius:0;box-shadow:none;color:var(--text)!important;
+}
+:root[data-theme] .summary-annual .month-card .mini-day {
+  padding:1px 0;min-height:0;gap:0;justify-content:flex-start;
+}
+:root[data-theme] .summary-page .night-date {
+  position:relative;display:grid;place-items:center;isolation:isolate;flex:none;
+  width:40px;aspect-ratio:1;padding:0;color:color-mix(in srgb,var(--text) 32%,var(--muted));
+  font:500 15px/1 "DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+:root[data-theme] .summary-annual .mini-day .night-date {
+  width:min(90%,44px);font-size:clamp(12px,4.4cqw,16px);
+}
+.night-date b{font-weight:inherit;position:relative;text-shadow:0 1px 3px var(--bg),0 0 3px var(--bg)}
+.night-date:has(.night-mark:not(.forecast)) b{color:var(--text);font-weight:700}
+.summary-page .today .night-date b,.summary-annual .mini-day:hover .night-date b{color:var(--purple)}
+.summary-page .today .night-date b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.summary-page .calendar-holiday .night-date::before{
+  content:"";position:absolute;inset:4%;border-radius:50%;pointer-events:none;
+  background:#091e21;box-shadow:inset 0 0 0 1.5px #065d6a;
+}
+.summary-page .calendar-holiday .night-date b{color:#53eafd;font-weight:750;text-shadow:0 1px 3px #000}
+.summary-page .calendar-holiday .night-mark:is(.snooker,.anniversary):only-child{inset:14%}
+.night-date .summary-day-icons{
+  position:absolute;inset:0;pointer-events:none;
+}
+.night-date .night-mark{
+  display:grid;place-items:center;position:absolute;inset:0;
+  color:var(--mark);opacity:.54;
+  mask-image:radial-gradient(ellipse 48% 39%,transparent 33%,#000 93%);
+}
+.night-date .night-mark.anniversary{color:var(--anniversary);opacity:.86}
+.night-date .night-mark.football{color:var(--cyan);opacity:.64}
+.night-date .night-mark.football:only-child{inset:9%}
+.night-date .night-mark.snooker{color:var(--snooker);opacity:.66}
+.night-date .night-mark:is(.personal-football,.personal-snooker){opacity:.98}
+.night-date .personal-football path{stroke-width:1.8}
+.night-date .personal-snooker svg{filter:brightness(1.24)}
+.night-mark svg{display:block;width:100%;height:100%}
+.night-date .night-mark.forecast {
+  inset:82% auto auto 50%;transform:translate(-50%,-50%);
+  width:29%;height:29%;mask-image:none;opacity:.9;mix-blend-mode:var(--weather-blend);
+}
+.night-date .orbit .night-mark {
+  --angle:calc(360deg * var(--slot) / var(--count));
+  --size:min(22%,calc(136% / var(--count)));
+  inset:auto;top:clamp(12%,50% - 49% * cos(var(--angle)),88%);
+  left:clamp(12%,50% + 49% * sin(var(--angle)),88%);
+  transform:translate(-50%,-50%);width:var(--size);height:var(--size);mask-image:none;opacity:.96;
+}
+.night-date .orbit:has(>:nth-child(3))+b{font-size:.9em}
+.night-date:has(.night-badges:not(:empty)) .orbit .night-mark{--angle:calc(155deg + 180deg * var(--slot))}
+.night-date:has(.night-badges:not(:empty)) .orbit:has(>:nth-child(3)) .night-mark{
+  --angle:calc(97deg + 251deg * var(--slot) / (var(--count) - 1));
+}
+
+/* Badges stay anchored independently of the event pattern. */
+.night-badges{
+  position:absolute;right:0;top:0;display:flex;flex-wrap:wrap;justify-content:flex-end;
+  width:min(40%,17px);z-index:1;line-height:1;
+}
+.summary-page .night-badges .health-rates:not(:empty){display:contents}
+.summary-page .night-badges .health-rate{
+  display:grid;place-items:center;flex:none;width:50%;aspect-ratio:1;height:auto;
+  padding:0;margin:0;border:0;background:transparent;filter:drop-shadow(0 0 1px var(--bg));
+}
+.summary-page .night-badges .health-rate svg{width:100%;height:100%;stroke-width:2.3}
+.summary-page .night-badges .health-rate.flu svg{color:var(--flu)}
+.summary-page .night-badges .health-rate.covid svg{color:var(--covid)}
+.night-date .summary-day-icons .night-mark .summary-weather,
+.night-date .summary-day-icons .night-mark .summary-weather .weather-icon {
+  display:block;width:100%;height:100%;mix-blend-mode:var(--weather-blend);
+}
+:root[data-theme] .summary-page .summary-weather{mix-blend-mode:var(--weather-blend)}
+:root[data-theme] .summary-page .weather-icon{filter:var(--weather-filter)}
+:root[data-theme] .summary-page .summary-day .weather-icon{width:24px;height:24px}
+:root[data-theme] .summary-page .summary-grid,
+:root[data-theme] .summary-page .summary-grid>.weekday{background:transparent}
+
+:root[data-theme] .summary-page .summary-event{
+  --tint:var(--mark);
+  background:color-mix(in srgb,var(--tint) 13%,var(--bg));color:color-mix(in srgb,var(--tint) 40%,var(--text));border-color:var(--tint);
+}
+:root[data-theme] .summary-page .summary-event svg{color:inherit}
+:root[data-theme] .summary-page .summary-event:is(.football,.personal-football){--tint:var(--cyan)}
+:root[data-theme] .summary-page .summary-event.anniversary{--tint:var(--anniversary)}
+:root[data-theme] .summary-page .summary-event.snooker{--tint:var(--snooker)}
+:root[data-theme] .summary-page .summary-event.personal-snooker{--tint:var(--muted)}
+/* Keep the original night palette on a pure black canvas. */
+:root[data-theme="midnight"] .summary-page .summary-event{background:#17141f;color:#e2d8fa;border-color:#735aab}
+:root[data-theme="midnight"] .summary-page .summary-event:is(.football,.personal-football){background:#0d272b;color:#92f0fb;border-color:#098498}
+:root[data-theme="midnight"] .summary-page .summary-event.anniversary{background:#321525;color:#ffb4d4;border-color:var(--anniversary)}
+:root[data-theme="midnight"] .summary-page .summary-event.snooker{background:#282314;color:var(--snooker);border-color:#ae9245}
+:root[data-theme="midnight"] .summary-page .summary-event.personal-snooker{background:#17181a;color:#cfd2d8;border-color:#696c71}
+:root[data-theme] .summary-page button.summary-event:hover{background:color-mix(in srgb,var(--tint) 22%,var(--bg))}
+@media(max-width:760px){
+  :root[data-theme] .summary-page .month-strip .months{
+    min-width:0;gap:4px;grid-template-columns:repeat(12,calc((100% - 20px)/6));
+    scroll-snap-type:x proximity;
+  }
+  :root[data-theme] .summary-page .months button{scroll-snap-align:start}
+}

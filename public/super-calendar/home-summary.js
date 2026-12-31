@@ -47,7 +47,7 @@
     life: { background:'#f0e3dd', text:'#191a18', accent:'#f1a5da' }
   };
   function summaryIcon(category, calendar) {
-    if (category === 'pro-renewal') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>';
+    if (category === 'pro-renewal') return '';
     if (category === 'personal-snooker') {
       const colors = ['#171717','#e8bf00','#1671cb','#8b4513','#ee89b6','#168345','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a'];
       let index = 0;
@@ -65,12 +65,18 @@
   }
   const summaryName = e => e.category === '斯诺克' && e.name.startsWith('冠军联赛 · ') ? '冠军联赛' : e.name;
   const annualName = e => e.matchup || summaryName(e);
+  function nightEventClass(e) {
+    if (e.anniversary) return 'anniversary';
+    if (e.iconKey === 'personal-football' || e.iconKey === 'personal-snooker') return e.iconKey;
+    return e.category === '足球' ? 'football' : e.category === '斯诺克' ? 'snooker' : '';
+  }
   function item(e) {
     const colors = e.anniversary ? itemThemes.anniversary : itemThemes[e.category] || itemThemes[e.calendar];
     const backgroundLayer = colors.background.startsWith('linear-gradient') ? colors.background : 'linear-gradient('+colors.background+','+colors.background+')';
     const attribute = e.lifeDate ? 'data-summary-life-date="'+esc(e.lifeDate)+'"' : e.eventId ? 'data-event="'+esc(e.eventId)+'"' : e.planId ? 'data-personal-plan="'+esc(e.planId)+'"' : e.target ? 'data-summary-target="'+esc(e.target)+'"' : '';
     const tag = attribute ? 'button' : 'div';
-    return `<${tag} class="summary-event" ${attribute} style="--event-color:${colors.accent};--summary-event-bg:${colors.background};--summary-event-layer:${backgroundLayer};--summary-event-ink:${colors.text}" title="${esc(summaryName(e))}">${summaryIcon(e.iconKey || e.category,e.calendar)}<span>${esc(summaryName(e))}</span></${tag}>`;
+    const kind = nightEventClass(e);
+    return `<${tag} class="summary-event${kind ? ' '+kind : ''}" ${attribute} style="--event-color:${colors.accent};--summary-event-bg:${colors.background};--summary-event-layer:${backgroundLayer};--summary-event-ink:${colors.text}" title="${esc(summaryName(e))}">${summaryIcon(e.iconKey || e.category,e.calendar)}<span>${esc(summaryName(e))}</span></${tag}>`;
   }
   function weather(date) {
     if (!['全部','travel'].includes(state.category)) return '';
@@ -79,11 +85,29 @@
     const symbol = weatherSymbol(day.code), label = date+' · '+(entry.place || weatherCity)+' · '+weatherCodeLabels[day.code];
     return `<span class="summary-weather" title="${esc(label)}" aria-label="${esc(label)}"><span class="weather-icon" style="background-position:${weatherIconPosition(symbol)}" aria-hidden="true"></span></span>`;
   }
+  function dayGroups(matches) {
+    const groups = new Map();
+    const hasPersonalSnooker = matches.some(e => e.iconKey === 'personal-snooker');
+    matches.forEach(e => {
+      const iconKey = hasPersonalSnooker && e.category === '斯诺克' ? 'personal-snooker' : e.iconKey;
+      const key = (e.anniversary ? 'anniversary:' : '')+(iconKey || (itemThemes[e.category] ? e.category : e.calendar));
+      if (!groups.has(key)) groups.set(key, { anniversary:e.anniversary, category:e.category, iconKey, calendar:e.calendar });
+    });
+    return groups;
+  }
+  function nightDate(day, groups, forecast = '') {
+    const marks = [...groups.values()].map(g => ({
+      kind: nightEventClass(g), svg: summaryIcon(g.iconKey || g.category,g.calendar)
+    })).filter(mark => mark.svg);
+    if (forecast) marks.push({kind:'forecast',svg:forecast});
+    const icons = marks.map(({kind,svg},i) => `<span class="night-mark ${kind}" style="--slot:${i}">${svg}</span>`).join('');
+    return `<span class="summary-day-number night-date"><span class="summary-day-icons ${marks.length > 1 ? 'orbit' : ''}" style="--count:${marks.length}" aria-hidden="true">${icons}</span><b>${day}</b><span class="night-badges"></span></span>`;
+  }
   function monthly() {
     const all = filtered().filter(e => isMonth(e,state.month));
     return `<section class="month-panel summary-month" aria-label="超级日历月历"><div class="calendar-title"><h2>${monthNames[state.month]} <span>${state.year}</span></h2></div><div class="summary-scroll" tabindex="0" aria-label="左右滑动查看完整月历"><div class="summary-grid">${['周一','周二','周三','周四','周五','周六','周日'].map(w => '<div class="weekday">'+w+'</div>').join('')}${days(state.month).map(d => {
       const date = dateStr(state.month,d), items = d ? all.filter(e => e.start <= date && e.end >= date) : [];
-      return `<div class="summary-day ${d ? '' : 'out'} ${d && date === beijingDay() ? 'today' : ''} ${items.some(e => e.anniversary) ? 'has-summary-anniversary' : ''}" data-date="${d ? date : ''}">${d ? `<div class="summary-date"><span class="summary-date-label"><strong>${d}</strong>${zodiacMark(state.month,d)}</span>${weather(date)}</div>${items.map(item).join('')}` : ''}</div>`;
+      return `<div class="summary-day ${d ? '' : 'out'} ${d && date === beijingDay() ? 'today' : ''} ${items.some(e => e.anniversary) ? 'has-summary-anniversary' : ''}" data-date="${d ? date : ''}">${d ? `<div class="summary-date"><span class="summary-date-label">${nightDate(d,dayGroups(items))}${zodiacMark(state.month,d)}</span>${weather(date)}</div>${items.map(item).join('')}` : ''}</div>`;
     }).join('')}</div></div><p class="summary-mobile-hint">左右滑动查看完整周历</p></section>${healthOverview() ? healthHarvest(state.month) : ''}`;
   }
   function annual() {
@@ -96,26 +120,17 @@
       return `<section class="month-card ${beijingDay().startsWith(state.year+'-'+String(m+1).padStart(2,'0')) ? 'summary-current-month' : ''}"><div class="month-top"><button class="month-title" data-month="${m}"><b>${String(m+1).padStart(2,'0')}</b><span>${name}</span></button><div class="summary-month-zodiac">${zodiacMark(m,1)}${zodiacMark(m,zodiacStartDays[m])}</div></div><div class="mini-grid">${['一','二','三','四','五','六','日'].map(w => '<div class="weekday">'+w+'</div>').join('')}${days(m).map(d => {
         if (!d) return '<div class="mini-day empty" aria-hidden="true"></div>';
         const date = dateStr(m,d), matches = all.filter(e => e.start <= date && e.end >= date);
-        const groups = new Map();
-        const hasPersonalSnooker = matches.some(e => e.iconKey === 'personal-snooker');
-        matches.forEach(e => {
-          const iconKey = hasPersonalSnooker && e.category === '斯诺克' ? 'personal-snooker' : e.iconKey;
-          const key = (e.anniversary ? 'anniversary:' : '')+(iconKey || (itemThemes[e.category] ? e.category : e.calendar));
-          if (!groups.has(key)) groups.set(key, { colors:e.anniversary ? itemThemes.anniversary : itemThemes[e.category] || itemThemes[e.calendar], category:e.category, iconKey, calendar:e.calendar, names:[] });
-          groups.get(key).names.push(annualName(e));
-        });
-        const forecast = groups.size < 3 ? weather(date) : '';
+        const groups = dayGroups(matches);
+        const forecast = weather(date);
         const label = date+' '+matches.map(annualName).join('；');
-        return `<button class="mini-day ${date === beijingDay() ? 'today' : ''} ${matches.some(e => e.anniversary) ? 'has-summary-anniversary' : ''}" data-date="${date}" data-month="${m}" title="${esc(label)}" aria-label="${esc(label)}"><span class="summary-day-number">${d}</span><span class="summary-day-icons">${[...groups.values()].slice(0,3).map(g => `<span class="summary-type-icon" style="color:${g.category === '足球' ? '#004d98' : g.category === '斯诺克' ? 'var(--text)' : g.colors.text}" title="${esc(g.names.join('；'))}" aria-hidden="true">${summaryIcon(g.iconKey || g.category,g.calendar)}</span>`).join('')}${forecast}</span></button>`;
+        return `<button class="mini-day ${date === beijingDay() ? 'today' : ''} ${matches.some(e => e.anniversary) ? 'has-summary-anniversary' : ''}" data-date="${date}" data-month="${m}" title="${esc(label)}" aria-label="${esc(label)}">${nightDate(d, groups, forecast)}</button>`;
       }).join('')}</div>${showHealth ? healthHarvest(m) : ''}</section>`;
     }).join('')}</div>`;
   }
   const style = document.createElement('style');
   style.textContent = `.summary-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;background:var(--card);min-width:770px}.summary-day{border:1px solid var(--border);border-radius:16px}.summary-scroll{overflow-x:auto}.summary-grid>.weekday{background:var(--card);padding:12px 4px}.summary-day{min-width:0;min-height:126px;background:var(--cell);padding:8px}.summary-day.out{background:var(--card);border-radius:8px}.summary-day.today{box-shadow:inset 0 0 0 2px var(--purple)}.summary-date{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin-bottom:5px}.summary-event{display:flex;align-items:flex-start;gap:5px;width:100%;min-width:0;margin:5px 0;padding:6px;text-align:left;line-height:1.5;font-size:12px;color:var(--summary-event-ink);border:0;border-left:3px solid var(--event-color);border-radius:4px;background:var(--summary-event-layer),var(--summary-event-base,var(--cell))}.summary-event svg{flex:none;width:14px;height:14px;margin-top:2px;color:var(--summary-event-ink)}.summary-event span{min-width:0;overflow-wrap:anywhere}.summary-weather{display:inline-flex}.summary-annual .mini-day{min-height:44px;height:auto;position:relative}.summary-annual .weather-icon{width:18px;height:18px}.summary-annual .mini-day .day-dot{background:var(--purple)}.summary-mobile-hint{display:none}.summary-status{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0}.summary-status a{color:var(--purple)}@media(max-width:760px){.summary-grid{gap:3px}.summary-day{border-radius:10px}}@media(max-width:680px){.summary-mobile-hint{display:block;font-size:12px;color:var(--muted);padding:0 12px}.summary-day{min-height:108px}.summary-month .calendar-title{flex-wrap:wrap;gap:8px}.summary-month .calendar-title .muted{font-size:11px}}`;
   document.head.append(style);
-  style.textContent += `.summary-annual .mini-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:58px;padding:5px 2px;min-width:0}.summary-day-number{padding:0 3px;border-radius:3px;color:var(--text)}.summary-day-icons{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;min-width:0;width:100%;max-width:100%}.summary-day-icons .summary-type-icon{display:inline-flex;flex:0 1 17px;min-width:0;padding:0;border-radius:3px}.summary-day-icons .summary-type-icon svg{display:block;width:100%;height:auto;aspect-ratio:1}.summary-day-icons .summary-weather{flex:none}:root[data-theme] .summary-annual .mini-day:not(.calendar-holiday){background:transparent;color:var(--text)}:root[data-theme] body.summary-page .summary-annual .mini-day.today{background:#d90036!important;border-color:#d90036!important;box-shadow:none;color:#fff!important}:root[data-theme] .summary-annual .mini-day.today .summary-day-number{color:#fff}`;
-
-  style.textContent += `:root[data-theme="cream"] .summary-grid,:root[data-theme="cream"] .summary-grid>.weekday,:root[data-theme="cream"] .summary-day{background:#ffffff;--summary-event-base:#ffffff}`;
+  style.textContent += `.summary-annual .mini-day{display:flex;flex-direction:column;align-items:center;min-width:0}`;
 
   style.textContent += `.summary-page .calendar-topbar .period-control strong,.summary-page .calendar-topbar .mobile-menu{color:var(--text)}.summary-page .calendar-topbar select,.summary-page .calendar-topbar select option,.summary-page .calendar-topbar .period-control button{background:var(--surface-strong);color:var(--text)}:root[data-theme="cream"] .summary-page .switch button:not(.active){color:#e1ddcd}.summary-page .title-actions>.primary{display:none}.summary-grid>.weekday{height:auto;min-height:36px;line-height:1.5;padding:8px 4px}`;
   style.textContent += `
@@ -145,20 +160,12 @@
 .summary-category-filter>.summary-filter-icon{position:absolute;left:12px;top:14px;pointer-events:none;color:var(--purple)}
 .summary-category-select{height:44px;min-width:112px;padding:0 30px 0 36px;border:1px solid var(--border);border-radius:8px;background:var(--surface-strong);color:var(--text);font:inherit;font-size:14px;cursor:pointer;box-sizing:border-box}
 .summary-category-select:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
-.summary-day-icons:has(> :nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;justify-items:center}
-.summary-day-icons > :nth-child(3):last-child{grid-column:1/-1}
-.summary-day-icons .summary-type-icon{width:100%;max-width:16px}
-.summary-annual .summary-day-icons:has(> :nth-child(2)) .weather-icon{width:12px;height:12px}
-.summary-annual .today .calendar-holiday-rest{color:inherit}
 @media(max-width:1600px){.summary-page .title-row.summary-heading-row{gap:14px}.summary-heading-row h1,.summary-heading-row h1 span{font-size:26px}.summary-heading-row .topic-tabs{gap:2px}.summary-heading-row .topic-tabs button{padding:0 8px;font-size:13px}.summary-heading-row .switch button{padding:0 9px;font-size:13px}.summary-heading-row .search{width:160px}.summary-heading-row .search input,.summary-heading-row .search button{font-size:13px}}
 @media(max-width:760px){
   .summary-page .title-row.summary-heading-row{flex-wrap:wrap;gap:10px;justify-content:space-between;overflow:visible}
   .summary-heading-row .title-actions{margin-left:0}
 }
 `;
-
-
-  style.textContent += `:root[data-theme] .summary-page :is(.summary-day,.mini-day).has-summary-anniversary{background:#fce1ed!important;color:#552338!important;border-color:#e969b3!important}`;
 
   const zodiacNames = ['水瓶座','双鱼座','白羊座','金牛座','双子座','巨蟹座','狮子座','处女座','天秤座','天蝎座','射手座','摩羯座'];
   function openZodiacWheel() {
@@ -180,9 +187,6 @@
     dialog.addEventListener('close',() => { clearInterval(timer);dialog.remove(); },{once:true});
   }
   style.textContent += `
-:root[data-theme] .summary-annual .summary-current-month{border:2px solid #d90036}
-:root[data-theme] .summary-page .months .summary-current-month{background:#d90036;color:#fff;font-weight:700}
-:root[data-theme] .summary-page .months .summary-current-month small{color:#fff}
 .summary-zodiac-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 22px;border:1px solid var(--border);border-radius:8px;background:var(--surface-strong);color:var(--text);white-space:nowrap}
 .summary-zodiac-button svg{width:18px;height:18px;flex-shrink:0;color:var(--purple)}
 .summary-zodiac-dialog{width:min(460px,calc(100vw - 32px));max-height:90dvh;padding:24px;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px}
