@@ -12,13 +12,18 @@
 /* The home views share the date layout. Keep event symbols legible on both palettes. */
 .summary-page {
   --cyan:#4ceafa;--snooker:#ffeb9e;--anniversary:#ff8fbd;--mark:#c5adff;
+  --pro-ink:#ffa2a2;--pro-fill:#29181d;--pro-line:#8a3a3e;
   --flu:#ffc377;--covid:#78c4ff;--weather-blend:screen;
   --weather-filter:invert(1) grayscale(1) brightness(1.8);
   --divider:color-mix(in srgb,var(--text) 12%,transparent);
 }
 :root:is([data-theme="green"],[data-theme="blue"],[data-theme="apricot"],[data-theme="cream"]) .summary-page {
   --cyan:#00869a;--snooker:#be911d;--anniversary:#d5367d;--mark:var(--purple);
+  --pro-ink:#a6323c;--pro-fill:#ffebeb;--pro-line:#dd8589;
   --flu:#bb5d00;--covid:#1675bb;--weather-blend:multiply;--weather-filter:none;
+  --holiday-fill:color-mix(in srgb,var(--purple) 7%,var(--card));
+  --holiday-ring:color-mix(in srgb,var(--purple) 30%,var(--card));
+  --holiday-ink:color-mix(in srgb,var(--purple) 76%,var(--text));
 }
 /* The outer edges are clipped, leaving only soft dividers between months. */
 :root[data-theme] .summary-page .summary-annual{gap:0;overflow:hidden}
@@ -71,11 +76,11 @@
 .summary-page .today .night-date b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
 .summary-page .calendar-holiday .night-date::before{
   content:"";position:absolute;inset:4%;border-radius:50%;pointer-events:none;
-  background:#091e21;box-shadow:inset 0 0 0 1.5px #065d6a;
+  background:var(--holiday-fill,#091e21);box-shadow:inset 0 0 0 1.5px var(--holiday-ring,#065d6a);
 }
-.summary-page .calendar-holiday .night-date b{color:#53eafd;font-weight:750;text-shadow:0 1px 3px #000}
-.summary-page .calendar-holiday .night-mark:is(.snooker,.anniversary):only-child{inset:14%}
-.night-date .summary-day-icons{
+.summary-page .calendar-holiday .night-date b{color:var(--holiday-ink,#53eafd);font-weight:750;text-shadow:0 1px 3px var(--holiday-fill,#000)}
+.summary-page .calendar-holiday .summary-day-icons>.night-mark:is(.snooker,.anniversary,.pro-renewal):only-child{inset:14%}
+.night-date .summary-day-icons,.night-date .orbit{
   position:absolute;inset:0;pointer-events:none;
 }
 .night-date .night-mark{
@@ -83,9 +88,12 @@
   color:var(--mark);opacity:.54;
   mask-image:radial-gradient(ellipse 48% 39%,transparent 33%,#000 93%);
 }
+.night-date .night-mark.pro-renewal{color:var(--pro-ink);opacity:.95}
+.night-date .summary-day-icons>.night-mark.pro-renewal rect{fill:var(--pro-fill)}
+.night-date .orbit .night-mark.pro-renewal svg{stroke-width:2.6}
 .night-date .night-mark.anniversary{color:var(--anniversary);opacity:.86}
 .night-date .night-mark.football{color:var(--cyan);opacity:.64}
-.night-date .night-mark.football:only-child{inset:9%}
+.night-date .summary-day-icons>.night-mark.football:only-child{inset:9%}
 .night-date .night-mark.snooker{color:var(--snooker);opacity:.66}
 .night-date .night-mark:is(.personal-football,.personal-snooker){opacity:.98}
 .night-date .personal-football path{stroke-width:1.8}
@@ -102,10 +110,25 @@
   left:clamp(12%,50% + 49% * sin(var(--angle)),88%);
   transform:translate(-50%,-50%);width:var(--size);height:var(--size);mask-image:none;opacity:.96;
 }
-.night-date .orbit:has(>:nth-child(3))+b{font-size:.9em}
+.night-date:has(.orbit>:nth-child(3)) b{font-size:.9em}
 .night-date:has(.night-badges:not(:empty)) .orbit .night-mark{--angle:calc(155deg + 180deg * var(--slot))}
 .night-date:has(.night-badges:not(:empty)) .orbit:has(>:nth-child(3)) .night-mark{
   --angle:calc(97deg + 251deg * var(--slot) / (var(--count) - 1));
+}
+
+/* Personal sports keep the date-sized pattern. Only secondary marks move to the corners. */
+.night-date .night-mark + .orbit .night-mark{
+  border-radius:50%;background:var(--bg);box-shadow:0 0 0 1px var(--bg);
+}
+.night-date .personal-snooker:first-child + .orbit{--corner-y:39%}
+.night-date .night-mark + .orbit:not(:has(>:nth-child(4))) .night-mark:first-child{top:12%;left:12%}
+.night-date .night-mark + .orbit:not(:has(>:nth-child(4))) .night-mark:nth-child(2){top:var(--corner-y,88%);left:88%}
+.night-date .night-mark + .orbit:not(:has(>:nth-child(4))) .night-mark:nth-child(3){top:var(--corner-y,88%);left:12%}
+.night-date .summary-day-icons:has(.personal-snooker) .personal-football{
+  mask-image:radial-gradient(ellipse 46% 37% at 50% 65%,transparent 52%,#000 92%);
+}
+.night-date .summary-day-icons:has(.personal-football) .personal-snooker{
+  inset:23% 15% 7%;mask-image:linear-gradient(transparent 16%,#000 52%);
 }
 
 /* Badges stay anchored independently of the event pattern. */
@@ -146,6 +169,11 @@
 :root[data-theme="midnight"] .summary-page .summary-event.anniversary{background:#321525;color:#ffb4d4;border-color:var(--anniversary)}
 :root[data-theme="midnight"] .summary-page .summary-event.snooker{background:#282314;color:var(--snooker);border-color:#ae9245}
 :root[data-theme="midnight"] .summary-page .summary-event.personal-snooker{background:#17181a;color:#cfd2d8;border-color:#696c71}
+:root[data-theme] .summary-page .summary-event.pro-renewal{
+  align-items:center;justify-content:center;gap:3px;padding:5px 4px;font-size:11px;font-weight:600;
+  color:var(--pro-ink);background:var(--pro-fill);border:1px solid var(--pro-line);border-radius:999px;
+}
+:root[data-theme] .summary-page .summary-event.pro-renewal svg{width:13px;height:13px;margin:0}
 :root[data-theme] .summary-page button.summary-event:hover{background:color-mix(in srgb,var(--tint) 22%,var(--bg))}
 @media(max-width:760px){
   :root[data-theme] .summary-page .month-strip .months{

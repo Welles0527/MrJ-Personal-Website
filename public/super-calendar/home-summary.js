@@ -14,7 +14,7 @@
       .map(e => ({ id:'cue:'+e.id, name:e.name, start:e.start, end:e.end, calendar:'sports', category:'斯诺克', target:'#sports' }));
   }
   function planEntries() {
-    const activityIcon = title => /斯诺克/.test(title) ? 'personal-snooker' : /踢球|踢足球|足球/.test(title) ? 'personal-football' : '';
+    const activityIcon = title => /斯诺克|打\s*[桌台]球/.test(title) ? 'personal-snooker' : /踢球|踢足球|足球/.test(title) ? 'personal-football' : '';
     return personalPlans.filter(p => p.important === true || activityIcon(p.title)).map(p => ({ id:'plan:'+p.id, planId:p.id, calendar:'life', start:p.date, end:p.date, name:(p.important ? '★ ' : '')+p.title, iconKey:activityIcon(p.title) }));
   }
   function summaryEntries() {
@@ -47,7 +47,7 @@
     life: { background:'#f0e3dd', text:'#191a18', accent:'#f1a5da' }
   };
   function summaryIcon(category, calendar) {
-    if (category === 'pro-renewal') return '';
+    if (category === 'pro-renewal') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="4" width="21" height="16" rx="3"/><path d="M2 9h20M5.5 15.5h3"/></svg>';
     if (category === 'personal-snooker') {
       const colors = ['#171717','#e8bf00','#1671cb','#8b4513','#ee89b6','#168345','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a','#d6002a'];
       let index = 0;
@@ -67,7 +67,7 @@
   const annualName = e => e.matchup || summaryName(e);
   function nightEventClass(e) {
     if (e.anniversary) return 'anniversary';
-    if (e.iconKey === 'personal-football' || e.iconKey === 'personal-snooker') return e.iconKey;
+    if (e.iconKey === 'personal-football' || e.iconKey === 'personal-snooker' || e.iconKey === 'pro-renewal') return e.iconKey;
     return e.category === '足球' ? 'football' : e.category === '斯诺克' ? 'snooker' : '';
   }
   function item(e) {
@@ -96,12 +96,19 @@
     return groups;
   }
   function nightDate(day, groups, forecast = '') {
-    const marks = [...groups.values()].map(g => ({
-      kind: nightEventClass(g), svg: summaryIcon(g.iconKey || g.category,g.calendar)
-    })).filter(mark => mark.svg);
+    const sports = [], marks = [];
+    for (const g of groups.values()) {
+      const kind = nightEventClass(g), svg = summaryIcon(g.iconKey || g.category,g.calendar);
+      if (!svg) continue;
+      if (kind === 'personal-football' || kind === 'personal-snooker') {
+        sports.push(`<span class="night-mark ${kind}">${svg}</span>`);
+      } else marks.push({kind,svg});
+    }
     if (forecast) marks.push({kind:'forecast',svg:forecast});
     const icons = marks.map(({kind,svg},i) => `<span class="night-mark ${kind}" style="--slot:${i}">${svg}</span>`).join('');
-    return `<span class="summary-day-number night-date"><span class="summary-day-icons ${marks.length > 1 ? 'orbit' : ''}" style="--count:${marks.length}" aria-hidden="true">${icons}</span><b>${day}</b><span class="night-badges"></span></span>`;
+    const extras = marks.length && sports.length + marks.length > 1
+      ? `<span class="orbit" style="--count:${marks.length}">${icons}</span>` : icons;
+    return `<span class="summary-day-number night-date"><span class="summary-day-icons" aria-hidden="true">${sports.join('')}${extras}</span><b>${day}</b><span class="night-badges"></span></span>`;
   }
   function monthly() {
     const all = filtered().filter(e => isMonth(e,state.month));
